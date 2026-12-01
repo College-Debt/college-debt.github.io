@@ -2,7 +2,6 @@
   'use strict';
 
   var PROFILE_API = '/api/profile';
-  var SVG_NS = 'http://www.w3.org/2000/svg';
   var state = {
     viewer: null,
     profile: null,
@@ -37,6 +36,7 @@
   var bedrockClearBtn = document.getElementById('pr-bedrock-clear');
 
   var adminSection = document.getElementById('pr-admin-section');
+  var adminBannerEl = document.getElementById('pr-admin-banner');
   var adminRefreshBtn = document.getElementById('pr-admin-refresh');
   var adminAccountsCount = document.getElementById('pr-admin-accounts-count');
   var adminAccountsBody = document.getElementById('pr-admin-accounts-body');
@@ -56,18 +56,24 @@
     }
   }
 
-  function showBanner(type, message) {
-    if (!bannerEl) return;
-    bannerEl.className = 'pt-banner' + (type ? ' is-' + type : '');
-    bannerEl.textContent = message;
-    bannerEl.hidden = !message;
+  function showBanner(type, message, target) {
+    var el = target === 'admin' && adminBannerEl ? adminBannerEl : bannerEl;
+    if (!el) return;
+    el.className = 'pt-banner' + (type ? ' is-' + type : '');
+    el.textContent = message;
+    el.hidden = !message;
     announce(message);
   }
 
-  function clearBanner() {
-    if (!bannerEl) return;
-    bannerEl.hidden = true;
-    bannerEl.textContent = '';
+  function clearBanner(target) {
+    if (target !== 'admin' && bannerEl) {
+      bannerEl.hidden = true;
+      bannerEl.textContent = '';
+    }
+    if (target !== 'main' && adminBannerEl) {
+      adminBannerEl.hidden = true;
+      adminBannerEl.textContent = '';
+    }
   }
 
   function showSignedOut(message) {
@@ -110,24 +116,10 @@
   }
 
   function createPencilIcon() {
-    var svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('width', '14');
-    svg.setAttribute('height', '14');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '2');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    svg.setAttribute('aria-hidden', 'true');
-
-    var p1 = document.createElementNS(SVG_NS, 'path');
-    p1.setAttribute('d', 'M12 20h9');
-    var p2 = document.createElementNS(SVG_NS, 'path');
-    p2.setAttribute('d', 'M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z');
-    svg.appendChild(p1);
-    svg.appendChild(p2);
-    return svg;
+    var icon = document.createElement('i');
+    icon.className = 'fa-solid fa-pen';
+    icon.setAttribute('aria-hidden', 'true');
+    return icon;
   }
 
   function renderProfile(profile) {
@@ -251,24 +243,34 @@
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (state.adminBusy) return;
+      clearBanner('admin');
       state.adminBusy = true;
       saveBtn.disabled = true;
       try {
+        var nextEmail = emailInput.value.trim() || null;
+        var nextJava = javaEditInput.value.trim();
+        var nextBed = bedEditInput.value.trim();
+        var payload = {
+          email: nextEmail,
+          note: noteInput.value.trim()
+        };
+        if (nextJava.toLowerCase() !== (acc.javaName || '').toLowerCase()) {
+          payload.javaUsername = nextJava || null;
+        }
+        if (nextBed.toLowerCase() !== (acc.bedrockGamertag || '').toLowerCase()) {
+          payload.bedrockGamertag = nextBed || null;
+        }
+
         await apiFetch(PROFILE_API + '/admin/accounts/' + encodeURIComponent(acc.id), {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: emailInput.value.trim() || null,
-            javaUsername: javaEditInput.value.trim() || null,
-            bedrockGamertag: bedEditInput.value.trim() || null,
-            note: noteInput.value.trim()
-          })
+          body: JSON.stringify(payload)
         });
         state.editingId = null;
         await Promise.all([loadProfile(), loadAdminData()]);
-        showBanner('success', 'Saved account changes.');
+        showBanner('success', 'Saved account changes.', 'admin');
       } catch (err) {
-        showBanner('error', err.message || 'Failed to update account.');
+        showBanner('error', err.message || 'Failed to update account.', 'admin');
       } finally {
         state.adminBusy = false;
         saveBtn.disabled = false;
@@ -407,12 +409,13 @@
       state.accounts = (data && data.accounts) || [];
       renderAdminAccounts();
     } catch (err) {
-      showBanner('error', err.message || 'Failed to load admin accounts list.');
+      showBanner('error', err.message || 'Failed to load admin accounts list.', 'admin');
     }
   }
 
   async function toggleBlockAccount(acc) {
     if (state.adminBusy) return;
+    clearBanner('admin');
     state.adminBusy = true;
     var nextBlocked = !acc.isBlocked;
     var label = acc.email || acc.javaName || acc.bedrockGamertag || 'account';
@@ -423,9 +426,9 @@
         body: JSON.stringify({ isBlocked: nextBlocked })
       });
       await Promise.all([loadProfile(), loadAdminData()]);
-      showBanner('success', (nextBlocked ? 'Blocked ' : 'Unblocked ') + label + '.');
+      showBanner('success', (nextBlocked ? 'Blocked ' : 'Unblocked ') + label + '.', 'admin');
     } catch (err) {
-      showBanner('error', err.message || 'Failed to update block status.');
+      showBanner('error', err.message || 'Failed to update block status.', 'admin');
     } finally {
       state.adminBusy = false;
     }
@@ -433,6 +436,7 @@
 
   async function deleteAdminAccountRow(acc) {
     if (state.adminBusy) return;
+    clearBanner('admin');
     state.adminBusy = true;
     var label = acc.email || acc.javaName || acc.bedrockGamertag || 'account';
     try {
@@ -441,9 +445,9 @@
       });
       if (state.editingId === acc.id) state.editingId = null;
       await Promise.all([loadProfile(), loadAdminData()]);
-      showBanner('success', 'Removed ' + label + '.');
+      showBanner('success', 'Removed ' + label + '.', 'admin');
     } catch (err) {
-      showBanner('error', err.message || 'Failed to delete account.');
+      showBanner('error', err.message || 'Failed to delete account.', 'admin');
     } finally {
       state.adminBusy = false;
     }
@@ -580,13 +584,14 @@
     adminAddForm.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (state.adminBusy) return;
+      clearBanner('admin');
       var email = adminAddEmail ? adminAddEmail.value.trim() : '';
       var javaUsername = adminAddJava ? adminAddJava.value.trim() : '';
       var bedrockGamertag = adminAddBedrock ? adminAddBedrock.value.trim() : '';
       var note = adminAddNote ? adminAddNote.value.trim() : '';
 
       if (!javaUsername && !bedrockGamertag) {
-        showBanner('error', 'Enter a Minecraft Java username or Xbox Gamertag.');
+        showBanner('error', 'Enter a Minecraft Java username or Xbox Gamertag.', 'admin');
         if (adminAddJava) adminAddJava.focus();
         return;
       }
@@ -611,9 +616,9 @@
         await Promise.all([loadProfile(), loadAdminData()]);
         var savedAcc = res && res.account;
         var label = savedAcc ? (savedAcc.email || savedAcc.javaName || savedAcc.bedrockGamertag) : (javaUsername || bedrockGamertag);
-        showBanner('success', 'Saved whitelist account for ' + label + '.');
+        showBanner('success', 'Saved whitelist account for ' + label + '.', 'admin');
       } catch (err) {
-        showBanner('error', err.message || 'Failed to save account.');
+        showBanner('error', err.message || 'Failed to save account.', 'admin');
       } finally {
         state.adminBusy = false;
         if (adminAddBtn) adminAddBtn.disabled = false;

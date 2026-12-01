@@ -234,8 +234,10 @@
   min-width: 30px;
   width: 30px;
   padding: 0;
+  font-size: 0.78rem;
 }
 
+.pr-btn-icon i,
 .pr-btn-icon svg {
   display: block;
 }

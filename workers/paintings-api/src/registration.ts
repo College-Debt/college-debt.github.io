@@ -107,6 +107,76 @@ function emptyProfile(email: string | null): PlayerProfile {
   };
 }
 
+async function resolveJavaFromMojangStyle(
+  url: string,
+  username: string,
+): Promise<{ status: number; profile?: { uuid: string; name: string } }> {
+  const res = await fetch(url, {
+    headers: { Accept: "application/json", "User-Agent": "CollegeDebtSMP-Worker/1.0 (+https://collegedebt.app)" },
+  });
+  if (res.status === 404 || res.status === 204) {
+    throw new HttpError(404, `Minecraft Java username "${username}" was not found.`);
+  }
+  if (!res.ok) {
+    return { status: res.status };
+  }
+  const data = (await res.json()) as { id?: string; name?: string };
+  if (!data?.id || !data?.name) {
+    return { status: 502 };
+  }
+  return {
+    status: 200,
+    profile: {
+      uuid: normalizeDashedUuid(data.id),
+      name: data.name.trim(),
+    },
+  };
+}
+
+async function resolveJavaFromPlayerDb(
+  username: string,
+): Promise<{ status: number; profile?: { uuid: string; name: string } }> {
+  const res = await fetch(`https://playerdb.co/api/player/minecraft/${encodeURIComponent(username)}`, {
+    headers: { Accept: "application/json", "User-Agent": "CollegeDebtSMP-Worker/1.0 (+https://collegedebt.app)" },
+  });
+  const text = await res.text();
+  let data: {
+    success?: boolean;
+    code?: string;
+    data?: { player?: { id?: string; raw_id?: string; username?: string } };
+  } | null = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+  }
+  if (
+    res.status === 404 ||
+    res.status === 400 ||
+    data?.code === "minecraft.invalid_username" ||
+    data?.code === "player.not_found"
+  ) {
+    throw new HttpError(404, `Minecraft Java username "${username}" was not found.`);
+  }
+  if (!res.ok) {
+    return { status: res.status };
+  }
+  const player = data?.data?.player;
+  const rawId = player?.raw_id || player?.id;
+  if (!data?.success || !rawId || !player?.username) {
+    return { status: 502 };
+  }
+  return {
+    status: 200,
+    profile: {
+      uuid: normalizeDashedUuid(rawId),
+      name: player.username.trim(),
+    },
+  };
+}
+
 async function lookupJavaProfile(usernameRaw: string): Promise<{ uuid: string; name: string }> {
   const username = usernameRaw.trim();
   if (!JAVA_USERNAME_RE.test(username)) {
@@ -116,31 +186,37 @@ async function lookupJavaProfile(usernameRaw: string): Promise<{ uuid: string; n
     );
   }
 
-  let res: Response;
-  try {
-    res = await fetch(
-      `https://api.minecraftservices.com/minecraft/profile/lookup/name/${encodeURIComponent(username)}`,
-      { headers: { Accept: "application/json", "User-Agent": "CollegeDebtSMP-Worker/1.0" } },
-    );
-  } catch {
-    throw new HttpError(502, "Unable to reach Mojang profile service.");
+  let lastStatus: number | null = null;
+  const encoded = encodeURIComponent(username);
+  const attempts: Array<() => Promise<{ status: number; profile?: { uuid: string; name: string } }>> = [
+    () => resolveJavaFromMojangStyle(`https://api.mojang.com/users/profiles/minecraft/${encoded}`, username),
+    () =>
+      resolveJavaFromMojangStyle(
+        `https://api.minecraftservices.com/minecraft/profile/lookup/name/${encoded}`,
+        username,
+      ),
+    () => resolveJavaFromPlayerDb(username),
+  ];
+
+  for (const runAttempt of attempts) {
+    try {
+      const outcome = await runAttempt();
+      if (outcome.profile) {
+        return outcome.profile;
+      }
+      lastStatus = outcome.status;
+    } catch (err) {
+      if (err instanceof HttpError) {
+        throw err;
+      }
+      // Network or transient upstream failure; continue to next lookup provider
+    }
   }
 
-  if (res.status === 404 || res.status === 204) {
-    throw new HttpError(404, `Minecraft Java username "${username}" was not found.`);
+  if (lastStatus !== null) {
+    throw new HttpError(502, `Mojang profile lookup failed (${lastStatus}).`);
   }
-  if (!res.ok) {
-    throw new HttpError(502, `Mojang profile lookup failed (${res.status}).`);
-  }
-
-  const data = (await res.json()) as { id?: string; name?: string };
-  if (!data?.id || !data?.name) {
-    throw new HttpError(502, "Invalid response from Mojang profile service.");
-  }
-  return {
-    uuid: normalizeDashedUuid(data.id),
-    name: data.name.trim(),
-  };
+  throw new HttpError(502, "Unable to reach Mojang profile service.");
 }
 
 async function lookupBedrockProfile(
@@ -283,8 +359,33 @@ async function resolvePlatformFields(
       if (!trimmed) {
         javaUuid = null;
         javaName = null;
+      } else if (
+        existing?.java_uuid &&
+        existing.java_name &&
+        trimmed.toLowerCase() === existing.java_name.toLowerCase()
+      ) {
+        javaUuid = existing.java_uuid;
+        javaName = existing.java_name;
       } else {
-        const resolved = await lookupJavaProfile(trimmed);
+        let resolved: { uuid: string; name: string };
+        try {
+          resolved = await lookupJavaProfile(trimmed);
+        } catch (err) {
+          if (opts.allowClaimUnlinked && err instanceof HttpError && err.status >= 500) {
+            const unlinked = await db
+              .prepare(
+                "SELECT * FROM player_profiles WHERE LOWER(java_name) = LOWER(?) AND email IS NULL AND is_blocked = 0",
+              )
+              .bind(trimmed)
+              .first<ProfileRow>();
+            if (!unlinked?.java_uuid || !unlinked.java_name) {
+              throw err;
+            }
+            resolved = { uuid: unlinked.java_uuid, name: unlinked.java_name };
+          } else {
+            throw err;
+          }
+        }
         const conflict = await db
           .prepare("SELECT * FROM player_profiles WHERE java_uuid = ? AND id != ?")
           .bind(resolved.uuid, selfId)
@@ -330,6 +431,14 @@ async function resolvePlatformFields(
         bedrockXuid = null;
         bedrockFloodgateUuid = null;
         bedrockGamertag = null;
+      } else if (
+        existing?.bedrock_floodgate_uuid &&
+        existing.bedrock_gamertag &&
+        trimmed.toLowerCase() === existing.bedrock_gamertag.toLowerCase()
+      ) {
+        bedrockXuid = existing.bedrock_xuid;
+        bedrockFloodgateUuid = existing.bedrock_floodgate_uuid;
+        bedrockGamertag = existing.bedrock_gamertag;
       } else {
         const resolved = await lookupBedrockProfile(trimmed);
         const conflict = await db

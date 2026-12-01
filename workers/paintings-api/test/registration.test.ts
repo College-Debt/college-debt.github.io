@@ -439,6 +439,138 @@ describe("Unified profile registration & whitelist API", () => {
     const listBody = (await listRes.json()) as { accounts: Array<{ email: string | null; javaName: string }> };
     expect(listBody.accounts).toEqual([expect.objectContaining({ email: "other@collegedebt.app", javaName: "AlphaPlayer" })]);
   });
+
+  it("falls back to playerdb.co when Mojang returns 403 and edits pre-seeded emails without calling Mojang", async () => {
+    const adminJwt = await signJwt({ email: "quang@quangmn.com", name: "Quang" });
+    const memberJwt = await signJwt({ email: "player@collegedebt.app", name: "Player", sub: "sub-p" });
+
+    let externalProfileCalls = 0;
+    let allowPlayerDb = true;
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url === `https://${TEST_TEAM}/cdn-cgi/access/certs`) {
+        return Response.json({ keys: [publicJwk] });
+      }
+      if (url.startsWith("https://api.mojang.com/") || url.startsWith("https://api.minecraftservices.com/")) {
+        externalProfileCalls += 1;
+        return new Response("Forbidden", { status: 403 });
+      }
+      if (url === "https://playerdb.co/api/player/minecraft/TestUser") {
+        externalProfileCalls += 1;
+        if (!allowPlayerDb) return new Response("Upstream Error", { status: 503 });
+        return Response.json({
+          success: true,
+          code: "player.found",
+          data: {
+            player: {
+              id: "12345678-1234-1234-1234-1234567890ab",
+              raw_id: "123456781234123412341234567890ab",
+              username: "TestUser",
+            },
+          },
+        });
+      }
+      if (url === "https://playerdb.co/api/player/minecraft/MissingPlayer99") {
+        return Response.json({ success: false, code: "minecraft.invalid_username" }, { status: 400 });
+      }
+      if (url === "https://playerdb.co/api/player/minecraft/CherryQuartzio") {
+        externalProfileCalls += 1;
+        return new Response("Unavailable", { status: 503 });
+      }
+      throw new Error(`Unexpected fetch: ${url}`);
+    });
+
+    // Seed pre-seeded row directly
+    await env.DB.prepare(
+      `INSERT INTO player_profiles (
+        id, email, access_sub, java_uuid, java_name,
+        bedrock_xuid, bedrock_floodgate_uuid, bedrock_gamertag,
+        note, is_blocked, created_at, updated_at
+      ) VALUES (?, NULL, NULL, ?, ?, NULL, NULL, NULL, ?, 0, ?, ?)`,
+    )
+      .bind(
+        "seed-cherry",
+        "f0676895-555c-45dc-962e-5ba5ba294cba",
+        "CherryQuartzio",
+        "Pre-seeded",
+        "2026-12-01T00:00:00Z",
+        "2026-12-01T00:00:00Z",
+      )
+      .run();
+
+    // 1. Editing email on pre-seeded row (even when passing unchanged javaUsername) makes 0 external lookup calls
+    const ctxPatch = createExecutionContext();
+    const patchRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile/admin/accounts/seed-cherry", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": adminJwt },
+        body: JSON.stringify({
+          email: "quang@quangmn.com",
+          javaUsername: "cherryquartzio",
+          bedrockGamertag: null,
+          note: "Owner",
+        }),
+      }),
+      makeTestEnv(),
+      ctxPatch,
+    );
+    await waitOnExecutionContext(ctxPatch);
+    expect(patchRes.status).toBe(200);
+    const patchBody = (await patchRes.json()) as { account: { email: string | null; javaName: string } };
+    expect(patchBody.account.email).toBe("quang@quangmn.com");
+    expect(patchBody.account.javaName).toBe("CherryQuartzio");
+    expect(externalProfileCalls).toBe(0);
+
+    // 2. Fallback to playerdb.co when Mojang endpoints return 403
+    const ctxPut = createExecutionContext();
+    const putRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": memberJwt },
+        body: JSON.stringify({ javaUsername: "TestUser" }),
+      }),
+      makeTestEnv(),
+      ctxPut,
+    );
+    await waitOnExecutionContext(ctxPut);
+    expect(putRes.status).toBe(200);
+    const putBody = (await putRes.json()) as { profile: { javaUuid: string; javaName: string } };
+    expect(putBody.profile.javaUuid).toBe("12345678-1234-1234-1234-1234567890ab");
+    expect(putBody.profile.javaName).toBe("TestUser");
+
+    // 3. Unknown user still returns 404 via fallback
+    const ctxMissing = createExecutionContext();
+    const missingRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": memberJwt },
+        body: JSON.stringify({ javaUsername: "MissingPlayer99" }),
+      }),
+      makeTestEnv(),
+      ctxMissing,
+    );
+    await waitOnExecutionContext(ctxMissing);
+    expect(missingRes.status).toBe(404);
+
+    // 4. Claiming unlinked pre-seeded row succeeds even when all upstream providers fail (502/503)
+    await env.DB.prepare("UPDATE player_profiles SET email = NULL WHERE id = 'seed-cherry'").run();
+    allowPlayerDb = false;
+    const ctxClaim = createExecutionContext();
+    const claimRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": adminJwt },
+        body: JSON.stringify({ javaUsername: "CherryQuartzio" }),
+      }),
+      makeTestEnv(),
+      ctxClaim,
+    );
+    await waitOnExecutionContext(ctxClaim);
+    expect(claimRes.status).toBe(200);
+    const claimBody = (await claimRes.json()) as { profile: { javaUuid: string; javaName: string } };
+    expect(claimBody.profile.javaUuid).toBe("f0676895-555c-45dc-962e-5ba5ba294cba");
+  });
 });
 
 function makeTestPngBase64(width = 16, height = 16): string {

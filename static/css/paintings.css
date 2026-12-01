@@ -459,6 +459,8 @@
 
 .pt-dropzone-icon {
   color: var(--brand-accent, #0a4651);
+  font-size: 2rem;
+  line-height: 1;
   margin-bottom: 0.65rem;
 }
 
