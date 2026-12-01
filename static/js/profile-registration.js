@@ -42,7 +42,9 @@
   var adminOverridesBody = document.getElementById('pr-admin-overrides-body');
   var adminOverridesEmpty = document.getElementById('pr-admin-overrides-empty');
   var overrideForm = document.getElementById('pr-override-form');
+  var overrideEmailInput = document.getElementById('pr-override-email');
   var overrideJavaInput = document.getElementById('pr-override-java');
+  var overrideBedrockInput = document.getElementById('pr-override-bedrock');
   var overrideNoteInput = document.getElementById('pr-override-note');
   var overrideAddBtn = document.getElementById('pr-override-add');
 
@@ -266,6 +268,27 @@
         tr.appendChild(noteTd);
 
         var actionsTd = document.createElement('td');
+        var actWrap = document.createElement('div');
+        actWrap.className = 'pr-actions';
+
+        var assignBtn = document.createElement('button');
+        assignBtn.type = 'button';
+        assignBtn.className = 'pt-btn pt-btn-xs';
+        assignBtn.textContent = 'Assign Email';
+        assignBtn.addEventListener('click', function () {
+          if (ov.uuid && ov.uuid.indexOf('00000000-0000-0000-') === 0) {
+            if (overrideBedrockInput) overrideBedrockInput.value = ov.name.replace(/^\./, '').replace(/_/g, ' ');
+            if (overrideJavaInput) overrideJavaInput.value = '';
+          } else {
+            if (overrideJavaInput) overrideJavaInput.value = ov.name;
+            if (overrideBedrockInput) overrideBedrockInput.value = '';
+          }
+          if (overrideForm && overrideForm.scrollIntoView) {
+            overrideForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+          if (overrideEmailInput) overrideEmailInput.focus();
+        });
+
         var rmBtn = document.createElement('button');
         rmBtn.type = 'button';
         rmBtn.className = 'pt-btn pt-btn-xs pt-btn-danger-outline';
@@ -273,7 +296,9 @@
         rmBtn.addEventListener('click', function () {
           removeOverride(ov.uuid, ov.name);
         });
-        actionsTd.appendChild(rmBtn);
+        actWrap.appendChild(assignBtn);
+        actWrap.appendChild(rmBtn);
+        actionsTd.appendChild(actWrap);
         tr.appendChild(actionsTd);
 
         adminOverridesBody.appendChild(tr);
@@ -426,27 +451,43 @@
     overrideForm.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (state.adminBusy) return;
+      var email = overrideEmailInput ? overrideEmailInput.value.trim() : '';
       var javaUsername = overrideJavaInput ? overrideJavaInput.value.trim() : '';
+      var bedrockGamertag = overrideBedrockInput ? overrideBedrockInput.value.trim() : '';
       var note = overrideNoteInput ? overrideNoteInput.value.trim() : '';
-      if (!javaUsername) {
-        showBanner('error', 'Enter a Minecraft Java username to add an override.');
+
+      if (!javaUsername && !bedrockGamertag) {
+        showBanner('error', 'Enter a Minecraft Java username or Xbox Gamertag.');
         if (overrideJavaInput) overrideJavaInput.focus();
         return;
       }
+
       state.adminBusy = true;
       if (overrideAddBtn) overrideAddBtn.disabled = true;
       try {
         var res = await apiFetch(PROFILE_API + '/admin/overrides', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ javaUsername: javaUsername, note: note })
+          body: JSON.stringify({
+            email: email || undefined,
+            javaUsername: javaUsername || undefined,
+            bedrockGamertag: bedrockGamertag || undefined,
+            note: note
+          })
         });
+        if (overrideEmailInput) overrideEmailInput.value = '';
         if (overrideJavaInput) overrideJavaInput.value = '';
+        if (overrideBedrockInput) overrideBedrockInput.value = '';
         if (overrideNoteInput) overrideNoteInput.value = '';
-        await loadAdminData();
-        showBanner('success', 'Added override for ' + ((res && res.override && res.override.name) || javaUsername) + '.');
+        await Promise.all([loadProfile(), loadAdminData()]);
+        if (res && res.mode === 'profile' && res.profile) {
+          var linkedNames = [res.profile.javaName, res.profile.bedrockGamertag].filter(Boolean).join(' / ');
+          showBanner('success', 'Registered ' + linkedNames + ' on behalf of ' + res.profile.userKey + '.');
+        } else {
+          showBanner('success', 'Added override for ' + ((res && res.override && res.override.name) || javaUsername || bedrockGamertag) + '.');
+        }
       } catch (err) {
-        showBanner('error', err.message || 'Failed to add override.');
+        showBanner('error', err.message || 'Failed to save override.');
       } finally {
         state.adminBusy = false;
         if (overrideAddBtn) overrideAddBtn.disabled = false;

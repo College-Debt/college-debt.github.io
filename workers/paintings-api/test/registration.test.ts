@@ -326,4 +326,85 @@ describe("Profile registration & whitelist API", () => {
     expect(feedRes.status).toBe(200);
     expect(await feedRes.json()).toEqual([]);
   });
+
+  it("allows admins to register on behalf of a member by attaching an email and migrates matching pre-seeded overrides", async () => {
+    const adminJwt = await signJwt({ email: "quang@quangmn.com", name: "Quang" });
+    const targetJwt = await signJwt({ email: "zeroaf@collegedebt.app", name: "Zeroaf" });
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url === `https://${TEST_TEAM}/cdn-cgi/access/certs`) {
+        return Response.json({ keys: [publicJwk] });
+      }
+      if (url === "https://api.minecraftservices.com/minecraft/profile/lookup/name/Zeroaf") {
+        return Response.json({ id: "5fa51e6dbaa74d8c9a50867936671eab", name: "Zeroaf" });
+      }
+      if (url === "https://api.geysermc.org/v2/xbox/xuid/ZeroafBox") {
+        return Response.json({ xuid: 2535432196048835, gamertag: "ZeroafBox" });
+      }
+      throw new Error(`Unexpected fetch: ${url}`);
+    });
+
+    await env.DB.prepare(
+      "INSERT INTO whitelist_overrides (uuid, name, note, added_by, created_at) VALUES (?, ?, ?, ?, ?)",
+    )
+      .bind("5fa51e6d-baa7-4d8c-9a50-867936671eab", "Zeroaf", "Pre-seeded", "system", "2026-12-01T00:00:00Z")
+      .run();
+
+    const ctxReg = createExecutionContext();
+    const regRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile/admin/overrides", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": adminJwt },
+        body: JSON.stringify({
+          email: "Zeroaf@collegedebt.app",
+          javaUsername: "Zeroaf",
+          bedrockGamertag: "ZeroafBox",
+        }),
+      }),
+      makeTestEnv(),
+      ctxReg,
+    );
+    await waitOnExecutionContext(ctxReg);
+    expect(regRes.status).toBe(201);
+    const regBody = (await regRes.json()) as {
+      mode: string;
+      profile: { userKey: string; javaName: string; bedrockGamertag: string; bedrockFloodgateUuid: string };
+    };
+    expect(regBody.mode).toBe("profile");
+    expect(regBody.profile).toMatchObject({
+      userKey: "zeroaf@collegedebt.app",
+      javaName: "Zeroaf",
+      bedrockGamertag: "ZeroafBox",
+      bedrockFloodgateUuid: "00000000-0000-0000-0009-01f64f65c7c3",
+    });
+
+    // Matching pre-seeded override row was migrated cleanly into player_profiles
+    const ctxAdmin = createExecutionContext();
+    const adminRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile/admin", {
+        headers: { "Cf-Access-Jwt-Assertion": adminJwt },
+      }),
+      makeTestEnv(),
+      ctxAdmin,
+    );
+    await waitOnExecutionContext(ctxAdmin);
+    const adminBody = (await adminRes.json()) as { profiles: unknown[]; overrides: unknown[] };
+    expect(adminBody.profiles).toHaveLength(1);
+    expect(adminBody.overrides).toHaveLength(0);
+
+    // Target member sees the linked accounts immediately upon opening /account/
+    const ctxMember = createExecutionContext();
+    const memberRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile", {
+        headers: { "Cf-Access-Jwt-Assertion": targetJwt },
+      }),
+      makeTestEnv(),
+      ctxMember,
+    );
+    await waitOnExecutionContext(ctxMember);
+    const memberBody = (await memberRes.json()) as { profile: { javaName: string; bedrockGamertag: string } };
+    expect(memberBody.profile.javaName).toBe("Zeroaf");
+    expect(memberBody.profile.bedrockGamertag).toBe("ZeroafBox");
+  });
 });

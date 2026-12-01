@@ -248,10 +248,18 @@ body.has-wiki-toc-open {
 
 .wiki-nav-item .wiki-item-icon {
   width: 16px;
-  text-align: center;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 0.85rem;
+  line-height: 1;
   color: var(--wp--preset--color--contrast-2, #636363);
   flex-shrink: 0;
+}
+
+.wiki-nav-item .wiki-item-icon svg {
+  display: block;
 }
 
 .wiki-nav-item.is-active .wiki-item-icon {

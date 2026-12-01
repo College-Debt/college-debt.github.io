@@ -127,17 +127,26 @@
 
       <div class="pt-card pr-admin-card">
         <h3 class="pr-sub-heading">Pre-Seeded &amp; Manual Overrides (<span id="pr-admin-overrides-count">0</span>)</h3>
+        <p class="pr-card-desc">Add a standalone override, or attach a member email to register Java/Bedrock usernames directly into their College Debt profile (any matching pre-seeded override will be migrated automatically).</p>
         <form class="pr-override-form" id="pr-override-form" novalidate>
+          <div class="pr-override-field">
+            <label for="pr-override-email" class="pt-field-label">Member Email (optional)</label>
+            <input type="email" id="pr-override-email" class="pt-input" maxlength="254" autocomplete="off" placeholder="e.g. player@collegedebt.app">
+          </div>
           <div class="pr-override-field">
             <label for="pr-override-java" class="pt-field-label">Java Username</label>
             <input type="text" id="pr-override-java" class="pt-input" maxlength="16" autocomplete="off" spellcheck="false" placeholder="e.g. Zeroaf">
           </div>
+          <div class="pr-override-field">
+            <label for="pr-override-bedrock" class="pt-field-label">Xbox Gamertag (optional)</label>
+            <input type="text" id="pr-override-bedrock" class="pt-input" maxlength="16" autocomplete="off" spellcheck="false" placeholder="e.g. Cool Gamer">
+          </div>
           <div class="pr-override-field pr-override-note-field">
-            <label for="pr-override-note" class="pt-field-label">Note (optional)</label>
+            <label for="pr-override-note" class="pt-field-label">Note (overrides only)</label>
             <input type="text" id="pr-override-note" class="pt-input" maxlength="120" placeholder="Reason or owner note">
           </div>
           <div class="pr-override-submit">
-            <button type="submit" class="pt-btn pt-btn-primary" id="pr-override-add">Add Override</button>
+            <button type="submit" class="pt-btn pt-btn-primary" id="pr-override-add">Save Override</button>
           </div>
         </form>
 

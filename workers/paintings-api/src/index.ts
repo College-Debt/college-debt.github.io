@@ -193,7 +193,9 @@ export default {
       if (pathname === "/api/profile/admin/overrides" && request.method === "POST") {
         const viewer = await authenticateRequest(request, env);
         const body = await readJsonBody<{
+          email?: unknown;
           javaUsername?: unknown;
+          bedrockGamertag?: unknown;
           uuid?: unknown;
           name?: unknown;
           note?: unknown;

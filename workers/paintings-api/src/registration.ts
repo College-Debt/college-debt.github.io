@@ -208,20 +208,20 @@ export async function getMemberProfile(env: Env, viewer: ViewerInfo): Promise<{
   };
 }
 
-export async function upsertMemberProfile(
-  env: Env,
-  viewer: ViewerInfo,
+async function writeProfileForUser(
+  db: D1Database,
+  userKey: string,
   sub: string | null,
   input: { javaUsername?: unknown; bedrockGamertag?: unknown },
-): Promise<{ viewer: ViewerInfo; profile: PlayerProfile }> {
-  const db = requireDb(env);
+  blockedErrorMessage: string,
+): Promise<PlayerProfile> {
   const existing = await db
     .prepare("SELECT * FROM player_profiles WHERE user_key = ?")
-    .bind(viewer.email)
+    .bind(userKey)
     .first<ProfileRow>();
 
   if (existing && existing.is_blocked === 1) {
-    throw new HttpError(403, "Your account is currently blocked from whitelist registration.");
+    throw new HttpError(403, blockedErrorMessage);
   }
 
   const hasJavaField = Object.prototype.hasOwnProperty.call(input, "javaUsername");
@@ -249,7 +249,7 @@ export async function upsertMemberProfile(
         const resolved = await lookupJavaProfile(trimmed);
         const conflict = await db
           .prepare("SELECT user_key FROM player_profiles WHERE java_uuid = ? AND user_key != ?")
-          .bind(resolved.uuid, viewer.email)
+          .bind(resolved.uuid, userKey)
           .first<{ user_key: string }>();
         if (conflict) {
           throw new HttpError(
@@ -280,7 +280,7 @@ export async function upsertMemberProfile(
         const resolved = await lookupBedrockProfile(trimmed);
         const conflict = await db
           .prepare("SELECT user_key FROM player_profiles WHERE bedrock_xuid = ? AND user_key != ?")
-          .bind(resolved.xuid, viewer.email)
+          .bind(resolved.xuid, userKey)
           .first<{ user_key: string }>();
         if (conflict) {
           throw new HttpError(
@@ -301,9 +301,9 @@ export async function upsertMemberProfile(
 
   if (!nextJavaUuid && !nextBedrockXuid) {
     if (existing) {
-      await db.prepare("DELETE FROM player_profiles WHERE user_key = ?").bind(viewer.email).run();
+      await db.prepare("DELETE FROM player_profiles WHERE user_key = ?").bind(userKey).run();
     }
-    return { viewer, profile: emptyProfile(viewer.email) };
+    return emptyProfile(userKey);
   }
 
   try {
@@ -324,7 +324,7 @@ export async function upsertMemberProfile(
           updated_at = excluded.updated_at`,
       )
       .bind(
-        viewer.email,
+        userKey,
         sub,
         nextJavaUuid,
         nextJavaName,
@@ -343,7 +343,28 @@ export async function upsertMemberProfile(
     throw err;
   }
 
-  return getMemberProfile(env, viewer);
+  const updated = await db
+    .prepare("SELECT * FROM player_profiles WHERE user_key = ?")
+    .bind(userKey)
+    .first<ProfileRow>();
+  return updated ? mapProfileRow(updated) : emptyProfile(userKey);
+}
+
+export async function upsertMemberProfile(
+  env: Env,
+  viewer: ViewerInfo,
+  sub: string | null,
+  input: { javaUsername?: unknown; bedrockGamertag?: unknown },
+): Promise<{ viewer: ViewerInfo; profile: PlayerProfile }> {
+  const db = requireDb(env);
+  const profile = await writeProfileForUser(
+    db,
+    viewer.email,
+    sub,
+    input,
+    "Your account is currently blocked from whitelist registration.",
+  );
+  return { viewer, profile };
 }
 
 function requireAdmin(viewer: ViewerInfo): void {
@@ -431,10 +452,61 @@ export async function deleteAdminUserProfile(
 export async function addAdminOverride(
   env: Env,
   viewer: ViewerInfo,
-  input: { javaUsername?: unknown; uuid?: unknown; name?: unknown; note?: unknown },
-): Promise<{ override: WhitelistOverrideEntry }> {
+  input: {
+    email?: unknown;
+    javaUsername?: unknown;
+    bedrockGamertag?: unknown;
+    uuid?: unknown;
+    name?: unknown;
+    note?: unknown;
+  },
+): Promise<
+  | { mode: "profile"; profile: PlayerProfile }
+  | { mode: "override"; override: WhitelistOverrideEntry }
+> {
   requireAdmin(viewer);
   const db = requireDb(env);
+  const rawEmail = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+
+  if (rawEmail) {
+    if (rawEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+      throw new HttpError(400, "Enter a valid member email address.");
+    }
+    const javaVal = typeof input.javaUsername === "string" ? input.javaUsername.trim() : "";
+    const bedrockVal = typeof input.bedrockGamertag === "string" ? input.bedrockGamertag.trim() : "";
+    if (!javaVal && !bedrockVal) {
+      throw new HttpError(
+        400,
+        "Provide a Minecraft Java username or Xbox Gamertag when registering on behalf of a member.",
+      );
+    }
+
+    const patch: { javaUsername?: string; bedrockGamertag?: string } = {};
+    if (javaVal) patch.javaUsername = javaVal;
+    if (bedrockVal) patch.bedrockGamertag = bedrockVal;
+
+    const profile = await writeProfileForUser(
+      db,
+      rawEmail,
+      null,
+      patch,
+      `Member "${rawEmail}" is currently blocked. Unblock them before registering on their behalf.`,
+    );
+
+    // Clean up matching pre-seeded whitelist overrides once linked to an email profile
+    if (profile.javaUuid) {
+      await db.prepare("DELETE FROM whitelist_overrides WHERE uuid = ?").bind(profile.javaUuid).run();
+    }
+    if (profile.bedrockFloodgateUuid) {
+      await db
+        .prepare("DELETE FROM whitelist_overrides WHERE uuid = ?")
+        .bind(profile.bedrockFloodgateUuid)
+        .run();
+    }
+
+    return { mode: "profile", profile };
+  }
+
   const note = typeof input.note === "string" ? input.note.trim().slice(0, 120) : "";
   const now = new Date().toISOString();
 
@@ -445,6 +517,10 @@ export async function addAdminOverride(
     const resolved = await lookupJavaProfile(input.javaUsername);
     uuid = resolved.uuid;
     name = resolved.name;
+  } else if (typeof input.bedrockGamertag === "string" && input.bedrockGamertag.trim()) {
+    const resolved = await lookupBedrockProfile(input.bedrockGamertag);
+    uuid = resolved.floodgateUuid;
+    name = formatFloodgateName(resolved.gamertag, env);
   } else if (
     typeof input.uuid === "string" &&
     DASHED_UUID_RE.test(input.uuid.trim()) &&
@@ -454,7 +530,7 @@ export async function addAdminOverride(
     uuid = normalizeDashedUuid(input.uuid);
     name = input.name.trim().slice(0, 32);
   } else {
-    throw new HttpError(400, "Provide a valid Minecraft Java username (or dashed UUID and name).");
+    throw new HttpError(400, "Provide a valid Minecraft Java username or Xbox Gamertag.");
   }
 
   await db
@@ -476,7 +552,7 @@ export async function addAdminOverride(
   if (!row) {
     throw new HttpError(500, "Failed to read created override.");
   }
-  return { override: mapOverrideRow(row) };
+  return { mode: "override", override: mapOverrideRow(row) };
 }
 
 export async function deleteAdminOverride(
