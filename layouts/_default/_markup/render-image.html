@@ -1,0 +1,10 @@
+{{- if eq .Page.Type "galleria" -}}
+<img src="{{ .Destination | safeURL }}" alt="{{ .Text }}"{{- with .Title }} title="{{ . }}"{{ end }}>
+{{- else if .IsBlock -}}
+<figure>
+  <img src="{{ .Destination | safeURL }}" alt="{{ .Text }}"{{- with .Title }} data-caption="{{ . }}"{{ end }}>
+  {{- with .Title }}<figcaption>{{ . }}</figcaption>{{ end -}}
+</figure>
+{{- else -}}
+<img src="{{ .Destination | safeURL }}" alt="{{ .Text }}"{{- with .Title }} title="{{ . }}" data-caption="{{ . }}"{{ end }}>
+{{- end -}}

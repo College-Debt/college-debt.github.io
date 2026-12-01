@@ -25,7 +25,7 @@ There are many ways and tutorials available to install the mod, but I will provi
 
 These are the default keybinds for voice chat mod. You may change them in the control option.
 
-* <kbd>M</kbd> - Mute/unmute the microphone.&#x20;
+* <kbd>M</kbd> - Mute/unmute the microphone.
 * <kbd>V</kbd> - Open the voice chat menu.
 * <kbd>G</kbd> - Open the group chat menu.
 * <kbd>H</kbd> - Hide/unhide the voice chat user interface element such as the microphone icon.

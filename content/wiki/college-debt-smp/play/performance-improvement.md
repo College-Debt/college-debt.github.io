@@ -20,11 +20,11 @@ If you're already using a performance modpack that are vanilla-compatible, you c
 
 ### Alternative: Fabulously Optimized
 
-For the majority of system, the Fabulously Optimized modpack will do the trick.&#x20;
+For the majority of system, the Fabulously Optimized modpack will do the trick.
 
 * For the vanilla Minecraft Launcher, follow the [Fabulously Optimized installation instructions for Vanilla Launcher](https://wiki.download.fo/install-instructions#minecraft-launcher-vanilla)
 * \[Recommended]  user can directly download the modpack as an instance. Read the [Prism Launcher installation instructions](https://wiki.download.fo/install-instructions#prism-launcher)
-* For other third-party launchers, instructions are available on the [Fabulously Optimized installation guide](https://wiki.download.fo/install-instructions)&#x20;
+* For other third-party launchers, instructions are available on the [Fabulously Optimized installation guide](https://wiki.download.fo/install-instructions)
 
 [Optifine](https://optifine.net/home) should not be use on modern version of Minecraft.
 

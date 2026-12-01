@@ -18,17 +18,30 @@
     var root = document.getElementById('galleria-body');
     if (!root) return;
 
+    function asImageItem(node) {
+      if (!node || node.nodeType !== 1) return null;
+      if (node.tagName === 'IMG') return { img: node, linkHref: null };
+      if (node.tagName === 'A' && node.children.length === 1 && node.firstElementChild && node.firstElementChild.tagName === 'IMG' && (node.textContent || '').trim() === '') {
+        var href = node.getAttribute('href') || '';
+        return {
+          img: node.firstElementChild,
+          linkHref: /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(href) ? href : null
+        };
+      }
+      return null;
+    }
+
     function isOnlyImagesBlock(el) {
-      if (!el || el.tagName !== 'P') return false;
+      if (!el) return false;
+      if (asImageItem(el)) return true;
+      if (el.tagName !== 'P') return false;
       var hasImg = false;
       for (var i = 0; i < el.childNodes.length; i++) {
         var node = el.childNodes[i];
         if (node.nodeType === 3) {
           if (node.nodeValue && node.nodeValue.trim() !== '') return false;
         } else if (node.nodeType === 1) {
-          if (node.tagName === 'IMG') {
-            hasImg = true;
-          } else if (node.tagName === 'A' && node.children.length === 1 && node.firstElementChild.tagName === 'IMG' && (node.textContent || '').trim() === '') {
+          if (asImageItem(node)) {
             hasImg = true;
           } else if (node.tagName === 'BR') {
             continue;
@@ -40,19 +53,13 @@
       return hasImg;
     }
 
-    function extractImages(p) {
+    function extractImages(el) {
+      var single = asImageItem(el);
+      if (single) return [single];
       var list = [];
-      for (var i = 0; i < p.children.length; i++) {
-        var ch = p.children[i];
-        if (ch.tagName === 'IMG') {
-          list.push({ img: ch, linkHref: null });
-        } else if (ch.tagName === 'A' && ch.firstElementChild && ch.firstElementChild.tagName === 'IMG') {
-          var href = ch.getAttribute('href') || '';
-          list.push({
-            img: ch.firstElementChild,
-            linkHref: /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(href) ? href : null
-          });
-        }
+      for (var i = 0; i < el.children.length; i++) {
+        var item = asImageItem(el.children[i]);
+        if (item) list.push(item);
       }
       return list;
     }

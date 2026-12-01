@@ -177,7 +177,7 @@ Ok, now for the new stuff:
 * You can now sit down. Simply do `/sit` while standing on any block, stair, or slab you wish to lay your butt on
 * Craftable invisible item frame. Combine an Item Frame with Glass Pane to create. Useful for decorations
 
-<img src="/assets/images/2024-08-05_20.12.10.png" alt="Player sitting atop a giant block-built Tort statue with Lumity the cat nearby" data-size="original">
+![Player sitting atop a giant block-built Tort statue with Lumity the cat nearby](/assets/images/2024-08-05_20.12.10.png)
 
 **World**
 

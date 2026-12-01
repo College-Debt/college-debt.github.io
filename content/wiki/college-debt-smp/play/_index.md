@@ -13,7 +13,7 @@ The server supports both Java (as the primary version) as well as Bedrock client
 
 {{< tabs >}}
 {{< tab "Java" >}}
-On the Multiplayer menu, join using this address: `smp.sheldonbois.dpdns.org`&#x20;
+On the Multiplayer menu, join using this address: `smp.sheldonbois.dpdns.org`
 {{< /tab >}}
 
 {{< tab "Bedrock (Windows)" >}}
