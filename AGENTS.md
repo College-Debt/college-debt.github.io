@@ -56,7 +56,7 @@ college-debt.github.io/
 ## 3. Authentication, Cloudflare Access & Worker Split
 
 ### A. Site-Wide Login & Session Retention
-- **Identity Provider**: Microsoft Entra ID via Cloudflare Zero Trust Access (`Custom Paintings Studio`, app ID `40ac40e2-bc51-480d-9836-d23de1a4229a`, policy `All College Debt`, `72h` session duration).
+- **Identity Provider**: Microsoft Entra ID via Cloudflare Zero Trust Access (`College Debt Website`, app ID `40ac40e2-bc51-480d-9836-d23de1a4229a`, policy `All College Debt`, `168h` / 1-week session duration).
 - **Header Account Popover** ([`layouts/partials/account_modal.html`](file:///Users/cherryquartzio/Repos/college-debt.github.io/layouts/partials/account_modal.html), [`static/js/account.js`](file:///Users/cherryquartzio/Repos/college-debt.github.io/static/js/account.js)):
   - Trigger button sits right of Search (`Key` icon signed out, `Profile` icon signed in; anti-flicker via `sessionStorage['collegedebt_auth_hint']`).
   - Edge identity check calls `GET /cdn-cgi/access/get-identity` on every page load for display name & email; opening the popover when signed in queries `GET /api/session` to resolve `isAdmin` status (`Admin` badge is hidden for regular members).

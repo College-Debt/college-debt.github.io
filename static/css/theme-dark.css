@@ -757,6 +757,21 @@
     box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, 0.55)) !important;
   }
 
+  :root:not([data-theme="light"]) .site-account-link-item {
+    color: var(--wp--preset--color--contrast) !important;
+  }
+
+  :root:not([data-theme="light"]) .site-account-link-icon {
+    color: var(--wp--preset--color--contrast-2) !important;
+  }
+
+  @media (hover: hover) {
+    :root:not([data-theme="light"]) .site-account-link-item:hover {
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      color: #ffffff !important;
+    }
+  }
+
   :root:not([data-theme="light"]) .site-search-fallback-form {
     background: var(--wp--preset--color--base-2) !important;
   }
@@ -1642,6 +1657,21 @@
     background: var(--wp--preset--color--base-2) !important;
     border-color: var(--wp--preset--color--accent) !important;
     box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, 0.55)) !important;
+  }
+
+  :root[data-theme="dark"] .site-account-link-item {
+    color: var(--wp--preset--color--contrast) !important;
+  }
+
+  :root[data-theme="dark"] .site-account-link-icon {
+    color: var(--wp--preset--color--contrast-2) !important;
+  }
+
+  @media (hover: hover) {
+    :root[data-theme="dark"] .site-account-link-item:hover {
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      color: #ffffff !important;
+    }
   }
 
   :root[data-theme="dark"] .site-search-fallback-form {
