@@ -55,6 +55,7 @@ function makeTestEnv(overrides: Partial<Record<keyof Env, unknown>> = {}): Env {
 async function resetDb(): Promise<void> {
   await env.DB.prepare("DROP TABLE IF EXISTS player_profiles").run();
   await env.DB.prepare("DROP TABLE IF EXISTS whitelist_overrides").run();
+  await env.DB.prepare("DROP TABLE IF EXISTS paintings").run();
   await env.DB.prepare(
     `CREATE TABLE player_profiles (
       id TEXT PRIMARY KEY,
@@ -68,6 +69,18 @@ async function resetDb(): Promise<void> {
       note TEXT NOT NULL DEFAULT '',
       is_blocked INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )`,
+  ).run();
+  await env.DB.prepare(
+    `CREATE TABLE paintings (
+      slug TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      author TEXT NOT NULL,
+      width INTEGER NOT NULL,
+      height INTEGER NOT NULL,
+      texture_sha TEXT NOT NULL DEFAULT '',
+      submitted_by TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL
     )`,
   ).run();
@@ -425,5 +438,233 @@ describe("Unified profile registration & whitelist API", () => {
     await waitOnExecutionContext(ctxList);
     const listBody = (await listRes.json()) as { accounts: Array<{ email: string | null; javaName: string }> };
     expect(listBody.accounts).toEqual([expect.objectContaining({ email: "other@collegedebt.app", javaName: "AlphaPlayer" })]);
+  });
+});
+
+function makeTestPngBase64(width = 16, height = 16): string {
+  const buf = new Uint8Array(33);
+  buf.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
+  const view = new DataView(buf.buffer);
+  view.setUint32(8, 13, false);
+  buf.set([0x49, 0x48, 0x44, 0x52], 12);
+  view.setUint32(16, width, false);
+  view.setUint32(20, height, false);
+  let binary = "";
+  for (let i = 0; i < buf.length; i++) binary += String.fromCharCode(buf[i]);
+  return btoa(binary);
+}
+
+describe("Paintings D1 catalog cache & /api/account/dashboard", () => {
+  it("auto-seeds D1 from GitHub once, serves reads with zero GitHub calls, supports ?refresh=1, and syncs mutations", async () => {
+    const aliceJwt = await signJwt({ email: "alice@collegedebt.app", name: "Alice", sub: "sub-alice" });
+    const adminJwt = await signJwt({ email: "quang@quangmn.com", name: "Admin", sub: "sub-admin" });
+
+    let githubCalls = 0;
+    let githubTitle = "Seeded Sunset";
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+        if (url === `https://${TEST_TEAM}/cdn-cgi/access/certs`) {
+          return new Response(JSON.stringify({ keys: [publicJwk] }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url.startsWith("https://api.github.com")) {
+          githubCalls += 1;
+          const method = (init?.method || "GET").toUpperCase();
+          if (url.endsWith("/git/ref/heads/main")) {
+            return new Response(JSON.stringify({ object: { sha: "commit-1" } }), { status: 200 });
+          }
+          if (url.endsWith("/git/commits/commit-1")) {
+            return new Response(JSON.stringify({ tree: { sha: "tree-1" } }), { status: 200 });
+          }
+          if (url.includes("/git/trees/tree-1")) {
+            return new Response(
+              JSON.stringify({
+                sha: "tree-1",
+                tree: [
+                  { path: "resource-pack/assets/cdsmp/textures/painting/sunset.png", mode: "100644", type: "blob", sha: "pngsha1234" },
+                  { path: "data-pack/data/cdsmp/painting_variant/sunset.json", mode: "100644", type: "blob", sha: "varsha1234" },
+                  { path: ".submission_state/batch-1.json", mode: "100644", type: "blob", sha: "statesha1234" },
+                ],
+              }),
+              { status: 200 },
+            );
+          }
+          if (url.endsWith("/git/blobs/varsha1234")) {
+            return new Response(
+              JSON.stringify({
+                content: btoa(JSON.stringify({ asset_id: "cdsmp:sunset", width: 2, height: 1, title: { text: githubTitle }, author: { text: "Alice" } })),
+              }),
+              { status: 200 },
+            );
+          }
+          if (url.endsWith("/git/blobs/statesha1234")) {
+            return new Response(
+              JSON.stringify({
+                content: btoa(JSON.stringify({ variants: ["cdsmp:sunset"], submitted_by: "alice@collegedebt.app" })),
+              }),
+              { status: 200 },
+            );
+          }
+          if (method === "POST" && url.endsWith("/git/blobs")) {
+            return new Response(JSON.stringify({ sha: "newpngsha5678" }), { status: 201 });
+          }
+          if (method === "POST" && url.endsWith("/git/trees")) {
+            return new Response(JSON.stringify({ sha: "tree-2" }), { status: 201 });
+          }
+          if (method === "POST" && url.endsWith("/git/commits")) {
+            return new Response(JSON.stringify({ sha: "commit-2" }), { status: 201 });
+          }
+          if (method === "PATCH" && url.endsWith("/git/refs/heads/main")) {
+            return new Response(JSON.stringify({ ref: "refs/heads/main" }), { status: 200 });
+          }
+          if (method === "POST" && url.includes("/actions/workflows/")) {
+            return new Response(null, { status: 204 });
+          }
+        }
+        return new Response("Not found", { status: 404 });
+      }),
+    );
+
+    // 1. Seed a player profile for Alice
+    await env.DB.prepare(
+      `INSERT INTO player_profiles (id, email, java_uuid, java_name, note, is_blocked, created_at, updated_at)
+       VALUES (?, ?, ?, ?, '', 0, ?, ?)`,
+    )
+      .bind("prof-alice", "alice@collegedebt.app", "11111111-1111-1111-1111-111111111111", "AliceMC", "2026-12-01T00:00:00Z", "2026-12-01T00:00:00Z")
+      .run();
+
+    // 2. First GET /api/paintings seeds D1 from GitHub
+    const ctx1 = createExecutionContext();
+    const res1 = await worker.fetch(
+      new Request("https://collegedebt.app/api/paintings", { headers: { "Cf-Access-Jwt-Assertion": aliceJwt } }),
+      makeTestEnv(),
+      ctx1,
+    );
+    await waitOnExecutionContext(ctx1);
+    expect(res1.status).toBe(200);
+    const body1 = (await res1.json()) as { paintings: Array<{ slug: string; title: string; submittedBy: string | null; canEdit: boolean }> };
+    expect(body1.paintings).toHaveLength(1);
+    expect(body1.paintings[0]).toMatchObject({ slug: "sunset", title: "Seeded Sunset", submittedBy: "alice@collegedebt.app", canEdit: true });
+    expect(githubCalls).toBeGreaterThan(0);
+
+    // 3. Second GET /api/paintings AND GET /api/account/dashboard hit D1 with 0 GitHub calls
+    githubCalls = 0;
+    const ctx2 = createExecutionContext();
+    const res2 = await worker.fetch(
+      new Request("https://collegedebt.app/api/paintings", { headers: { "Cf-Access-Jwt-Assertion": aliceJwt } }),
+      makeTestEnv(),
+      ctx2,
+    );
+    await waitOnExecutionContext(ctx2);
+    expect(res2.status).toBe(200);
+    expect(githubCalls).toBe(0);
+
+    const ctxDash = createExecutionContext();
+    const dashRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/account/dashboard", { headers: { "Cf-Access-Jwt-Assertion": adminJwt } }),
+      makeTestEnv(),
+      ctxDash,
+    );
+    await waitOnExecutionContext(ctxDash);
+    expect(dashRes.status).toBe(200);
+    const dashBody = (await dashRes.json()) as {
+      viewer: { email: string; isAdmin: boolean };
+      profile: { javaName: string | null };
+      paintings: { total: number; yours: number };
+    };
+    expect(dashBody.viewer.isAdmin).toBe(true);
+    expect(dashBody.profile.javaName).toBeNull();
+    expect(dashBody.paintings).toEqual({ total: 1, yours: 0 });
+    expect(githubCalls).toBe(0);
+
+    const ctxDashAlice = createExecutionContext();
+    const dashAliceRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/account/dashboard", { headers: { "Cf-Access-Jwt-Assertion": aliceJwt } }),
+      makeTestEnv(),
+      ctxDashAlice,
+    );
+    await waitOnExecutionContext(ctxDashAlice);
+    const dashAliceBody = (await dashAliceRes.json()) as {
+      viewer: { isAdmin: boolean };
+      profile: { javaName: string | null };
+      paintings: { total: number; yours: number };
+    };
+    expect(dashAliceBody.viewer.isAdmin).toBe(false);
+    expect(dashAliceBody.profile.javaName).toBe("AliceMC");
+    expect(dashAliceBody.paintings).toEqual({ total: 1, yours: 1 });
+    expect(githubCalls).toBe(0);
+
+    // 4. Write-through POST, PATCH, DELETE update D1 immediately
+    const ctxPost = createExecutionContext();
+    const postRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/paintings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": adminJwt },
+        body: JSON.stringify({
+          items: [{ title: "Fresh Mural", author: "Admin", width: 1, height: 1, scale: 1, filenameHint: "fresh_mural", pngBase64: makeTestPngBase64() }],
+        }),
+      }),
+      makeTestEnv(),
+      ctxPost,
+    );
+    await waitOnExecutionContext(ctxPost);
+    expect(postRes.status).toBe(201);
+
+    const ctxPatch = createExecutionContext();
+    const patchRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/paintings/sunset", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": aliceJwt },
+        body: JSON.stringify({ title: "Renamed Sunset", author: "Alice" }),
+      }),
+      makeTestEnv(),
+      ctxPatch,
+    );
+    await waitOnExecutionContext(ctxPatch);
+    expect(patchRes.status).toBe(200);
+
+    const ctxDel = createExecutionContext();
+    const delRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/paintings/sunset", {
+        method: "DELETE",
+        headers: { "Cf-Access-Jwt-Assertion": aliceJwt },
+      }),
+      makeTestEnv(),
+      ctxDel,
+    );
+    await waitOnExecutionContext(ctxDel);
+    expect(delRes.status).toBe(200);
+
+    githubCalls = 0;
+    const ctx3 = createExecutionContext();
+    const res3 = await worker.fetch(
+      new Request("https://collegedebt.app/api/paintings", { headers: { "Cf-Access-Jwt-Assertion": adminJwt } }),
+      makeTestEnv(),
+      ctx3,
+    );
+    await waitOnExecutionContext(ctx3);
+    const body3 = (await res3.json()) as { paintings: Array<{ slug: string; title: string }> };
+    expect(body3.paintings).toHaveLength(1);
+    expect(body3.paintings[0]).toMatchObject({ slug: "fresh_mural", title: "Fresh Mural" });
+    expect(githubCalls).toBe(0);
+
+    // 5. ?refresh=1 forces GitHub re-sync
+    githubTitle = "Synced Title";
+    const ctxRefresh = createExecutionContext();
+    const refreshRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/paintings?refresh=1", { headers: { "Cf-Access-Jwt-Assertion": adminJwt } }),
+      makeTestEnv(),
+      ctxRefresh,
+    );
+    await waitOnExecutionContext(ctxRefresh);
+    const refreshBody = (await refreshRes.json()) as { paintings: Array<{ slug: string; title: string }> };
+    expect(refreshBody.paintings).toHaveLength(1);
+    expect(refreshBody.paintings[0]).toMatchObject({ slug: "sunset", title: "Synced Title" });
+    expect(githubCalls).toBeGreaterThan(0);
   });
 });

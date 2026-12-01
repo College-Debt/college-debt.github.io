@@ -162,7 +162,7 @@
       bedrockInput.value = hasBedrock ? (profile.bedrockGamertag || '') : '';
     }
     if (bedrockBadge) {
-      bedrockBadge.textContent = blocked ? 'Blocked' : (hasBedrock ? 'Registered' : 'Optional');
+      bedrockBadge.textContent = blocked ? 'Blocked' : (hasBedrock ? 'Registered' : 'Not linked');
       bedrockBadge.className = 'pr-badge' + (blocked ? ' is-blocked' : (hasBedrock ? ' is-linked' : ''));
     }
     if (bedrockMeta && bedrockTagVal && bedrockXuidVal && bedrockUuidVal) {
@@ -472,6 +472,20 @@
     }
   }
 
+  function hasAdminHint() {
+    try {
+      if (sessionStorage.getItem('collegedebt_auth_hint') === '0') return false;
+      var raw = sessionStorage.getItem('collegedebt_session_hint');
+      if (!raw) return false;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.ts !== 'number') return false;
+      var age = Date.now() - parsed.ts;
+      return age >= 0 && age < 900000 && parsed.isAdmin === true;
+    } catch (err) {
+      return false;
+    }
+  }
+
   async function loadProfile() {
     try {
       var data = await apiFetch(PROFILE_API);
@@ -479,6 +493,39 @@
       renderProfile(data.profile || {});
       if (state.viewer && state.viewer.isAdmin) {
         loadAdminData();
+      }
+    } catch (err) {
+      if (!sessionCallout || sessionCallout.hidden) {
+        showBanner('error', err.message || 'Unable to load registration status.');
+      }
+    }
+  }
+
+  async function loadInitialProfile() {
+    if (!hasAdminHint() || !adminSection) {
+      await loadProfile();
+      return;
+    }
+
+    try {
+      var results = await Promise.all([
+        apiFetch(PROFILE_API),
+        apiFetch(PROFILE_API + '/admin').catch(function () { return null; })
+      ]);
+      var profileData = results[0];
+      var adminData = results[1];
+      state.viewer = profileData.viewer || null;
+      renderProfile(profileData.profile || {});
+      if (state.viewer && state.viewer.isAdmin) {
+        adminSection.hidden = false;
+        if (adminData && Array.isArray(adminData.accounts)) {
+          state.accounts = adminData.accounts;
+          renderAdminAccounts();
+        } else {
+          loadAdminData();
+        }
+      } else {
+        adminSection.hidden = true;
       }
     } catch (err) {
       if (!sessionCallout || sessionCallout.hidden) {
@@ -574,5 +621,5 @@
     });
   }
 
-  loadProfile();
+  loadInitialProfile();
 })();

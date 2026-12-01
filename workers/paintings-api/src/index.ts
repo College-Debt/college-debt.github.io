@@ -10,6 +10,7 @@ import { fetchUserAvatar } from "./graph";
 import {
   createAdminAccount,
   deleteAdminAccount,
+  getDashboardSummary,
   getMemberProfile,
   listAdminAccounts,
   serveWhitelistJson,
@@ -143,6 +144,12 @@ export default {
         });
       }
 
+      if (pathname === "/api/account/dashboard" && request.method === "GET") {
+        const viewer = await authenticateRequest(request, env);
+        const data = await getDashboardSummary(env, viewer);
+        return jsonResponse(data, 200);
+      }
+
       if (pathname === "/api/whitelist.json" && request.method === "GET") {
         return await serveWhitelistJson(request, env);
       }
@@ -209,7 +216,8 @@ export default {
 
       if (pathname === "/api/paintings" && request.method === "GET") {
         const viewer = await authenticateRequest(request, env);
-        const data = await listPaintings(env, viewer);
+        const refresh = url.searchParams.get("refresh") === "1";
+        const data = await listPaintings(env, viewer, { refresh });
         return jsonResponse(data, 200);
       }
 

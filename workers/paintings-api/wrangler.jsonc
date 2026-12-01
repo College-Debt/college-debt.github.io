@@ -23,6 +23,10 @@
       "zone_id": "9ab076285b2a595d61a337c3521943db"
     },
     {
+      "pattern": "collegedebt.app/api/account*",
+      "zone_id": "9ab076285b2a595d61a337c3521943db"
+    },
+    {
       "pattern": "collegedebt.app/api/whitelist.json",
       "zone_id": "9ab076285b2a595d61a337c3521943db"
     }

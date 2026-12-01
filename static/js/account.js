@@ -2,6 +2,8 @@
   'use strict';
 
   var AUTH_HINT_KEY = 'collegedebt_auth_hint';
+  var SESSION_HINT_KEY = 'collegedebt_session_hint';
+  var SESSION_HINT_TTL_MS = 900000;
   var AVATAR_CACHE_KEY = 'collegedebt_avatar_cache';
   var LEGACY_AVATAR_HINT_KEY = 'collegedebt_avatar_hint';
   var IDENTITY_URL = '/cdn-cgi/access/get-identity';
@@ -53,6 +55,37 @@
   function writeHint(signedIn) {
     try {
       sessionStorage.setItem(AUTH_HINT_KEY, signedIn ? '1' : '0');
+    } catch (e) {}
+  }
+
+  function readSessionHint(email) {
+    try {
+      var raw = sessionStorage.getItem(SESSION_HINT_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.ts !== 'number') return null;
+      var age = Date.now() - parsed.ts;
+      if (age < 0 || age >= SESSION_HINT_TTL_MS) return null;
+      if (email && parsed.email !== email) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeSessionHint(email, isAdmin) {
+    if (!email) return;
+    try {
+      sessionStorage.setItem(
+        SESSION_HINT_KEY,
+        JSON.stringify({ email: email, isAdmin: Boolean(isAdmin), ts: Date.now() })
+      );
+    } catch (e) {}
+  }
+
+  function clearSessionHint() {
+    try {
+      sessionStorage.removeItem(SESSION_HINT_KEY);
     } catch (e) {}
   }
 
@@ -359,6 +392,7 @@
         authState.isAdmin = false;
         authState.roleLoaded = false;
         writeHint(false);
+        clearSessionHint();
         syncUI();
         return;
       }
@@ -372,6 +406,7 @@
           }
           authState.isAdmin = Boolean(data.viewer.isAdmin);
           authState.roleLoaded = true;
+          writeSessionHint(authState.email, authState.isAdmin);
           syncUI();
         }
       }
@@ -396,6 +431,10 @@
           authState.authenticated = true;
           authState.email = String(data.email || '').trim().toLowerCase();
           authState.name = String(data.name || (authState.email ? authState.email.split('@')[0] : '')).trim();
+          var hint = readSessionHint(authState.email);
+          if (hint && typeof hint.isAdmin === 'boolean') {
+            authState.isAdmin = hint.isAdmin;
+          }
           writeHint(true);
         } else {
           authState.authenticated = false;
@@ -404,6 +443,7 @@
           authState.isAdmin = null;
           authState.roleLoaded = false;
           writeHint(false);
+          clearSessionHint();
         }
       } else {
         authState.authenticated = false;
@@ -412,6 +452,7 @@
         authState.isAdmin = null;
         authState.roleLoaded = false;
         writeHint(false);
+        clearSessionHint();
       }
     } catch (e) {
       authState.authenticated = false;
@@ -419,6 +460,9 @@
     } finally {
       authState.checked = true;
       syncUI();
+      if (authState.authenticated) {
+        refreshSessionRole();
+      }
     }
   }
 
@@ -540,6 +584,7 @@
       signOutLink.setAttribute('href', LOGOUT_URL);
       signOutLink.addEventListener('click', function () {
         writeHint(false);
+        clearSessionHint();
         clearAvatar();
       });
     }
@@ -557,6 +602,7 @@
         if (typeof detail.isAdmin === 'boolean') {
           authState.isAdmin = detail.isAdmin;
           authState.roleLoaded = true;
+          writeSessionHint(authState.email, authState.isAdmin);
         }
         writeHint(true);
       } else {
@@ -565,6 +611,7 @@
         authState.isAdmin = false;
         authState.roleLoaded = false;
         writeHint(false);
+        clearSessionHint();
       }
       syncUI();
     });

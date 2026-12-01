@@ -1666,7 +1666,7 @@
     return items;
   }
 
-  async function loadGallery(silentRefresh) {
+  async function loadGallery(silentRefresh, forceRefresh) {
     if (state.gallery.loading) return;
     state.gallery.loading = true;
     if (!silentRefresh) {
@@ -1679,7 +1679,7 @@
       var items = [];
 
       try {
-        var res = await fetch(WORKER_BASE, {
+        var res = await fetch(WORKER_BASE + (forceRefresh ? '?refresh=1' : ''), {
           credentials: 'same-origin',
           redirect: 'manual',
           headers: { Accept: 'application/json' }
@@ -2053,7 +2053,7 @@
   if (els.galleryRefresh) {
     els.galleryRefresh.addEventListener('click', function () {
       state.gallery.loaded = false;
-      loadGallery(false);
+      loadGallery(false, true);
     });
   }
 

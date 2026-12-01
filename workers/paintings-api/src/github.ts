@@ -332,8 +332,73 @@ async function withCommitRetry<T>(fn: () => Promise<T>): Promise<T> {
 export async function listPaintings(
   env: Env,
   viewer: ViewerInfo,
+  options: { refresh?: boolean } = {},
 ): Promise<{ viewer: ViewerInfo; paintings: GalleryPainting[] }> {
+  if (!options.refresh && env.DB) {
+    try {
+      const res = await env.DB.prepare(
+        "SELECT slug, title, author, width, height, texture_sha, submitted_by, updated_at FROM paintings",
+      ).all<PaintingCatalogRow>();
+      const rows = Array.isArray(res.results) ? [...res.results] : [];
+      if (rows.length > 0) {
+        rows.sort((a, b) => a.title.localeCompare(b.title));
+        return {
+          viewer,
+          paintings: rows.map((row) => rowToGalleryPainting(env, viewer, row)),
+        };
+      }
+    } catch (err) {
+      if (!isMissingCatalogTableError(err)) {
+        throw err;
+      }
+    }
+  }
+
+  const rows = await syncPaintingsCatalogFromGithub(env);
+  return {
+    viewer,
+    paintings: rows.map((row) => rowToGalleryPainting(env, viewer, row)),
+  };
+}
+
+interface PaintingCatalogRow {
+  slug: string;
+  title: string;
+  author: string;
+  width: number;
+  height: number;
+  texture_sha: string;
+  submitted_by: string;
+  updated_at: string;
+}
+
+function isMissingCatalogTableError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /no such table:\s*paintings/i.test(msg);
+}
+
+function rowToGalleryPainting(
+  env: Env,
+  viewer: ViewerInfo,
+  row: PaintingCatalogRow,
+): GalleryPainting {
   const { owner, repo, branch } = repoBase(env);
+  const submittedBy = row.submitted_by ? row.submitted_by : null;
+  const canEdit = viewer.isAdmin || (submittedBy !== null && submittedBy === viewer.email);
+  const cacheQuery = row.texture_sha ? `?v=${row.texture_sha.slice(0, 8)}` : "";
+  return {
+    slug: row.slug,
+    title: row.title,
+    author: row.author,
+    width: Number(row.width) || 1,
+    height: Number(row.height) || 1,
+    textureUrl: `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${TEXTURE_DIR}/${encodeURIComponent(row.slug)}.png${cacheQuery}`,
+    submittedBy,
+    canEdit,
+  };
+}
+
+async function fetchPaintingsFromGithub(env: Env): Promise<PaintingCatalogRow[]> {
   const { tree } = await getBranchHeadAndTree(env);
 
   const variantEntries = tree.filter(
@@ -359,30 +424,117 @@ export async function listPaintings(
   ]);
 
   const submitters = mapSubmittersBySlug(states);
+  const now = new Date().toISOString();
 
-  const paintings: GalleryPainting[] = variants.map(({ slug, data }) => {
-    const title = componentText(data?.title, slug);
-    const author = componentText(data?.author, DEFAULT_AUTHOR);
-    const width = Number(data?.width) || 1;
-    const height = Number(data?.height) || 1;
-    const submittedBy = submitters.get(slug) || null;
-    const canEdit = viewer.isAdmin || (submittedBy !== null && submittedBy === viewer.email);
-    const texSha = textureShaBySlug.get(slug);
-    const cacheQuery = texSha ? `?v=${texSha.slice(0, 8)}` : "";
-    return {
-      slug,
-      title,
-      author,
-      width,
-      height,
-      textureUrl: `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${TEXTURE_DIR}/${encodeURIComponent(slug)}.png${cacheQuery}`,
-      submittedBy,
-      canEdit,
-    };
-  });
+  const rows: PaintingCatalogRow[] = variants.map(({ slug, data }) => ({
+    slug,
+    title: componentText(data?.title, slug),
+    author: componentText(data?.author, DEFAULT_AUTHOR),
+    width: Number(data?.width) || 1,
+    height: Number(data?.height) || 1,
+    texture_sha: textureShaBySlug.get(slug) || "",
+    submitted_by: submitters.get(slug) || "",
+    updated_at: now,
+  }));
 
-  paintings.sort((a, b) => a.title.localeCompare(b.title));
-  return { viewer, paintings };
+  rows.sort((a, b) => a.title.localeCompare(b.title));
+  return rows;
+}
+
+async function replacePaintingsCatalog(db: D1Database, rows: PaintingCatalogRow[]): Promise<void> {
+  try {
+    const stmts: D1PreparedStatement[] = [db.prepare("DELETE FROM paintings")];
+    for (const row of rows) {
+      stmts.push(
+        db
+          .prepare(
+            `INSERT INTO paintings (slug, title, author, width, height, texture_sha, submitted_by, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .bind(
+            row.slug,
+            row.title,
+            row.author,
+            row.width,
+            row.height,
+            row.texture_sha,
+            row.submitted_by,
+            row.updated_at,
+          ),
+      );
+    }
+    await db.batch(stmts);
+  } catch (err) {
+    if (!isMissingCatalogTableError(err)) {
+      throw err;
+    }
+  }
+}
+
+export async function syncPaintingsCatalogFromGithub(env: Env): Promise<PaintingCatalogRow[]> {
+  const rows = await fetchPaintingsFromGithub(env);
+  if (env.DB) {
+    await replacePaintingsCatalog(env.DB, rows);
+  }
+  return rows;
+}
+
+async function upsertCatalogRows(db: D1Database | undefined, rows: PaintingCatalogRow[]): Promise<void> {
+  if (!db || rows.length === 0) return;
+  try {
+    const stmts = rows.map((row) =>
+      db
+        .prepare(
+          `INSERT INTO paintings (slug, title, author, width, height, texture_sha, submitted_by, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(slug) DO UPDATE SET
+             title = excluded.title,
+             author = excluded.author,
+             width = excluded.width,
+             height = excluded.height,
+             texture_sha = excluded.texture_sha,
+             submitted_by = excluded.submitted_by,
+             updated_at = excluded.updated_at`,
+        )
+        .bind(
+          row.slug,
+          row.title,
+          row.author,
+          row.width,
+          row.height,
+          row.texture_sha,
+          row.submitted_by,
+          row.updated_at,
+        ),
+    );
+    await db.batch(stmts);
+  } catch (err) {
+    if (!isMissingCatalogTableError(err)) {
+      console.error(
+        JSON.stringify({
+          message: "paintings catalog upsert failed",
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
+    }
+  }
+}
+
+async function deleteCatalogRow(db: D1Database | undefined, slug: string): Promise<void> {
+  if (!db) return;
+  try {
+    await db.prepare("DELETE FROM paintings WHERE slug = ?").bind(slug).run();
+  } catch (err) {
+    if (!isMissingCatalogTableError(err)) {
+      console.error(
+        JSON.stringify({
+          message: "paintings catalog delete failed",
+          slug,
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
+    }
+  }
 }
 
 export async function publishPaintings(
@@ -489,6 +641,7 @@ export async function publishPaintings(
       content?: string;
     }> = [];
     const results: PublishResultPainting[] = [];
+    const catalogRows: PaintingCatalogRow[] = [];
 
     validated.forEach((item, i) => {
       let finalSlug = item.baseSlug;
@@ -539,6 +692,17 @@ export async function publishPaintings(
         width: item.width,
         height: item.height,
       });
+
+      catalogRows.push({
+        slug: finalSlug,
+        title: item.title,
+        author: item.author,
+        width: item.width,
+        height: item.height,
+        texture_sha: pngBlobShas[i],
+        submitted_by: viewer.email,
+        updated_at: stateRecord.submitted_at || new Date().toISOString(),
+      });
     });
 
     const stateFilename = `web-${Date.now()}-${crypto.randomUUID().slice(0, 6)}.json`;
@@ -561,6 +725,7 @@ export async function publishPaintings(
         : `Add ${results.length} paintings via web studio (${viewer.email})`;
 
     await commitTreeUpdate(env, baseTreeSha, headCommitSha, commitMsg, treeUpdates);
+    await upsertCatalogRows(env.DB, catalogRows);
     return { paintings: results };
   });
 }
@@ -598,6 +763,7 @@ export async function updatePainting(
     }
 
     const existing = (await readBlobJson<PaintingVariantJson>(env, variantEntry.sha)) || {};
+    const pngEntry = tree.find((e) => e.type === "blob" && e.path === `${TEXTURE_DIR}/${slug}.png`);
     const width = Number(existing.width) || 1;
     const height = Number(existing.height) || 1;
     const updated = buildVariantJson(slug, width, height, title, author);
@@ -608,6 +774,19 @@ export async function updatePainting(
         mode: "100644",
         type: "blob",
         content: JSON.stringify(updated, null, 2) + "\n",
+      },
+    ]);
+
+    await upsertCatalogRows(env.DB, [
+      {
+        slug,
+        title,
+        author,
+        width,
+        height,
+        texture_sha: pngEntry?.sha || "",
+        submitted_by: submittedBy || "",
+        updated_at: new Date().toISOString(),
       },
     ]);
 
@@ -705,6 +884,7 @@ export async function deletePainting(
     }
 
     await commitTreeUpdate(env, baseTreeSha, headCommitSha, `Remove painting "${slug}" (${viewer.email})`, treeUpdates);
+    await deleteCatalogRow(env.DB, slug);
     return { deleted: slug };
   });
 }

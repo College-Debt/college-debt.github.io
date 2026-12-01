@@ -181,94 +181,164 @@
     } catch (err) {}
   }
 
-  async function loadDashboard() {
-    var displayName = '';
-    var email = '';
+  var DASHBOARD_HINT_KEY = 'collegedebt_dashboard_hint';
+  var SESSION_HINT_KEY = 'collegedebt_session_hint';
+  var DASHBOARD_HINT_TTL_MS = 900000;
+
+  function readDashboardHint() {
     try {
-      var idRes = await fetch('/cdn-cgi/access/get-identity', { credentials: 'same-origin' });
-      if (idRes.ok) {
-        var idJson = await idRes.json();
-        if (idJson && typeof idJson === 'object') {
-          displayName = (idJson.name || '').trim();
-          email = (idJson.email || '').trim().toLowerCase();
-        }
+      if (sessionStorage.getItem('collegedebt_auth_hint') === '0') return null;
+      var raw = sessionStorage.getItem(DASHBOARD_HINT_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.ts !== 'number') return null;
+      var age = Date.now() - parsed.ts;
+      if (age < 0 || age >= DASHBOARD_HINT_TTL_MS) return null;
+      return parsed;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeDashboardHint(summary) {
+    try {
+      sessionStorage.setItem(DASHBOARD_HINT_KEY, JSON.stringify(summary));
+      if (summary && summary.email) {
+        sessionStorage.setItem(
+          SESSION_HINT_KEY,
+          JSON.stringify({ email: summary.email, isAdmin: Boolean(summary.isAdmin), ts: Date.now() })
+        );
       }
     } catch (err) {}
+  }
 
+  function clearDashboardHint() {
     try {
-      var profRes = await fetch('/api/profile', { credentials: 'same-origin' });
-      if (profRes.status === 401) {
-        showSignedOut();
-        return;
-      }
-      if (!profRes.ok) throw new Error('Profile request failed');
+      sessionStorage.removeItem(DASHBOARD_HINT_KEY);
+      sessionStorage.removeItem(SESSION_HINT_KEY);
+    } catch (err) {}
+  }
 
-      var profData = await profRes.json();
-      var viewer = (profData && profData.viewer) || {};
-      var profile = (profData && profData.profile) || {};
-      var resolvedEmail = (viewer.email || email || '').trim().toLowerCase();
-      var resolvedName = displayName || viewer.name || resolvedEmail || 'Signed-in Member';
+  function renderDashboardSummary(summary) {
+    if (!summary) return;
+    if (nameEl) nameEl.textContent = summary.name || summary.email || 'Signed-in Member';
+    if (emailEl) emailEl.textContent = summary.email || '';
+    if (adminBadge) adminBadge.hidden = !summary.isAdmin;
+    if (summary.email) loadAvatar(summary.email);
 
-      if (nameEl) nameEl.textContent = resolvedName;
-      if (emailEl) emailEl.textContent = resolvedEmail;
-      if (adminBadge) adminBadge.hidden = !viewer.isAdmin;
-      if (resolvedEmail) loadAvatar(resolvedEmail);
-
-      var hasJava = Boolean(profile.javaUuid);
-      var hasBedrock = Boolean(profile.bedrockFloodgateUuid);
-      if (profileBadge) {
-        if (profile.isBlocked) {
-          profileBadge.textContent = 'Blocked';
-          profileBadge.className = 'pr-badge is-blocked';
-        } else if (hasJava || hasBedrock) {
-          profileBadge.textContent = 'Whitelisted';
-          profileBadge.className = 'pr-badge is-linked';
-        } else {
-          profileBadge.textContent = 'Not linked';
-          profileBadge.className = 'pr-badge';
-        }
+    var hasJava = Boolean(summary.javaName);
+    var hasBedrock = Boolean(summary.bedrockGamertag);
+    if (profileBadge) {
+      if (summary.isBlocked) {
+        profileBadge.textContent = 'Blocked';
+        profileBadge.className = 'pr-badge is-blocked';
+      } else if (hasJava || hasBedrock) {
+        profileBadge.textContent = 'Whitelisted';
+        profileBadge.className = 'pr-badge is-linked';
+      } else {
+        profileBadge.textContent = 'Not linked';
+        profileBadge.className = 'pr-badge';
       }
-      if (javaSummaryEl) {
-        javaSummaryEl.textContent = hasJava ? (profile.javaName || profile.javaUuid) : 'Not linked';
-      }
-      if (bedrockSummaryEl) {
-        bedrockSummaryEl.textContent = hasBedrock ? (profile.bedrockGamertag || profile.bedrockFloodgateUuid) : 'Not linked';
-      }
-    } catch (err) {
-      if (profileBadge) profileBadge.textContent = 'Unavailable';
-      if (javaSummaryEl) javaSummaryEl.textContent = 'Unable to load';
-      if (bedrockSummaryEl) bedrockSummaryEl.textContent = 'Unable to load';
+    }
+    if (javaSummaryEl) {
+      javaSummaryEl.textContent = hasJava ? summary.javaName : 'Not linked';
+    }
+    if (bedrockSummaryEl) {
+      bedrockSummaryEl.textContent = hasBedrock ? summary.bedrockGamertag : 'Not linked';
     }
 
-    try {
-      var ptRes = await fetch('/api/paintings', { credentials: 'same-origin' });
-      if (ptRes.status === 401) {
-        showSignedOut();
-        return;
-      }
-      if (!ptRes.ok) throw new Error('Paintings request failed');
-      var ptData = await ptRes.json();
-      var items = (ptData && ptData.paintings) || [];
-      var viewerEmail = ((ptData && ptData.viewer && ptData.viewer.email) || email || '').toLowerCase();
-      var yoursCount = items.filter(function (it) {
-        return it && it.submittedBy && it.submittedBy.toLowerCase() === viewerEmail;
-      }).length;
-
-      if (paintingsBadge) {
-        paintingsBadge.textContent = items.length + ' total';
-        paintingsBadge.className = 'pr-badge is-linked';
-      }
-      if (paintingsYoursEl) {
-        paintingsYoursEl.textContent = yoursCount === 1 ? '1 painting' : yoursCount + ' paintings';
-      }
-      if (paintingsTotalEl) {
-        paintingsTotalEl.textContent = items.length === 1 ? '1 painting' : items.length + ' paintings';
-      }
-    } catch (err) {
-      if (paintingsBadge) paintingsBadge.textContent = 'Unavailable';
-      if (paintingsYoursEl) paintingsYoursEl.textContent = 'Unable to load';
-      if (paintingsTotalEl) paintingsTotalEl.textContent = 'Unable to load';
+    var total = Number(summary.paintingsTotal || 0);
+    var yours = Number(summary.paintingsYours || 0);
+    if (paintingsBadge) {
+      paintingsBadge.textContent = total + ' total';
+      paintingsBadge.className = 'pr-badge is-linked';
     }
+    if (paintingsYoursEl) {
+      paintingsYoursEl.textContent = yours === 1 ? '1 painting' : yours + ' paintings';
+    }
+    if (paintingsTotalEl) {
+      paintingsTotalEl.textContent = total === 1 ? '1 painting' : total + ' paintings';
+    }
+  }
+
+  async function fetchIdentitySafe() {
+    try {
+      var idRes = await fetch('/cdn-cgi/access/get-identity', { credentials: 'same-origin' });
+      if (!idRes.ok) return { name: '', email: '' };
+      var idJson = await idRes.json();
+      if (idJson && typeof idJson === 'object') {
+        return {
+          name: (idJson.name || '').trim(),
+          email: (idJson.email || '').trim().toLowerCase()
+        };
+      }
+    } catch (err) {}
+    return { name: '', email: '' };
+  }
+
+  async function loadDashboard() {
+    var cached = readDashboardHint();
+    if (cached) {
+      renderDashboardSummary(cached);
+    }
+
+    var results = await Promise.all([
+      fetchIdentitySafe(),
+      fetch('/api/account/dashboard', { credentials: 'same-origin', redirect: 'manual' })
+        .then(async function (res) {
+          if (res.type === 'opaqueredirect' || res.status === 401) {
+            return { unauthorized: true };
+          }
+          if (!res.ok) throw new Error('Dashboard request failed');
+          return { ok: true, data: await res.json() };
+        })
+        .catch(function (err) {
+          return { error: err };
+        })
+    ]);
+
+    var identity = results[0];
+    var dashResult = results[1];
+
+    if (dashResult && dashResult.unauthorized) {
+      clearDashboardHint();
+      showSignedOut();
+      return;
+    }
+
+    if (!dashResult || !dashResult.ok || !dashResult.data) {
+      if (!cached) {
+        if (profileBadge) profileBadge.textContent = 'Unavailable';
+        if (javaSummaryEl) javaSummaryEl.textContent = 'Unable to load';
+        if (bedrockSummaryEl) bedrockSummaryEl.textContent = 'Unable to load';
+        if (paintingsBadge) paintingsBadge.textContent = 'Unavailable';
+        if (paintingsYoursEl) paintingsYoursEl.textContent = 'Unable to load';
+        if (paintingsTotalEl) paintingsTotalEl.textContent = 'Unable to load';
+      }
+      return;
+    }
+
+    var data = dashResult.data;
+    var viewer = (data && data.viewer) || {};
+    var profile = (data && data.profile) || {};
+    var paintings = (data && data.paintings) || {};
+    var resolvedEmail = (viewer.email || identity.email || '').trim().toLowerCase();
+    var resolvedName = identity.name || viewer.name || resolvedEmail || 'Signed-in Member';
+
+    var summary = {
+      email: resolvedEmail,
+      name: resolvedName,
+      isAdmin: Boolean(viewer.isAdmin),
+      isBlocked: Boolean(profile.isBlocked),
+      javaName: profile.javaUuid ? (profile.javaName || profile.javaUuid) : '',
+      bedrockGamertag: profile.bedrockFloodgateUuid ? (profile.bedrockGamertag || profile.bedrockFloodgateUuid) : '',
+      paintingsTotal: Number(paintings.total || 0),
+      paintingsYours: Number(paintings.yours || 0),
+      ts: Date.now()
+    };
+
+    renderDashboardSummary(summary);
+    writeDashboardHint(summary);
   }
 
   loadDashboard();
