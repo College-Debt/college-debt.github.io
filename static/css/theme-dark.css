@@ -750,11 +750,16 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.55)) !important;
   }
 
+  :root:not([data-theme="light"]) .site-lightbox-info-popover,
   :root:not([data-theme="light"]) .site-search-dialog,
   :root:not([data-theme="light"]) .site-account-dialog {
     background: var(--wp--preset--color--base-2) !important;
     border-color: var(--wp--preset--color--accent) !important;
     box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, 0.55)) !important;
+  }
+
+  :root:not([data-theme="light"]) .site-lightbox-info-text {
+    color: var(--wp--preset--color--contrast) !important;
   }
 
   :root:not([data-theme="light"]) .site-account-link-item {
@@ -1652,11 +1657,16 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.55)) !important;
   }
 
+  :root[data-theme="dark"] .site-lightbox-info-popover,
   :root[data-theme="dark"] .site-search-dialog,
   :root[data-theme="dark"] .site-account-dialog {
     background: var(--wp--preset--color--base-2) !important;
     border-color: var(--wp--preset--color--accent) !important;
     box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, 0.55)) !important;
+  }
+
+  :root[data-theme="dark"] .site-lightbox-info-text {
+    color: var(--wp--preset--color--contrast) !important;
   }
 
   :root[data-theme="dark"] .site-account-link-item {

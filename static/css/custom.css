@@ -6,6 +6,7 @@
   --popover-inset: 14px;
   --shadow-popover-opacity: 0.14;
   --shadow-popover: 0 16px 40px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.14));
+  --h1-font-size: var(--wp--preset--font-size--x-large, clamp(1.85rem, 1.85rem + ((1vw - 0.2rem) * 1.083), 2.5rem));
 }
 
 html, body {
@@ -432,7 +433,7 @@ figcaption {
 }
 
 .home-hero-title {
-  font-size: var(--wp--preset--font-size--x-large, 2.25rem) !important;
+  font-size: var(--h1-font-size, var(--wp--preset--font-size--x-large, 2.25rem)) !important;
   margin: 0 !important;
   font-style: normal;
   font-weight: 400;
@@ -1682,7 +1683,7 @@ main#main-content:focus,
 
 .error-404-title {
   margin: 0 0 0.85rem 0;
-  font-size: clamp(2rem, 5vw, 2.5rem);
+  font-size: var(--h1-font-size, var(--wp--preset--font-size--x-large, 2.25rem));
   line-height: 1.15;
   letter-spacing: 1px;
   color: var(--wp--preset--color--contrast, #111111);
@@ -1941,12 +1942,48 @@ main#main-content:focus,
   cursor: grabbing;
 }
 
-.site-lightbox-bar {
+.site-lightbox-dock {
   position: fixed;
   bottom: 1.15rem;
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 2 * var(--popover-inset, 14px));
+  pointer-events: none;
+}
+
+.site-lightbox-info-popover {
+  pointer-events: auto;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 2 * var(--popover-inset, 14px)));
+  background: var(--wp--preset--color--base-2, #ffffff);
+  border: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  border-radius: var(--radius-popover, 12px);
+  box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.14)));
+  padding: 0.65rem 0.9rem;
+  box-sizing: border-box;
+}
+
+.site-lightbox-info-popover[hidden] {
+  display: none !important;
+}
+
+.site-lightbox-info-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--wp--preset--color--contrast, #111111);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.site-lightbox-bar {
+  position: relative;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -1998,6 +2035,10 @@ main#main-content:focus,
 .site-lightbox-icon-btn[disabled] {
   opacity: 0.3;
   cursor: default;
+}
+
+.site-lightbox-icon-btn[aria-expanded="true"] {
+  color: var(--brand-accent, #0a4651);
 }
 
 @media (hover: hover) {

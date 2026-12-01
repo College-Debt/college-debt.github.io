@@ -86,13 +86,6 @@
       media.appendChild(img);
       btn.appendChild(media);
 
-      if (captionText) {
-        var cap = document.createElement('figcaption');
-        cap.className = 'galleria-caption';
-        cap.textContent = captionText;
-        btn.appendChild(cap);
-      }
-
       figure.appendChild(btn);
       return figure;
     }

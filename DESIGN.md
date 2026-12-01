@@ -52,7 +52,7 @@ Declared in [`static/css/theme-personalize.css`](file:///Users/cherryquartzio/Re
 
 ### A. Font Families
 1. **Minecraft Regular (`'Minecraft', monospace`)** — `/assets/fonts/MinecraftRegular-Bmg3.otf`.
-   Used for primary page titles (`h1`, `h2`) and header navigation in `default` mode, and globally in `mojangles` mode. Always disable smoothing to keep pixel edges sharp:
+   Used for primary page titles (`h1`, `h2`) and header navigation in `default` mode, and globally in `mojangles` mode. All page `h1` titles share a standardized scale token `--h1-font-size` (`--wp--preset--font-size--x-large`: `clamp(1.85rem, 1.85rem + ((1vw - 0.2rem) * 1.083), 2.5rem)`). Always disable smoothing to keep pixel edges sharp:
    ```css
    font-family: 'Minecraft', monospace !important;
    -webkit-font-smoothing: none !important;
@@ -127,7 +127,8 @@ All individual labeled buttons share a **`40px`** standard height so controls al
    - Bounded by `height: 100dvh; max-height: 100dvh;` with `calc(var(--site-header-height, 59px) + 12px)` top clearance and `env(safe-area-inset-bottom)` bottom padding so it sits cleanly below the sticky header and above mobile browser bars without locking page `overflow` (keeping the sticky header pinned). Centered `min(680px, 100%)` card, `12px` radius (`--radius-popover`), `14px` internal margin/padding inset (`--popover-inset`), `max-height: min(82dvh, 100%)`, transparent click-outside backdrop (no blur or scrim, matching popovers while `.site-search-btn` stays accented), scrollable `.pagefind-ui__drawer`, keyboard-navigation footer (`↵` / `↑↓` / `ESC`, hidden at `<= 600px`).
 3. **Universal Lightbox (`#site-lightbox`, [`layouts/partials/lightbox_modal.html`](file:///Users/cherryquartzio/Repos/college-debt.github.io/layouts/partials/lightbox_modal.html))**:
    - Shared frosted backdrop (`backdrop-filter: blur(12px)`) over `rgba(240, 239, 237, 0.75)` / `--backdrop-scrim`.
-   - Borderless `40×40` top-right close button (`✕`) and centered bottom floating command bar (`.site-lightbox-bar`, `12px` popover radius) with left/right library arrows (`32×32`) and zoom `-` / `%` / `+` (`32px` height), zero borders on inner controls.
+   - Borderless `40×40` top-right close button (`✕`) and centered bottom dock (`.site-lightbox-dock`) holding the floating command bar (`.site-lightbox-bar`, `12px` popover radius) with left/right library arrows (`32×32`), zoom `-` / `%` / `+` (`32px` height), and an `i` info toggle button (`#site-lightbox-info`) when the active image has a description, zero borders on inner controls.
+   - Clicking `i` opens `#site-lightbox-info-popover` directly above `#site-lightbox-bar` displaying the image description (`#site-lightbox-info-text`), synced across prev/next navigation and dismissed first by `Escape`.
    - Stage `.site-lightbox-stage` (`padding: 20px 20px 84px`) and `lightbox.js:updateLayout()` dynamically reserve bottom clearance above `.site-lightbox-bar` (`window.innerHeight - barRect.top + 20`) and subtract computed stage padding so the image centers in the visible canvas above the bar without overlap. Supports drag-to-pan and `image-rendering: pixelated` on pixel-art images.
 
 ---
@@ -153,7 +154,7 @@ All individual labeled buttons share a **`40px`** standard height so controls al
 ### C. Galleria Photo Album (`/galleria/`, [`static/css/galleria.css`](file:///Users/cherryquartzio/Repos/college-debt.github.io/static/css/galleria.css))
 - **Full-Span Container**: Uses `max-width: 1440px` (`1.25rem` desktop / `1rem` mobile horizontal padding) matching `.wiki-container`, with `68ch` prose width on descriptive paragraphs and `h2` category headings in `'Minecraft', monospace`.
 - **Responsive Grid (`.galleria-grid`)**: `4` columns (`>= 1101px`) -> `3` (`<= 1100px`) -> `2` (`<= 820px`) -> `1` (`<= 520px`). Consecutive Markdown images (adjacent or blank-line separated) automatically group into `.galleria-grid` before first paint while preserving document order.
-- **16:9 Cards (`.galleria-card`)**: `base-2` surface, `1px solid accent`, `8px` radius, `aspect-ratio: 16 / 9` `object-fit: cover` media frame inside a full-card `<button type="button">` (`cursor: zoom-in` into `#site-lightbox` at full uncropped natural dimensions), plus optional `<figcaption class="galleria-caption">` underneath whenever a Markdown image `title` attribute is present.
+- **16:9 Cards (`.galleria-card`)**: `base-2` surface, `1px solid accent`, `8px` radius, `aspect-ratio: 16 / 9` `object-fit: cover` media frame inside a full-card `<button type="button">` (`cursor: zoom-in` into `#site-lightbox` at full uncropped natural dimensions). No captions are rendered inside the grid; optional Markdown image `title` descriptions pass into `#site-lightbox` (`data-caption`) and open via the bar's `i` info button.
 
 ### D. Status Page Parity (`status.collegedebt.app`)
 Custom CSS injected into Uptime Kuma loads `Minecraft` and `Inter` from `https://collegedebt.app/assets/fonts/`, applies the same light/Onyx dark surfaces (`#f0efed`/`#131416`), flush description margins, and instant (no-transition) group collapse toggles.

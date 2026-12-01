@@ -36,7 +36,7 @@
 
 .pt-page-title {
   margin: 0 0 0.5rem;
-  font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.35rem);
+  font-size: var(--h1-font-size, var(--wp--preset--font-size--x-large, 2.15rem));
   line-height: 1.15;
   color: var(--wp--preset--color--contrast, #111111);
 }

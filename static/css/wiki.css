@@ -460,7 +460,7 @@ body.has-wiki-toc-open .wiki-mobile-toc-toggle {
   -moz-osx-font-smoothing: unset !important;
   font-smooth: never !important;
   text-rendering: geometricPrecision !important;
-  font-size: 2.15rem;
+  font-size: var(--h1-font-size, var(--wp--preset--font-size--x-large, 2.15rem));
   margin: 0;
   line-height: 1.15;
   color: var(--wp--preset--color--contrast, #111111);
