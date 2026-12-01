@@ -42,8 +42,8 @@ Declared in [`static/css/theme-personalize.css`](file:///Users/cherryquartzio/Re
 *Light `--brand-accent-contrast` is `#ffffff` across all 12 dyes. `jeb` animates `--jeb-hue` over an 8s linear cycle and stops under `prefers-reduced-motion: reduce`.*
 
 ### C. Persistence & Zero-FOUC Initialization
-- `localStorage` keys: `collegedebt_theme` (`auto` | `light` | `dark`), `collegedebt_accent` (12 dyes above), `collegedebt_font` (`default` | `sans` | `serif` | `mojangles`).
-- `sessionStorage` hint: `collegedebt_auth_hint` (`"1"` | `"0"`) drives `data-account="signed-in"` on initial load so the Key/Profile header icon does not flicker before `/cdn-cgi/access/get-identity` resolves.
+- `localStorage` keys: `collegedebt_theme` (`auto` | `light` | `dark`), `collegedebt_accent` (12 dyes above), `collegedebt_font` (`default` | `sans` | `serif` | `mojangles`), and `collegedebt_avatar_cache` (JSON `{ email, status, dataUrl?, ts }`, `24h` hit / `1h` miss TTL so page navigations reuse the `112px` cached profile photo synchronously without re-fetching `/api/session/avatar`).
+- `sessionStorage` hint: `collegedebt_auth_hint` (`"1"` | `"0"`) drives `data-account="signed-in"` on initial load so the Key/Profile/Avatar header icon does not flicker before `/cdn-cgi/access/get-identity` resolves.
 - An inline script in `<head>` ([`layouts/_default/baseof.html`](file:///Users/cherryquartzio/Repos/college-debt.github.io/layouts/_default/baseof.html)) applies `data-theme`, `data-accent`, `data-font`, and `data-account` synchronously before first paint.
 
 ---
@@ -120,7 +120,7 @@ All individual labeled buttons and account quick links share a **`40px`** standa
 ### C. Floating Header Popovers & Overlays
 1. **Popover Card Pattern (`.site-personalize-dialog`, `.site-account-dialog`)**:
    - Anchored beneath the triggering header icon on desktop; fixed centered below the sticky header (`top: calc(var(--site-header-height, 56px) + 10px)`) at `<= 600px`.
-   - `14px` default padding & divider rhythm (`--popover-inset`), `12px` radius (`--radius-popover`), `1px solid accent`, `base-2` surface, `box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14)` (`0 18px 48px rgba(0, 0, 0, 0.55)` dark).
+   - `14px` default padding & divider rhythm (`--popover-inset`), `12px` radius (`--radius-popover`), `1px solid accent`, `base-2` surface, standardized drop-shadow opacity `--shadow-popover-opacity` (`0.14` light via `--shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.14)`, `0.55` dark across `.site-personalize-dialog`, `.site-account-dialog`, `.site-search-dialog`, `.site-lightbox-bar`, and `.pt-dropdown-menu`).
    - **Personalize Popover** (`width: min(360px, calc(100vw - 28px))`): 3 theme circles (`34px` dia.), `6 × 2` accent swatch grid (`32px` dia.), 4 font `Ag` tiles (`8px` radius).
    - **Account Popover** (`width: min(320px, calc(100vw - 28px))`):
      - *Signed-out*: Explanatory note (`is-compact`) + full-width `40px` primary `Sign in` CTA (no redundant header).

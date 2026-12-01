@@ -215,6 +215,10 @@ body.has-wiki-toc-open {
   transition: none !important;
 }
 
+.wiki-nav-subitems .wiki-nav-item.is-active {
+  background-color: var(--brand-accent-muted, rgba(10, 70, 81, 0.09));
+}
+
 @media (hover: hover) {
   .wiki-nav-row:hover {
     background-color: rgba(0, 0, 0, 0.04);
@@ -227,6 +231,14 @@ body.has-wiki-toc-open {
   .wiki-nav-item:hover {
     background-color: rgba(0, 0, 0, 0.04);
     color: var(--wp--preset--color--contrast, #111111);
+  }
+
+  .wiki-nav-item.is-active:hover {
+    color: var(--brand-accent, #0a4651);
+  }
+
+  .wiki-nav-subitems .wiki-nav-item.is-active:hover {
+    background-color: var(--brand-accent-muted, rgba(10, 70, 81, 0.09));
   }
 
   .wiki-nav-row .wiki-nav-item:hover {

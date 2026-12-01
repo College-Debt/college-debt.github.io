@@ -333,7 +333,7 @@
   background: var(--wp--preset--color--base-2, #ffffff);
   border: 1px solid var(--wp--preset--color--accent, #cfcabe);
   border-radius: var(--radius-popover, 12px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.14));
   z-index: 60;
   box-sizing: border-box;
 }
@@ -1129,7 +1129,7 @@
   }
 
   :root:not([data-theme="light"]) .pt-dropdown-menu {
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.55));
   }
 
   :root:not([data-theme="light"]) .pt-preview-stage {
@@ -1156,7 +1156,7 @@
 }
 
 :root[data-theme="dark"] .pt-dropdown-menu {
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.55));
 }
 
 :root[data-theme="dark"] .pt-preview-stage {

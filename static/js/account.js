@@ -2,11 +2,14 @@
   'use strict';
 
   var AUTH_HINT_KEY = 'collegedebt_auth_hint';
-  var AVATAR_HINT_KEY = 'collegedebt_avatar_hint';
+  var AVATAR_CACHE_KEY = 'collegedebt_avatar_cache';
+  var LEGACY_AVATAR_HINT_KEY = 'collegedebt_avatar_hint';
   var IDENTITY_URL = '/cdn-cgi/access/get-identity';
   var SESSION_URL = '/api/session';
   var AVATAR_URL = '/api/session/avatar';
+  var AVATAR_OK_TTL_MS = 86400000;
   var AVATAR_NEG_TTL_MS = 3600000;
+  var AVATAR_MAX_DIM = 112;
   var LOGIN_BASE_URL = '/api/login';
   var LOGOUT_URL = '/cdn-cgi/access/logout';
 
@@ -53,16 +56,21 @@
     } catch (e) {}
   }
 
-  function readAvatarHint(email) {
-    if (!email) return null;
+  function readAvatarCache(email) {
     try {
-      var raw = sessionStorage.getItem(AVATAR_HINT_KEY);
+      try { sessionStorage.removeItem(LEGACY_AVATAR_HINT_KEY); } catch (err) {}
+      var raw = localStorage.getItem(AVATAR_CACHE_KEY);
       if (!raw) return null;
       var parsed = JSON.parse(raw);
-      if (!parsed || parsed.email !== email) return null;
-      if (parsed.status === 'ok') return 'ok';
-      if (parsed.status === 'none' && typeof parsed.ts === 'number' && (Date.now() - parsed.ts) < AVATAR_NEG_TTL_MS) {
-        return 'none';
+      if (!parsed || typeof parsed.ts !== 'number') return null;
+      if (email && parsed.email !== email) return null;
+      var age = Date.now() - parsed.ts;
+      if (age < 0) return null;
+      if (parsed.status === 'ok' && typeof parsed.dataUrl === 'string' && parsed.dataUrl.indexOf('data:image/') === 0 && age < AVATAR_OK_TTL_MS) {
+        return parsed;
+      }
+      if (parsed.status === 'none' && age < AVATAR_NEG_TTL_MS) {
+        return parsed;
       }
       return null;
     } catch (e) {
@@ -70,20 +78,18 @@
     }
   }
 
-  function writeAvatarHint(email, status) {
-    if (!email) return;
+  function writeAvatarCache(entry) {
     try {
-      sessionStorage.setItem(AVATAR_HINT_KEY, JSON.stringify({
-        email: email,
-        status: status,
-        ts: Date.now()
-      }));
+      localStorage.setItem(AVATAR_CACHE_KEY, JSON.stringify(entry));
     } catch (e) {}
   }
 
-  function clearAvatarHint() {
+  function clearAvatarCache() {
     try {
-      sessionStorage.removeItem(AVATAR_HINT_KEY);
+      localStorage.removeItem(AVATAR_CACHE_KEY);
+    } catch (e) {}
+    try {
+      sessionStorage.removeItem(LEGACY_AVATAR_HINT_KEY);
     } catch (e) {}
   }
 
@@ -99,6 +105,15 @@
     });
   }
 
+  function applyAvatarSrc(src) {
+    avatarImgEls.forEach(function (img) {
+      if (img.getAttribute('src') !== src) {
+        img.setAttribute('src', src);
+      }
+    });
+    applyAvatarLoaded(true);
+  }
+
   function clearAvatar() {
     avatarAttemptedEmail = '';
     avatarLoadedEmail = '';
@@ -106,23 +121,121 @@
     avatarImgEls.forEach(function (img) {
       img.removeAttribute('src');
     });
-    clearAvatarHint();
+    clearAvatarCache();
   }
 
-  function revealAvatar(email) {
-    if (!authState.authenticated || authState.email !== email) return;
-    avatarLoadedEmail = email;
-    writeAvatarHint(email, 'ok');
-    avatarImgEls.forEach(function (img) {
-      if (img.getAttribute('src') !== AVATAR_URL) {
-        img.setAttribute('src', AVATAR_URL);
+  function blobToAvatarDataUrl(blob) {
+    return new Promise(function (resolve, reject) {
+      function readRaw() {
+        var reader = new FileReader();
+        reader.onload = function () {
+          if (typeof reader.result === 'string' && reader.result.indexOf('data:image/') === 0) {
+            resolve(reader.result);
+          } else {
+            reject(new Error('Invalid avatar data URL'));
+          }
+        };
+        reader.onerror = function () { reject(reader.error || new Error('FileReader error')); };
+        reader.readAsDataURL(blob);
       }
+
+      if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+        readRaw();
+        return;
+      }
+
+      var objUrl = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) {
+            URL.revokeObjectURL(objUrl);
+            readRaw();
+            return;
+          }
+          var scale = Math.min(1, AVATAR_MAX_DIM / Math.max(w, h));
+          var tw = Math.max(1, Math.round(w * scale));
+          var th = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = tw;
+          canvas.height = th;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) {
+            URL.revokeObjectURL(objUrl);
+            readRaw();
+            return;
+          }
+          ctx.drawImage(img, 0, 0, tw, th);
+          URL.revokeObjectURL(objUrl);
+          var compact = canvas.toDataURL('image/webp', 0.88);
+          if (!compact || compact.indexOf('data:image/webp') !== 0) {
+            compact = canvas.toDataURL('image/png');
+          }
+          if (compact && compact.indexOf('data:image/') === 0) {
+            resolve(compact);
+            return;
+          }
+          readRaw();
+        } catch (err) {
+          URL.revokeObjectURL(objUrl);
+          readRaw();
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(objUrl);
+        readRaw();
+      };
+      img.src = objUrl;
     });
-    applyAvatarLoaded(true);
+  }
+
+  async function fetchAndCacheAvatar(targetEmail) {
+    try {
+      var res = await fetch(AVATAR_URL, {
+        credentials: 'same-origin',
+        redirect: 'manual'
+      });
+      if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) {
+        avatarLoadedEmail = '';
+        applyAvatarLoaded(false);
+        clearAvatarCache();
+        return;
+      }
+      if (!res.ok) {
+        avatarLoadedEmail = '';
+        writeAvatarCache({ email: targetEmail, status: 'none', ts: Date.now() });
+        applyAvatarLoaded(false);
+        return;
+      }
+      var ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (ct.indexOf('image/') !== 0) {
+        avatarLoadedEmail = '';
+        applyAvatarLoaded(false);
+        return;
+      }
+      var blob = await res.blob();
+      var dataUrl = await blobToAvatarDataUrl(blob);
+      if (!authState.authenticated || authState.email !== targetEmail) return;
+      avatarLoadedEmail = targetEmail;
+      writeAvatarCache({ email: targetEmail, status: 'ok', dataUrl: dataUrl, ts: Date.now() });
+      applyAvatarSrc(dataUrl);
+    } catch (e) {
+      avatarLoadedEmail = '';
+      applyAvatarLoaded(false);
+    }
   }
 
   function syncAvatar() {
     if (!authState.authenticated || !authState.email) {
+      if (!authState.checked && readHint()) {
+        var preCached = readAvatarCache(null);
+        if (preCached && preCached.status === 'ok' && preCached.dataUrl) {
+          applyAvatarSrc(preCached.dataUrl);
+        }
+        return;
+      }
       if (authState.checked || !readHint()) {
         clearAvatar();
       }
@@ -134,35 +247,21 @@
       return;
     }
 
-    var hintStatus = readAvatarHint(targetEmail);
-    if (hintStatus === 'none') {
+    var cached = readAvatarCache(targetEmail);
+    if (cached && cached.status === 'ok' && cached.dataUrl) {
+      avatarAttemptedEmail = targetEmail;
+      avatarLoadedEmail = targetEmail;
+      applyAvatarSrc(cached.dataUrl);
+      return;
+    }
+    if (cached && cached.status === 'none') {
       avatarAttemptedEmail = targetEmail;
       applyAvatarLoaded(false);
       return;
     }
 
     avatarAttemptedEmail = targetEmail;
-    if (hintStatus === 'ok') {
-      avatarImgEls.forEach(function (img) {
-        if (img.getAttribute('src') !== AVATAR_URL) {
-          img.setAttribute('src', AVATAR_URL);
-        }
-      });
-    }
-
-    var probe = new Image();
-    probe.decoding = 'async';
-    probe.onload = function () {
-      revealAvatar(targetEmail);
-    };
-    probe.onerror = function () {
-      avatarLoadedEmail = '';
-      if (authState.authenticated && authState.email === targetEmail) {
-        writeAvatarHint(targetEmail, 'none');
-      }
-      applyAvatarLoaded(false);
-    };
-    probe.src = AVATAR_URL;
+    fetchAndCacheAvatar(targetEmail);
   }
 
   function currentReturnPath() {

@@ -757,7 +757,7 @@ html[data-font] .fa-brands {
   background: var(--wp--preset--color--base-2, #ffffff);
   border: 1px solid var(--wp--preset--color--accent, #cfcabe);
   border-radius: var(--radius-popover, 12px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.14)));
   padding: var(--popover-inset, 14px);
   box-sizing: border-box;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1079,7 +1079,7 @@ html[data-font] .fa-brands {
 /* --- Popover & Swatches Dark Mode Adaptation --- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .site-personalize-dialog {
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, 0.55));
   }
   :root:not([data-theme="light"]) .site-theme-auto-stroke,
   :root:not([data-theme="light"]) .site-accent-jeb-ring circle {
@@ -1124,7 +1124,7 @@ html[data-font] .fa-brands {
 }
 
 :root[data-theme="dark"] .site-personalize-dialog {
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, 0.55));
 }
 :root[data-theme="dark"] .site-theme-auto-stroke,
 :root[data-theme="dark"] .site-accent-jeb-ring circle {

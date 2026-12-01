@@ -156,4 +156,23 @@
     </nav>
   </div>
 </div>
+<script>
+  (function () {
+    try {
+      if (sessionStorage.getItem('collegedebt_auth_hint') !== '1') return;
+      var raw = localStorage.getItem('collegedebt_avatar_cache');
+      if (!raw) return;
+      var cached = JSON.parse(raw);
+      if (!cached || cached.status !== 'ok' || typeof cached.dataUrl !== 'string' || cached.dataUrl.indexOf('data:image/') !== 0) return;
+      if (typeof cached.ts === 'number' && (Date.now() - cached.ts) >= 86400000) return;
+      document.querySelectorAll('.site-account-btn').forEach(function (btn) {
+        btn.classList.add('has-avatar');
+      });
+      document.querySelectorAll('.site-account-btn-photo').forEach(function (img) {
+        img.setAttribute('src', cached.dataUrl);
+        img.hidden = false;
+      });
+    } catch (e) {}
+  })();
+</script>
 

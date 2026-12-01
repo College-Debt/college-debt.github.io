@@ -4,6 +4,8 @@
   --radius-default: 8px;
   --radius-popover: 12px;
   --popover-inset: 14px;
+  --shadow-popover-opacity: 0.14;
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.14));
 }
 
 html, body {
@@ -988,7 +990,7 @@ html.has-search-open .site-search-btn {
   background: var(--wp--preset--color--base-2, #ffffff);
   border: 1px solid var(--wp--preset--color--accent, #cfcabe);
   border-radius: var(--radius-popover, 12px);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.14)));
   overflow: hidden;
   overscroll-behavior: contain !important;
   transform: none !important;
@@ -1952,7 +1954,7 @@ main#main-content:focus,
   background: var(--wp--preset--color--base-2, #ffffff);
   border: 1px solid var(--wp--preset--color--accent, #cfcabe);
   border-radius: var(--radius-popover, 12px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.14));
 }
 
 .site-lightbox-group {
@@ -2171,7 +2173,7 @@ html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"
   background: var(--wp--preset--color--base-2, #ffffff);
   border: 1px solid var(--wp--preset--color--accent, #cfcabe);
   border-radius: var(--radius-popover, 12px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.14)));
   padding: var(--popover-inset, 14px);
   box-sizing: border-box;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;

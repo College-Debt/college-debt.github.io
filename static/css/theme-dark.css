@@ -26,6 +26,8 @@
     --header-bg: rgba(19, 20, 22, 0.85);
     --backdrop-scrim: rgba(10, 11, 13, 0.75);
     --card-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    --shadow-popover-opacity: 0.55;
+    --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.55);
     --drawer-shadow-left: 4px 0 24px rgba(0, 0, 0, 0.6);
     --drawer-shadow-right: -4px 0 24px rgba(0, 0, 0, 0.6);
     --table-header-bg: #22252a;
@@ -53,6 +55,8 @@
   --header-bg: rgba(19, 20, 22, 0.85);
   --backdrop-scrim: rgba(10, 11, 13, 0.75);
   --card-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  --shadow-popover-opacity: 0.55;
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.55);
   --drawer-shadow-left: 4px 0 24px rgba(0, 0, 0, 0.6);
   --drawer-shadow-right: -4px 0 24px rgba(0, 0, 0, 0.6);
   --table-header-bg: #22252a;
@@ -337,6 +341,10 @@
     transition: none !important;
   }
 
+  :root:not([data-theme="light"]) .wiki-nav-subitems .wiki-nav-item.is-active {
+    background-color: var(--brand-teal-muted) !important;
+  }
+
   :root:not([data-theme="light"]) .wiki-nav-item .wiki-item-icon {
     color: var(--wp--preset--color--contrast-2) !important;
   }
@@ -395,6 +403,10 @@
 
     :root:not([data-theme="light"]) .wiki-nav-item.is-active:hover {
       color: var(--brand-teal) !important;
+    }
+
+    :root:not([data-theme="light"]) .wiki-nav-subitems .wiki-nav-item.is-active:hover {
+      background-color: var(--brand-teal-muted) !important;
     }
 
     :root:not([data-theme="light"]) .wiki-nav-toggle:hover {
@@ -735,13 +747,14 @@
   :root:not([data-theme="light"]) .site-lightbox-bar {
     background: var(--wp--preset--color--base-2) !important;
     border-color: var(--wp--preset--color--accent) !important;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.55)) !important;
   }
 
-  :root:not([data-theme="light"]) .site-search-dialog {
+  :root:not([data-theme="light"]) .site-search-dialog,
+  :root:not([data-theme="light"]) .site-account-dialog {
     background: var(--wp--preset--color--base-2) !important;
     border-color: var(--wp--preset--color--accent) !important;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, 0.55)) !important;
   }
 
   :root:not([data-theme="light"]) .site-search-fallback-form {
@@ -1225,6 +1238,10 @@
   transition: none !important;
 }
 
+:root[data-theme="dark"] .wiki-nav-subitems .wiki-nav-item.is-active {
+  background-color: var(--brand-teal-muted) !important;
+}
+
 :root[data-theme="dark"] .wiki-nav-item .wiki-item-icon {
   color: var(--wp--preset--color--contrast-2) !important;
 }
@@ -1282,6 +1299,10 @@
 
   :root[data-theme="dark"] .wiki-nav-item.is-active:hover {
     color: var(--brand-teal) !important;
+  }
+
+  :root[data-theme="dark"] .wiki-nav-subitems .wiki-nav-item.is-active:hover {
+    background-color: var(--brand-teal-muted) !important;
   }
 
   :root[data-theme="dark"] .wiki-nav-toggle:hover {
@@ -1613,13 +1634,14 @@
   :root[data-theme="dark"] .site-lightbox-bar {
     background: var(--wp--preset--color--base-2) !important;
     border-color: var(--wp--preset--color--accent) !important;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.55)) !important;
   }
 
-  :root[data-theme="dark"] .site-search-dialog {
+  :root[data-theme="dark"] .site-search-dialog,
+  :root[data-theme="dark"] .site-account-dialog {
     background: var(--wp--preset--color--base-2) !important;
     border-color: var(--wp--preset--color--accent) !important;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: var(--shadow-popover, 0 16px 40px rgba(0, 0, 0, 0.55)) !important;
   }
 
   :root[data-theme="dark"] .site-search-fallback-form {
