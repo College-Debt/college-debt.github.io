@@ -6,6 +6,7 @@ import {
   publishPaintings,
   updatePainting,
 } from "./github";
+import { fetchUserAvatar } from "./graph";
 import { HttpError, PublishItemInput } from "./types";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -79,6 +80,45 @@ export default {
       if ((pathname === "/api/session" || pathname === "/api/paintings/session") && request.method === "GET") {
         const viewer = await authenticateRequest(request, env);
         return jsonResponse({ authenticated: true, viewer }, 200);
+      }
+
+      if (pathname === "/api/session/avatar" && request.method === "GET") {
+        const viewer = await authenticateRequest(request, env);
+        try {
+          const avatar = await fetchUserAvatar(viewer.email, env);
+          if (avatar.status === 200 && avatar.body) {
+            return new Response(avatar.body, {
+              status: 200,
+              headers: {
+                "Content-Type": avatar.contentType || "image/jpeg",
+                "Cache-Control": "private, max-age=86400, stale-while-revalidate=86400",
+                Vary: "Cookie",
+                "X-Content-Type-Options": "nosniff",
+              },
+            });
+          }
+          return new Response(null, {
+            status: 404,
+            headers: {
+              "Cache-Control": avatar.configured ? "private, max-age=3600" : "no-store",
+              Vary: "Cookie",
+            },
+          });
+        } catch (err) {
+          console.error(
+            JSON.stringify({
+              message: "graph avatar lookup failed",
+              error: err instanceof Error ? err.message : String(err),
+            }),
+          );
+          return new Response(null, {
+            status: 404,
+            headers: {
+              "Cache-Control": "no-store",
+              Vary: "Cookie",
+            },
+          });
+        }
       }
 
       if ((pathname === "/api/login" || pathname === "/api/paintings/login") && request.method === "GET") {

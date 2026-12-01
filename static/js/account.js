@@ -2,8 +2,11 @@
   'use strict';
 
   var AUTH_HINT_KEY = 'collegedebt_auth_hint';
+  var AVATAR_HINT_KEY = 'collegedebt_avatar_hint';
   var IDENTITY_URL = '/cdn-cgi/access/get-identity';
   var SESSION_URL = '/api/session';
+  var AVATAR_URL = '/api/session/avatar';
+  var AVATAR_NEG_TTL_MS = 3600000;
   var LOGIN_BASE_URL = '/api/login';
   var LOGOUT_URL = '/cdn-cgi/access/logout';
 
@@ -11,6 +14,8 @@
   var backdrop = null;
   var dialog = null;
   var triggerButtons = [];
+  var avatarImgEls = [];
+  var avatarWrapEls = [];
   var activeTrigger = null;
 
   var signedOutView = null;
@@ -20,6 +25,9 @@
   var nameEl = null;
   var emailEl = null;
   var adminBadgeEl = null;
+
+  var avatarAttemptedEmail = '';
+  var avatarLoadedEmail = '';
 
   var authState = {
     checked: false,
@@ -43,6 +51,118 @@
     try {
       sessionStorage.setItem(AUTH_HINT_KEY, signedIn ? '1' : '0');
     } catch (e) {}
+  }
+
+  function readAvatarHint(email) {
+    if (!email) return null;
+    try {
+      var raw = sessionStorage.getItem(AVATAR_HINT_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || parsed.email !== email) return null;
+      if (parsed.status === 'ok') return 'ok';
+      if (parsed.status === 'none' && typeof parsed.ts === 'number' && (Date.now() - parsed.ts) < AVATAR_NEG_TTL_MS) {
+        return 'none';
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeAvatarHint(email, status) {
+    if (!email) return;
+    try {
+      sessionStorage.setItem(AVATAR_HINT_KEY, JSON.stringify({
+        email: email,
+        status: status,
+        ts: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function clearAvatarHint() {
+    try {
+      sessionStorage.removeItem(AVATAR_HINT_KEY);
+    } catch (e) {}
+  }
+
+  function applyAvatarLoaded(loaded) {
+    triggerButtons.forEach(function (btn) {
+      btn.classList.toggle('has-avatar', loaded);
+    });
+    avatarWrapEls.forEach(function (wrap) {
+      wrap.classList.toggle('has-avatar', loaded);
+    });
+    avatarImgEls.forEach(function (img) {
+      img.hidden = !loaded;
+    });
+  }
+
+  function clearAvatar() {
+    avatarAttemptedEmail = '';
+    avatarLoadedEmail = '';
+    applyAvatarLoaded(false);
+    avatarImgEls.forEach(function (img) {
+      img.removeAttribute('src');
+    });
+    clearAvatarHint();
+  }
+
+  function revealAvatar(email) {
+    if (!authState.authenticated || authState.email !== email) return;
+    avatarLoadedEmail = email;
+    writeAvatarHint(email, 'ok');
+    avatarImgEls.forEach(function (img) {
+      if (img.getAttribute('src') !== AVATAR_URL) {
+        img.setAttribute('src', AVATAR_URL);
+      }
+    });
+    applyAvatarLoaded(true);
+  }
+
+  function syncAvatar() {
+    if (!authState.authenticated || !authState.email) {
+      if (authState.checked || !readHint()) {
+        clearAvatar();
+      }
+      return;
+    }
+
+    var targetEmail = authState.email;
+    if (avatarLoadedEmail === targetEmail || avatarAttemptedEmail === targetEmail) {
+      return;
+    }
+
+    var hintStatus = readAvatarHint(targetEmail);
+    if (hintStatus === 'none') {
+      avatarAttemptedEmail = targetEmail;
+      applyAvatarLoaded(false);
+      return;
+    }
+
+    avatarAttemptedEmail = targetEmail;
+    if (hintStatus === 'ok') {
+      avatarImgEls.forEach(function (img) {
+        if (img.getAttribute('src') !== AVATAR_URL) {
+          img.setAttribute('src', AVATAR_URL);
+        }
+      });
+    }
+
+    var probe = new Image();
+    probe.decoding = 'async';
+    probe.onload = function () {
+      revealAvatar(targetEmail);
+    };
+    probe.onerror = function () {
+      avatarLoadedEmail = '';
+      if (authState.authenticated && authState.email === targetEmail) {
+        writeAvatarHint(targetEmail, 'none');
+      }
+      applyAvatarLoaded(false);
+    };
+    probe.src = AVATAR_URL;
   }
 
   function currentReturnPath() {
@@ -91,6 +211,8 @@
     if (adminBadgeEl) {
       adminBadgeEl.hidden = authState.isAdmin !== true;
     }
+
+    syncAvatar();
   }
 
   function positionDialog() {
@@ -288,6 +410,8 @@
     backdrop = modal.querySelector('.site-account-backdrop');
     dialog = document.getElementById('site-account-dialog');
     triggerButtons = Array.prototype.slice.call(document.querySelectorAll('.site-account-btn'));
+    avatarImgEls = Array.prototype.slice.call(document.querySelectorAll('.site-account-btn-photo, .site-account-avatar-photo'));
+    avatarWrapEls = Array.prototype.slice.call(document.querySelectorAll('.site-account-avatar'));
     signedOutView = document.getElementById('site-account-signed-out');
     signedInView = document.getElementById('site-account-signed-in');
     signInLink = document.getElementById('site-account-signin-link');
@@ -317,6 +441,7 @@
       signOutLink.setAttribute('href', LOGOUT_URL);
       signOutLink.addEventListener('click', function () {
         writeHint(false);
+        clearAvatar();
       });
     }
 

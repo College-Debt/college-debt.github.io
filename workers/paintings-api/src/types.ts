@@ -42,3 +42,11 @@ export class HttpError extends Error {
     this.status = status;
   }
 }
+
+declare global {
+  interface Env {
+    AZURE_TENANT_ID?: string;
+    AZURE_CLIENT_ID?: string;
+    AZURE_CLIENT_SECRET?: string;
+  }
+}

@@ -275,7 +275,9 @@ header.wp-block-template-part {
 
 /* Maintain sticky header positioning while modal is open (prevent jumping) */
 html.has-modal-open,
-body.has-modal-open {
+body.has-modal-open,
+html.has-search-open,
+body.has-search-open {
   overflow: visible !important;
 }
 
@@ -943,11 +945,6 @@ html.has-search-open .site-search-btn {
 /* ==========================================================================
    Site Search Modal Overlay & Pagefind UI
    ========================================================================== */
-html.has-search-open,
-body.has-search-open {
-  overflow: hidden !important;
-}
-
 .site-search-modal {
   position: fixed;
   top: 0;
@@ -960,7 +957,7 @@ body.has-search-open {
   display: none;
   align-items: flex-start;
   justify-content: center;
-  padding: clamp(1rem, 7dvh, 4rem) var(--popover-inset, 14px) calc(var(--popover-inset, 14px) + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--site-header-height, 59px) + 12px) var(--popover-inset, 14px) calc(var(--popover-inset, 14px) + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
   overscroll-behavior: contain !important;
   transition: none !important;
@@ -2069,11 +2066,39 @@ html[data-account="signed-in"] .site-account-icon-profile {
   display: block;
 }
 
+.site-account-btn-photo {
+  display: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+html[data-account="signed-in"] .site-account-btn.has-avatar {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 999px !important;
+}
+
+html[data-account="signed-in"] .site-account-btn.has-avatar .site-account-icon-profile {
+  display: none;
+}
+
+html[data-account="signed-in"] .site-account-btn.has-avatar .site-account-btn-photo {
+  display: block;
+}
+
 .site-account-btn:focus-visible,
 .site-account-btn-mobile-nav:focus-visible {
   outline: 2px solid var(--brand-accent, #0a4651) !important;
   outline-offset: 3px !important;
   border-radius: 4px !important;
+}
+
+.site-account-btn.has-avatar:focus-visible,
+.site-account-btn-mobile-nav.has-avatar:focus-visible {
+  border-radius: 999px !important;
 }
 
 .site-account-btn:focus-visible,
@@ -2083,12 +2108,21 @@ html[data-account="signed-in"] .site-account-icon-profile {
   text-decoration: none !important;
 }
 
+html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"] .site-account-btn-photo {
+  box-shadow: 0 0 0 2px var(--brand-accent, #0a4651);
+}
+
 @media (hover: hover) {
   .site-account-btn:hover,
   .site-account-btn-mobile-nav:hover {
     color: var(--brand-accent, #0a4651) !important;
     background: transparent !important;
     text-decoration: none !important;
+  }
+
+  html[data-account="signed-in"] .site-account-btn.has-avatar:hover .site-account-btn-photo,
+  html[data-account="signed-in"] .site-account-btn-mobile-nav.has-avatar:hover .site-account-btn-photo {
+    box-shadow: 0 0 0 2px var(--brand-accent, #0a4651);
   }
 }
 
@@ -2170,6 +2204,7 @@ html[data-account="signed-in"] .site-account-icon-profile {
   height: 38px;
   border-radius: 999px;
   flex-shrink: 0;
+  overflow: hidden;
   background: var(--wp--preset--color--base, #f0efed);
   border: 1px solid var(--wp--preset--color--accent, #cfcabe);
   color: var(--wp--preset--color--contrast, #111111);
@@ -2179,6 +2214,27 @@ html[data-account="signed-in"] .site-account-icon-profile {
   background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
   border-color: transparent;
   color: var(--brand-accent, #0a4651);
+}
+
+.site-account-avatar-photo {
+  display: none;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.site-account-avatar.has-avatar {
+  background: transparent;
+  border-color: transparent;
+}
+
+.site-account-avatar.has-avatar .site-account-avatar-fallback {
+  display: none;
+}
+
+.site-account-avatar.has-avatar .site-account-avatar-photo {
+  display: block;
 }
 
 .site-account-head-text {

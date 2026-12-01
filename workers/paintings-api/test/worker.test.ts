@@ -7,6 +7,7 @@ import {
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { buildStonecutterRecipe, buildVariantJson, sanitizeSlug } from "../src/github";
+import { resetGraphTokenCacheForTests } from "../src/graph";
 import { decodeBase64Strict, validatePngDimensions } from "../src/png";
 
 const TEST_AUD = "test-policy-aud-123";
@@ -83,6 +84,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  resetGraphTokenCacheForTests();
 });
 
 describe("PNG and helper validation", () => {
@@ -442,5 +444,114 @@ describe("Paintings Worker HTTP endpoints", () => {
     await waitOnExecutionContext(ctx4);
     expect(resLoginEvil.status).toBe(302);
     expect(resLoginEvil.headers.get("Location")).toBe("https://collegedebt.app/");
+  });
+
+  it("requires auth for GET /api/session/avatar and returns no-store 404 when Graph secrets are unconfigured", async () => {
+    const unauthRes = await SELF.fetch("https://collegedebt.app/api/session/avatar");
+    expect(unauthRes.status).toBe(401);
+
+    const jwt = await signJwt({ email: "member@collegedebt.app", name: "Member" });
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url === `https://${TEST_TEAM}/cdn-cgi/access/certs`) {
+        return Response.json({ keys: [publicJwk] });
+      }
+      throw new Error(`Unexpected fetch URL: ${url}`);
+    });
+
+    const ctx = createExecutionContext();
+    const res = await worker.fetch(
+      new Request("https://collegedebt.app/api/session/avatar", {
+        headers: { "Cf-Access-Jwt-Assertion": jwt },
+      }),
+      makeTestEnv({
+        AZURE_TENANT_ID: "",
+        AZURE_CLIENT_ID: "",
+        AZURE_CLIENT_SECRET: "",
+      }),
+      ctx,
+    );
+    await waitOnExecutionContext(ctx);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("fetches user photo via Microsoft Graph client_credentials, falls back to /beta, and caches tokens", async () => {
+    const jwt = await signJwt({ email: "member@collegedebt.app", name: "Member" });
+    const fakeJpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    let tokenCalls = 0;
+    let photoMode: "v1" | "beta-fallback" | "missing" = "v1";
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url === `https://${TEST_TEAM}/cdn-cgi/access/certs`) {
+        return Response.json({ keys: [publicJwk] });
+      }
+      if (url === "https://login.microsoftonline.com/tenant-1/oauth2/v2.0/token") {
+        tokenCalls += 1;
+        return Response.json({ access_token: "graph-token-1", expires_in: 3600 });
+      }
+      if (url === "https://graph.microsoft.com/v1.0/users/member%40collegedebt.app/photo/$value") {
+        if (photoMode === "v1") {
+          return new Response(fakeJpeg, { status: 200, headers: { "Content-Type": "image/jpeg" } });
+        }
+        return new Response(null, { status: 404 });
+      }
+      if (url === "https://graph.microsoft.com/beta/users/member%40collegedebt.app/photo/$value") {
+        if (photoMode === "beta-fallback") {
+          return new Response(fakeJpeg, { status: 200, headers: { "Content-Type": "image/png" } });
+        }
+        return new Response(null, { status: 404 });
+      }
+      throw new Error(`Unexpected fetch URL: ${url}`);
+    });
+
+    const graphEnv = makeTestEnv({
+      AZURE_TENANT_ID: "tenant-1",
+      AZURE_CLIENT_ID: "client-1",
+      AZURE_CLIENT_SECRET: "secret-1",
+    });
+
+    const ctx1 = createExecutionContext();
+    const res1 = await worker.fetch(
+      new Request("https://collegedebt.app/api/session/avatar", {
+        headers: { "Cf-Access-Jwt-Assertion": jwt },
+      }),
+      graphEnv,
+      ctx1,
+    );
+    await waitOnExecutionContext(ctx1);
+    expect(res1.status).toBe(200);
+    expect(res1.headers.get("Content-Type")).toBe("image/jpeg");
+    expect(res1.headers.get("Cache-Control")).toContain("max-age=86400");
+    expect(new Uint8Array(await res1.arrayBuffer())).toEqual(fakeJpeg);
+    expect(tokenCalls).toBe(1);
+
+    photoMode = "beta-fallback";
+    const ctx2 = createExecutionContext();
+    const res2 = await worker.fetch(
+      new Request("https://collegedebt.app/api/session/avatar", {
+        headers: { "Cf-Access-Jwt-Assertion": jwt },
+      }),
+      graphEnv,
+      ctx2,
+    );
+    await waitOnExecutionContext(ctx2);
+    expect(res2.status).toBe(200);
+    expect(res2.headers.get("Content-Type")).toBe("image/png");
+    expect(tokenCalls).toBe(1);
+
+    photoMode = "missing";
+    const ctx3 = createExecutionContext();
+    const res3 = await worker.fetch(
+      new Request("https://collegedebt.app/api/session/avatar", {
+        headers: { "Cf-Access-Jwt-Assertion": jwt },
+      }),
+      graphEnv,
+      ctx3,
+    );
+    await waitOnExecutionContext(ctx3);
+    expect(res3.status).toBe(404);
+    expect(res3.headers.get("Cache-Control")).toBe("private, max-age=3600");
   });
 });
