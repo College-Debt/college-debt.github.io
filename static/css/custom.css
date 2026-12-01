@@ -265,6 +265,13 @@ header.wp-block-template-part {
     height: auto !important;
   }
 
+  body.is-wiki-page .wp-block-site-logo img,
+  body.is-wiki-page .custom-logo {
+    width: 109px !important;
+    max-width: 109px !important;
+    height: auto !important;
+  }
+
   .site-header-group {
     padding-top: 10px !important;
     padding-bottom: 10px !important;

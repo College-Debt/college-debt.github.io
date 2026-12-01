@@ -25,26 +25,19 @@
 
     if (isMobile) {
       sidebar.inert = !open;
+      sidebar.setAttribute('aria-hidden', open ? 'false' : 'true');
       if (open) {
-        sidebar.removeAttribute('aria-hidden');
         sidebar.setAttribute('role', 'dialog');
         sidebar.setAttribute('aria-modal', 'true');
       } else {
-        sidebar.setAttribute('aria-hidden', 'true');
         sidebar.removeAttribute('role');
         sidebar.removeAttribute('aria-modal');
-      }
-      if (window.__cdA11y) {
-        window.__cdA11y.setBackgroundInert(open, [sidebar, '.site-header-wrapper']);
       }
     } else {
       sidebar.inert = false;
       sidebar.removeAttribute('aria-hidden');
       sidebar.removeAttribute('role');
       sidebar.removeAttribute('aria-modal');
-      if (window.__cdA11y) {
-        window.__cdA11y.setBackgroundInert(false);
-      }
     }
   }
 
