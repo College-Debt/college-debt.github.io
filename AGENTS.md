@@ -27,11 +27,13 @@ college-debt.github.io/
 ├── .github/workflows/deploy.yml     # Hugo Extended v0.145.0 build + Pagefind + Pages deploy
 ├── content/
 │   ├── about.md                     # /about/
+│   ├── galleria/                    # /galleria/ (type: galleria leaf bundle + album images)
 │   ├── paintings.md                 # /paintings/ (type: paintings)
 │   ├── posts/                       # Announcements & changelogs
 │   └── wiki/                        # Live knowledge wiki (/wiki/, 29 content pages + indexes)
 ├── layouts/
 │   ├── _default/                    # baseof.html, single.html, list.html, term.html
+│   ├── galleria/single.html         # Photo album layout (4-col 16:9 grid + lightbox integration)
 │   ├── paintings/single.html        # Custom Paintings Studio & Server Gallery workspace
 │   ├── partials/                    # header, footer, account_modal, search_modal, personalize_modal, lightbox_modal, post_list
 │   ├── partials/wiki/               # breadcrumbs, cover, icon, pager, sidebar, toc
@@ -42,7 +44,7 @@ college-debt.github.io/
 ├── static/
 │   ├── CNAME                        # collegedebt.app
 │   ├── assets/{fonts,images,wiki}/  # Minecraft, Inter, Cardo, Noto Serif fonts + imagery
-│   ├── css/                         # wp-theme.css, custom.css, wiki.css, paintings.css, theme-dark.css, theme-personalize.css, all.min.css
+│   ├── css/                         # wp-theme.css, custom.css, wiki.css, galleria.css, paintings.css, theme-dark.css, theme-personalize.css, all.min.css
 │   ├── js/                          # nav.js, personalize.js, account.js, search.js, lightbox.js, wiki.js, paintings.js
 │   └── webfonts/                    # Bundled Font Awesome 6 Free webfonts
 ├── workers/paintings-api/           # Cloudflare Worker (auth/session/GitHub PR publishing & gallery CRUD)

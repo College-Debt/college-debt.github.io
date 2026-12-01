@@ -150,5 +150,10 @@ All individual labeled buttons share a **`40px`** standard height so controls al
 - **Size & Frame Controls**: Left half holds `38px` Width/Height steppers + `104×104` grid picker (`8px` radius); right half holds `38px` Detail Scale & Canvas Scaling `<select>` dropdowns; below sits wrapped `32×32` Minecraft wood frame swatches (`8px` radius, plus Charcoal and Frameless).
 - **Gallery Cards (`.pt-gallery-card`)**: Auto-fill `minmax(245px, 1fr)` grid with `1:1` pixelated thumbnail button (`cursor: zoom-in` into `#site-lightbox`), `font-weight: 400` size badge, and compact `30px` inline edit/delete controls.
 
-### C. Status Page Parity (`status.collegedebt.app`)
+### C. Galleria Photo Album (`/galleria/`, [`static/css/galleria.css`](file:///Users/cherryquartzio/Repos/college-debt.github.io/static/css/galleria.css))
+- **Full-Span Container**: Uses `max-width: 1440px` (`1.25rem` desktop / `1rem` mobile horizontal padding) matching `.wiki-container`, with `68ch` prose width on descriptive paragraphs and `h2` category headings in `'Minecraft', monospace`.
+- **Responsive Grid (`.galleria-grid`)**: `4` columns (`>= 1101px`) -> `3` (`<= 1100px`) -> `2` (`<= 820px`) -> `1` (`<= 520px`). Consecutive Markdown images (adjacent or blank-line separated) automatically group into `.galleria-grid` before first paint while preserving document order.
+- **16:9 Cards (`.galleria-card`)**: `base-2` surface, `1px solid accent`, `8px` radius, `aspect-ratio: 16 / 9` `object-fit: cover` media frame inside a full-card `<button type="button">` (`cursor: zoom-in` into `#site-lightbox` at full uncropped natural dimensions), plus optional `<figcaption class="galleria-caption">` underneath whenever a Markdown image `title` attribute is present.
+
+### D. Status Page Parity (`status.collegedebt.app`)
 Custom CSS injected into Uptime Kuma loads `Minecraft` and `Inter` from `https://collegedebt.app/assets/fonts/`, applies the same light/Onyx dark surfaces (`#f0efed`/`#131416`), flush description margins, and instant (no-transition) group collapse toggles.

@@ -286,7 +286,7 @@
   });
 
   /* Sitewide click delegation for content images */
-  var CONTENT_IMG_SELECTOR = '.home-hero-image img, .wp-block-post-featured-image img, .entry-content img, .wiki-cover-banner, .wiki-article-body img';
+  var CONTENT_IMG_SELECTOR = '.home-hero-image img, .wp-block-post-featured-image img, .entry-content img, .wiki-cover-banner, .wiki-article-body img, .galleria-body img';
 
   function isPreviewableImg(el) {
     if (!el || el.tagName !== 'IMG') return false;
@@ -312,16 +312,17 @@
     var idx = Math.max(0, all.indexOf(img));
     var items = all.map(function (node) {
       return {
-        src: node.currentSrc || node.src,
-        alt: node.alt || '',
+        src: (node.dataset && node.dataset.fullSrc) || node.currentSrc || node.src,
+        alt: (node.dataset && node.dataset.caption) || node.alt || '',
         pixelated: false
       };
     });
-    openGallery(items, idx, img);
+    openGallery(items, idx, (img.closest && img.closest('button')) || img);
   }
 
   function enhancePreviewableImages() {
     gatherContentImages().forEach(function (node) {
+      if (node.closest && node.closest('button')) return;
       if (node.dataset && node.dataset.lightboxReady) return;
       if (node.dataset) node.dataset.lightboxReady = '1';
       if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '0');
@@ -333,7 +334,12 @@
   }
 
   document.addEventListener('click', function (e) {
-    var img = e.target && e.target.closest ? e.target.closest('img') : null;
+    var target = e.target;
+    var img = target && target.closest ? target.closest('img') : null;
+    if (!img && target && target.closest) {
+      var cardBtn = target.closest('.galleria-card-btn');
+      if (cardBtn) img = cardBtn.querySelector('img');
+    }
     if (!isPreviewableImg(img)) return;
     e.preventDefault();
     openForImg(img);

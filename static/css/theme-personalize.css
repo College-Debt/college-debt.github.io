@@ -460,7 +460,9 @@ html[data-font="sans"] .site-header-nav,
 html[data-font="sans"] .site-header-nav *,
 html[data-font="sans"] .site-mobile-nav-links a,
 html[data-font="sans"] .wiki-page-title,
-html[data-font="sans"] .wiki-article-body h2 {
+html[data-font="sans"] .wiki-article-body h2,
+html[data-font="sans"] .galleria-page-title,
+html[data-font="sans"] .galleria-body h2 {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
   -webkit-font-smoothing: antialiased !important;
   -moz-osx-font-smoothing: grayscale !important;
@@ -476,7 +478,9 @@ html[data-font="sans"] .home-hero-title {
 html[data-font="sans"] h1,
 html[data-font="sans"] h2,
 html[data-font="sans"] .wiki-page-title,
-html[data-font="sans"] .wiki-article-body h2 {
+html[data-font="sans"] .wiki-article-body h2,
+html[data-font="sans"] .galleria-page-title,
+html[data-font="sans"] .galleria-body h2 {
   font-weight: 700;
 }
 
@@ -508,6 +512,13 @@ html[data-font="serif"] .wiki-page-desc,
 html[data-font="serif"] .wiki-article-body h2,
 html[data-font="serif"] .wiki-article-body h3,
 html[data-font="serif"] .wiki-article-body details > summary,
+html[data-font="serif"] .galleria-body,
+html[data-font="serif"] .galleria-body p,
+html[data-font="serif"] .galleria-page-title,
+html[data-font="serif"] .galleria-page-desc,
+html[data-font="serif"] .galleria-body h2,
+html[data-font="serif"] .galleria-body h3,
+html[data-font="serif"] .galleria-caption,
 html[data-font="serif"] .wiki-hint-content,
 html[data-font="serif"] .wiki-step-content,
 html[data-font="serif"] .wp-block-post-title,
@@ -575,6 +586,7 @@ html[data-font="mojangles"] .has-heading-font-family *:not([class*="fa-"]),
 html[data-font="mojangles"] .wiki-sidebar-card *:not(i):not([class*="fa-"]),
 html[data-font="mojangles"] .wiki-toc-rail *:not(i):not([class*="fa-"]),
 html[data-font="mojangles"] .wiki-article-body *:not(code):not(pre):not(i):not([class*="fa-"]),
+html[data-font="mojangles"] .galleria-body *:not(code):not(pre):not(i):not([class*="fa-"]),
 html[data-font="mojangles"] .entry-content *:not(code):not(pre):not(i):not([class*="fa-"]),
 html[data-font="mojangles"] #site-search-container *:not(i):not([class*="fa-"]),
 html[data-font="mojangles"] .site-search-modal *:not(i):not([class*="fa-"]),

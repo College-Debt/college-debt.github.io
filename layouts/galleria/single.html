@@ -1,0 +1,122 @@
+{{ define "main" }}
+<main id="main-content" tabindex="-1" class="galleria-main">
+  <div class="galleria-container">
+    <header class="galleria-page-header">
+      <h1 class="galleria-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
+      {{ with .Description }}
+        <p class="galleria-page-desc">{{ . }}</p>
+      {{ end }}
+    </header>
+
+    <div class="galleria-body" id="galleria-body" data-pagefind-body>
+      {{ .Content }}
+    </div>
+  </div>
+</main>
+<script>
+  (function () {
+    var root = document.getElementById('galleria-body');
+    if (!root) return;
+
+    function isOnlyImagesBlock(el) {
+      if (!el || el.tagName !== 'P') return false;
+      var hasImg = false;
+      for (var i = 0; i < el.childNodes.length; i++) {
+        var node = el.childNodes[i];
+        if (node.nodeType === 3) {
+          if (node.nodeValue && node.nodeValue.trim() !== '') return false;
+        } else if (node.nodeType === 1) {
+          if (node.tagName === 'IMG') {
+            hasImg = true;
+          } else if (node.tagName === 'A' && node.children.length === 1 && node.firstElementChild.tagName === 'IMG' && (node.textContent || '').trim() === '') {
+            hasImg = true;
+          } else if (node.tagName === 'BR') {
+            continue;
+          } else {
+            return false;
+          }
+        }
+      }
+      return hasImg;
+    }
+
+    function extractImages(p) {
+      var list = [];
+      for (var i = 0; i < p.children.length; i++) {
+        var ch = p.children[i];
+        if (ch.tagName === 'IMG') {
+          list.push({ img: ch, linkHref: null });
+        } else if (ch.tagName === 'A' && ch.firstElementChild && ch.firstElementChild.tagName === 'IMG') {
+          var href = ch.getAttribute('href') || '';
+          list.push({
+            img: ch.firstElementChild,
+            linkHref: /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(href) ? href : null
+          });
+        }
+      }
+      return list;
+    }
+
+    function buildCard(item) {
+      var img = item.img;
+      var captionText = (img.getAttribute('title') || '').trim();
+      if (captionText) {
+        img.dataset.caption = captionText;
+        img.removeAttribute('title');
+      }
+      if (item.linkHref) {
+        img.dataset.fullSrc = item.linkHref;
+      }
+      if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy');
+      if (!img.hasAttribute('decoding')) img.setAttribute('decoding', 'async');
+
+      var alt = (img.getAttribute('alt') || '').trim();
+      var label = captionText || alt || 'Album photo';
+
+      var figure = document.createElement('figure');
+      figure.className = 'galleria-card';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'galleria-card-btn';
+      btn.setAttribute('aria-label', 'Preview image: ' + label);
+
+      var media = document.createElement('span');
+      media.className = 'galleria-card-media';
+      media.appendChild(img);
+      btn.appendChild(media);
+
+      if (captionText) {
+        var cap = document.createElement('figcaption');
+        cap.className = 'galleria-caption';
+        cap.textContent = captionText;
+        btn.appendChild(cap);
+      }
+
+      figure.appendChild(btn);
+      return figure;
+    }
+
+    var children = Array.prototype.slice.call(root.children);
+    var activeGrid = null;
+
+    children.forEach(function (el) {
+      if (isOnlyImagesBlock(el)) {
+        var items = extractImages(el);
+        if (!items.length) return;
+        if (!activeGrid) {
+          activeGrid = document.createElement('div');
+          activeGrid.className = 'galleria-grid';
+          root.insertBefore(activeGrid, el);
+        }
+        items.forEach(function (item) {
+          activeGrid.appendChild(buildCard(item));
+        });
+        root.removeChild(el);
+      } else {
+        activeGrid = null;
+      }
+    });
+  })();
+</script>
+{{ end }}
