@@ -1,0 +1,109 @@
+<div class="pt-container">
+  <header class="pt-page-header">
+    <p class="pt-eyebrow">{{ .Params.category | default "Customization" }}</p>
+    <h1 class="pt-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
+    <p class="pt-page-desc" data-pagefind-body>{{ .Description }}</p>
+  </header>
+
+  <div class="pt-banner is-warning pt-session-callout" id="pt-session-callout" role="status" aria-live="polite" data-pagefind-ignore hidden></div>
+
+  <div class="pt-app" data-pagefind-ignore>
+    <div class="pt-tablist" role="tablist" aria-label="Custom Paintings Workspace">
+      <button
+        type="button"
+        class="pt-tab-btn is-active"
+        id="pt-tab-studio"
+        role="tab"
+        aria-selected="true"
+        aria-controls="pt-panel-studio"
+        tabindex="0">
+        Create &amp; Publish
+        <span class="pt-tab-badge" id="pt-staged-count" hidden>0</span>
+      </button>
+      <button
+        type="button"
+        class="pt-tab-btn"
+        id="pt-tab-gallery"
+        role="tab"
+        aria-selected="false"
+        aria-controls="pt-panel-gallery"
+        tabindex="-1">
+        Server Gallery
+        <span class="pt-tab-badge" id="pt-gallery-count" hidden>0</span>
+      </button>
+    </div>
+
+    {{/* Live status / screen reader announcer */}}
+    <div class="sr-only" id="pt-sr-status" aria-live="polite" aria-atomic="true"></div>
+
+    {{/* PANEL 1: CREATE & PUBLISH STUDIO */}}
+    <section
+      id="pt-panel-studio"
+      class="pt-panel"
+      role="tabpanel"
+      aria-labelledby="pt-tab-studio">
+
+      <div class="pt-dropzone" id="pt-dropzone" tabindex="0" role="button" aria-label="Upload painting images. Press Enter or Space to browse files, or drag and drop images here.">
+        <input
+          type="file"
+          id="pt-file-input"
+          class="pt-file-input"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          multiple
+          tabindex="-1"
+          aria-hidden="true">
+        <div class="pt-dropzone-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </div>
+        <p class="pt-dropzone-title">Drop painting images here or <span>browse files</span></p>
+        <p class="pt-dropzone-hint">PNG, JPG, WebP, or GIF &middot; Up to 10 paintings per upload &middot; Sizes 1&times;1 to 4&times;4 blocks</p>
+      </div>
+
+      <div class="pt-studio-grid" id="pt-studio-grid"></div>
+
+      <div class="pt-publish-card" id="pt-publish-card" hidden>
+        <div class="pt-publish-meta">
+          <div class="pt-publish-summary" id="pt-publish-summary">Ready to publish</div>
+          <p class="pt-publish-note">Your paintings will be added to the server pack and appear in-game after the pack updates. You can edit titles, authors, or remove paintings later in the Server Gallery.</p>
+        </div>
+        <div class="pt-publish-buttons">
+          <button type="button" class="pt-btn pt-btn-sharp" id="pt-publish-btn">
+            <span>Publish Paintings</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-banner" id="pt-studio-banner" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    {{/* PANEL 2: SERVER GALLERY */}}
+    <section
+      id="pt-panel-gallery"
+      class="pt-panel"
+      role="tabpanel"
+      aria-labelledby="pt-tab-gallery"
+      hidden>
+
+      <div class="pt-gallery-toolbar">
+        <div class="pt-gallery-search-wrap">
+          <label for="pt-gallery-search" class="sr-only">Search server paintings</label>
+          <input type="search" id="pt-gallery-search" class="pt-input" placeholder="Search by title or author...">
+        </div>
+        <div class="pt-gallery-filter-wrap">
+          <label for="pt-gallery-size-filter" id="pt-gallery-size-filter-label" class="sr-only">Filter by block size</label>
+          <select id="pt-gallery-size-filter" class="pt-select">
+            <option value="all">All sizes</option>
+          </select>
+        </div>
+        <button type="button" class="pt-btn" id="pt-gallery-refresh">Refresh</button>
+      </div>
+
+      <div class="pt-banner" id="pt-gallery-banner" role="status" aria-live="polite" hidden></div>
+      <div class="pt-gallery-grid" id="pt-gallery-grid"></div>
+    </section>
+  </div>
+</div>

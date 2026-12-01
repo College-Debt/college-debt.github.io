@@ -1,0 +1,112 @@
+/* ==========================================================================
+   College Debt SMP — My College Debt Dashboard Shell (/account/)
+   Shares sidebar & drawer primitives with wiki.css and cards/controls with paintings.css
+   ========================================================================== */
+
+.account-grid {
+  grid-template-columns: 270px minmax(0, 1fr);
+  column-gap: 2.25rem;
+}
+
+.account-content-pane {
+  min-width: 0;
+  min-height: 0;
+  padding: 0.75rem 0 3rem;
+}
+
+.account-content-pane > .pt-container {
+  max-width: none;
+  margin: 0;
+}
+
+.acct-app [hidden] {
+  display: none !important;
+}
+
+.acct-app {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.acct-identity-card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.acct-identity-main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.acct-identity-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.acct-identity-avatar .site-account-avatar-photo {
+  width: 44px;
+  height: 44px;
+}
+
+.acct-identity-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.acct-identity-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.acct-identity-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.acct-identity-email {
+  font-size: 0.84rem;
+  color: var(--wp--preset--color--contrast-2, #636363);
+  word-break: break-all;
+}
+
+.acct-identity-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1100px) {
+  .account-grid {
+    grid-template-columns: 250px minmax(0, 1fr);
+    column-gap: 1.75rem;
+  }
+
+  .account-content-pane .pr-grid,
+  .account-content-pane .pt-studio-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  .account-grid {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+  }
+
+  .account-content-pane {
+    padding: 0.5rem 0 2.5rem;
+  }
+}

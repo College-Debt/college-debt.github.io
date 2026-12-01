@@ -38,12 +38,11 @@
 	<link rel="stylesheet" href="/css/all.min.css">
 	<link rel="stylesheet" href="/css/wiki.css">
 	{{ end }}
-	{{ if eq .Type "paintings" }}
-	<link rel="stylesheet" href="/css/paintings.css">
-	{{ end }}
-	{{ if eq .Type "profile-registration" }}
+	{{ if eq .Section "account" }}
+	<link rel="stylesheet" href="/css/wiki.css">
 	<link rel="stylesheet" href="/css/paintings.css">
 	<link rel="stylesheet" href="/css/profile-registration.css">
+	<link rel="stylesheet" href="/css/account-dashboard.css">
 	{{ end }}
 	{{ if eq .Type "galleria" }}
 	<link rel="stylesheet" href="/css/galleria.css">
@@ -56,7 +55,7 @@
 	<meta name="msapplication-TileImage" content="/assets/images/cropped-Oak_Sign_JE3-270x270.webp">
 </head>
 
-<body class="home blog wp-custom-logo wp-embed-responsive{{ if or (eq .Section "wiki") (eq .Type "wiki") (in .RelPermalink "/wiki/") }} is-wiki-page{{ end }}">
+<body class="home blog wp-custom-logo wp-embed-responsive{{ if or (eq .Section "wiki") (eq .Type "wiki") (in .RelPermalink "/wiki/") (eq .Section "account") }} is-wiki-page{{ end }}">
 	<div class="wp-site-blocks">
 		<a href="#main-content" class="skip-link">Skip to main content</a>
 		{{ partial "header.html" . }}
@@ -75,11 +74,13 @@
 	{{ if or (eq .Section "wiki") (eq .Type "wiki") (in .RelPermalink "/wiki/") }}
 	<script src="/js/wiki.js"></script>
 	{{ end }}
-	{{ if eq .Type "paintings" }}
-	<script src="/js/paintings.js"></script>
-	{{ end }}
-	{{ if eq .Type "profile-registration" }}
-	<script src="/js/profile-registration.js"></script>
+	{{ if eq .Section "account" }}
+	<script src="/js/account-dashboard.js"></script>
+		{{ if eq .Params.account_view "paintings" }}
+		<script src="/js/paintings.js"></script>
+		{{ else if eq .Params.account_view "profile-registration" }}
+		<script src="/js/profile-registration.js"></script>
+		{{ end }}
 	{{ end }}
 </body>
 

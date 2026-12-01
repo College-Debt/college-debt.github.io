@@ -1,0 +1,64 @@
+{{- $currentRel := .RelPermalink -}}
+<aside class="wiki-sidebar-card" data-pagefind-ignore aria-label="My College Debt Navigation">
+  <section class="wiki-group" aria-labelledby="account-group-account">
+    <div class="wiki-group-title" id="account-group-account">Account</div>
+    <ul class="wiki-group-list">
+      <li>
+        {{- $dashActive := eq $currentRel "/account/" -}}
+        <a href="/account/" class="wiki-nav-item{{ if $dashActive }} is-active{{ end }}"{{ if $dashActive }} aria-current="page"{{ end }}>
+          <span class="wiki-item-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+              <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+              <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+            </svg>
+          </span>
+          <span class="wiki-nav-title">My College Debt</span>
+        </a>
+      </li>
+      <li>
+        {{- $regActive := eq $currentRel "/account/profile-registration/" -}}
+        <a href="/account/profile-registration/" class="wiki-nav-item{{ if $regActive }} is-active{{ end }}"{{ if $regActive }} aria-current="page"{{ end }}>
+          <span class="wiki-item-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <polyline points="17 11 19 13 23 9"></polyline>
+            </svg>
+          </span>
+          <span class="wiki-nav-title">Profile Registration</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wiki-group" aria-labelledby="account-group-customization">
+    <div class="wiki-group-title" id="account-group-customization">Customization</div>
+    <ul class="wiki-group-list">
+      <li>
+        {{- $ptActive := eq $currentRel "/account/paintings/" -}}
+        <a href="/account/paintings/" class="wiki-nav-item{{ if $ptActive }} is-active{{ end }}"{{ if $ptActive }} aria-current="page"{{ end }}>
+          <span class="wiki-item-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </span>
+          <span class="wiki-nav-title">Custom Paintings</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</aside>
+<script>
+  (function () {
+    try {
+      var sb = document.querySelector('.wiki-sidebar-card');
+      if (!sb) return;
+      var saved = sessionStorage.getItem('account_sidebar_scroll');
+      if (saved !== null) sb.scrollTop = parseInt(saved, 10);
+    } catch (e) {}
+  })();
+</script>

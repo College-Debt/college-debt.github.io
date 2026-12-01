@@ -1,0 +1,19 @@
+{{ define "main" }}
+<main id="main-content" tabindex="-1" class="wiki-main account-main">
+  <div class="wiki-container">
+    <div class="wiki-grid account-grid">
+      {{ partial "account/sidebar.html" . }}
+      <div class="pt-main account-content-pane">
+        {{- if eq .Params.account_view "paintings" -}}
+          {{ partial "account/paintings_studio.html" . }}
+        {{- else if eq .Params.account_view "profile-registration" -}}
+          {{ partial "account/profile_registration.html" . }}
+        {{- else -}}
+          {{ partial "account/dashboard.html" . }}
+        {{- end -}}
+      </div>
+    </div>
+  </div>
+  <div class="wiki-drawer-backdrop" aria-hidden="true"></div>
+</main>
+{{ end }}

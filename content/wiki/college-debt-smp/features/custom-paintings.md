@@ -10,12 +10,12 @@ nested: true
 Players can upload custom images straight through the site and turn them into in-game Minecraft paintings without having to mess with resource pack zips or GitHub issues anymore.
 
 {{< hint "info" >}}
-You'll need to sign in with your **College Debt Microsoft account** to publish or edit paintings. You can sign in using the key icon at the top right or directly from the [Custom Paintings](/paintings/) page.
+You'll need to sign in with your **College Debt Microsoft account** to publish or edit paintings. You can sign in using the key icon at the top right or directly from the [Custom Paintings](/account/paintings/) page.
 {{< /hint >}}
 
 ## Uploading & publishing paintings
 
-1. Head over to the [Custom Paintings](/paintings/) page and make sure you're signed in.
+1. Head over to the [Custom Paintings](/account/paintings/) page and make sure you're signed in.
 2. Drop your images into the upload box (up to **10 paintings** at a time; supports `PNG`, `JPG`, `WebP`, and `GIF`).
 3. Tweak each painting to your liking before publishing:
    * **Crop & zoom:** Drag the preview around or use the sliders to frame your image cleanly inside the block dimensions.
@@ -27,7 +27,7 @@ You'll need to sign in with your **College Debt Microsoft account** to publish o
 
 ## Managing paintings later
 
-If you want to tweak something later, switch to the **Server Gallery** tab on the same [Custom Paintings](/paintings/) page. From there you can browse existing server paintings, click thumbnails to inspect them, rename titles/authors, or remove paintings you uploaded.
+If you want to tweak something later, switch to the **Server Gallery** tab on the same [Custom Paintings](/account/paintings/) page. From there you can browse existing server paintings, click thumbnails to inspect them, rename titles/authors, or remove paintings you uploaded.
 
 ## Witness your artwork in-game
 

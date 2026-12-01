@@ -73,7 +73,7 @@
     sessionCallout.textContent = '';
     var text = document.createTextNode((message || 'Sign in with your College Debt Microsoft account to manage your whitelist profile.') + ' ');
     var link = document.createElement('a');
-    link.href = '/api/login?next=' + encodeURIComponent('/profile-registration/');
+    link.href = '/api/login?next=' + encodeURIComponent(window.location.pathname || '/account/profile-registration/');
     link.textContent = 'Sign in now';
     sessionCallout.appendChild(text);
     sessionCallout.appendChild(link);

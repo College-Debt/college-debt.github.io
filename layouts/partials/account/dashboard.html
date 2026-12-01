@@ -1,0 +1,81 @@
+<div class="pt-container">
+  <header class="pt-page-header">
+    <p class="pt-eyebrow">{{ .Params.category | default "Account" }}</p>
+    <h1 class="pt-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
+    <p class="pt-page-desc" data-pagefind-body>{{ .Description }}</p>
+  </header>
+
+  <div class="pt-banner is-warning pt-session-callout" id="acct-session-callout" role="status" aria-live="polite" data-pagefind-ignore hidden></div>
+
+  <div class="acct-app" id="acct-app" data-pagefind-ignore>
+    <div class="pt-card acct-identity-card" id="acct-identity-card">
+      <div class="acct-identity-main">
+        <span class="site-account-avatar is-signed-in acct-identity-avatar" id="acct-avatar-wrap" aria-hidden="true">
+          <svg class="site-account-avatar-fallback" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+          </svg>
+          <img class="site-account-avatar-photo" id="acct-avatar-img" alt="" width="44" height="44" hidden decoding="async">
+        </span>
+        <div class="acct-identity-text">
+          <div class="acct-identity-name-row">
+            <span class="acct-identity-name" id="acct-member-name">Signed-in Member</span>
+            <span class="site-account-admin-badge" id="acct-admin-badge" hidden>Admin</span>
+          </div>
+          <div class="acct-identity-email" id="acct-member-email">Checking College Debt session...</div>
+        </div>
+      </div>
+      <div class="acct-identity-actions">
+        <a href="https://myaccount.microsoft.com/" target="_blank" rel="noopener noreferrer" class="pt-btn">Manage Microsoft Account &#8599;</a>
+      </div>
+    </div>
+
+    <div class="pr-grid acct-summary-grid">
+      <section class="pt-card pr-card" aria-labelledby="acct-card-profile-heading">
+        <div class="pr-card-head">
+          <h2 class="pr-card-title" id="acct-card-profile-heading">Profile Registration</h2>
+          <span class="pr-badge" id="acct-profile-badge">Loading...</span>
+        </div>
+        <p class="pr-card-desc">Link one Minecraft: Java Edition username and optional Xbox Gamertag to manage your whitelist access.</p>
+
+        <dl class="pr-meta-dl">
+          <div class="pr-meta-row">
+            <dt>Java Edition</dt>
+            <dd id="acct-java-summary">Checking...</dd>
+          </div>
+          <div class="pr-meta-row">
+            <dt>Bedrock (Floodgate)</dt>
+            <dd id="acct-bedrock-summary">Checking...</dd>
+          </div>
+        </dl>
+
+        <div class="pr-actions">
+          <a href="/account/profile-registration/" class="pt-btn pt-btn-primary">Manage Profile</a>
+        </div>
+      </section>
+
+      <section class="pt-card pr-card" aria-labelledby="acct-card-paintings-heading">
+        <div class="pr-card-head">
+          <h2 class="pr-card-title" id="acct-card-paintings-heading">Custom Paintings</h2>
+          <span class="pr-badge" id="acct-paintings-badge">Loading...</span>
+        </div>
+        <p class="pr-card-desc">Upload, crop, and publish custom paintings to the server resource pack, or edit your existing server artwork.</p>
+
+        <dl class="pr-meta-dl">
+          <div class="pr-meta-row">
+            <dt>Your Paintings</dt>
+            <dd id="acct-paintings-yours">Checking...</dd>
+          </div>
+          <div class="pr-meta-row">
+            <dt>Server Catalog</dt>
+            <dd id="acct-paintings-total">Checking...</dd>
+          </div>
+        </dl>
+
+        <div class="pr-actions">
+          <a href="/account/paintings/" class="pt-btn pt-btn-primary">Open Paintings Studio</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

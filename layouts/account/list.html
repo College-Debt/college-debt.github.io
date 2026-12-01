@@ -1,0 +1,13 @@
+{{ define "main" }}
+<main id="main-content" tabindex="-1" class="wiki-main account-main">
+  <div class="wiki-container">
+    <div class="wiki-grid account-grid">
+      {{ partial "account/sidebar.html" . }}
+      <div class="pt-main account-content-pane">
+        {{ partial "account/dashboard.html" . }}
+      </div>
+    </div>
+  </div>
+  <div class="wiki-drawer-backdrop" aria-hidden="true"></div>
+</main>
+{{ end }}

@@ -8,7 +8,7 @@ For visual tokens, typography, breakpoints, and exact UI component specification
 
 ## 1. Platform Overview & Repository Strategy
 
-- **Purpose**: Unified site (`collegedebt.app`) for **College Debt SMP** (`@Zeroaf`, `@CherryQuartzio`), combining the public landing page & announcements, the live knowledge wiki (`/wiki/`), member-gated tools (`/paintings/`), and companion status monitoring (`status.collegedebt.app`).
+- **Purpose**: Unified site (`collegedebt.app`) for **College Debt SMP** (`@Zeroaf`, `@CherryQuartzio`), combining the public landing page & announcements, the live knowledge wiki (`/wiki/`), the member-gated **My College Debt** player dashboard (`/account/`), and companion status monitoring (`status.collegedebt.app`).
 - **Branching**:
   - `main`: Active production source. Pushing to `main` builds Hugo + Pagefind and deploys to GitHub Pages via [`.github/workflows/deploy.yml`](file:///Users/cherryquartzio/Repos/college-debt.github.io/.github/workflows/deploy.yml).
   - `gh-pages`: Legacy Jekyll archive — **preserve untouched; do not overwrite or delete**.
@@ -27,15 +27,16 @@ college-debt.github.io/
 ├── .github/workflows/deploy.yml     # Hugo Extended v0.145.0 build + Pagefind + Pages deploy
 ├── content/
 │   ├── about.md                     # /about/
+│   ├── account/                     # /account/ My College Debt player dashboard, profile registration, and custom paintings
 │   ├── galleria/                    # /galleria/ (type: galleria leaf bundle + album images)
-│   ├── paintings.md                 # /paintings/ (type: paintings)
 │   ├── posts/                       # Announcements & changelogs
 │   └── wiki/                        # Live knowledge wiki (/wiki/, 29 content pages + indexes)
 ├── layouts/
 │   ├── _default/                    # baseof.html, single.html, list.html, term.html
+│   ├── account/                     # list.html & single.html (My College Debt sidebar dashboard shell)
 │   ├── galleria/single.html         # Photo album layout (4-col 16:9 grid + lightbox integration)
-│   ├── paintings/single.html        # Custom Paintings Studio & Server Gallery workspace
 │   ├── partials/                    # header, footer, account_modal, search_modal, personalize_modal, lightbox_modal, post_list
+│   ├── partials/account/            # sidebar, dashboard, profile_registration, paintings_studio
 │   ├── partials/wiki/               # breadcrumbs, cover, icon, pager, sidebar, toc
 │   ├── posts/single.html            # Post layout with prev/next pager
 │   ├── shortcodes/                  # hint, tabs, tab, stepper, step, content-ref, embed
@@ -44,8 +45,8 @@ college-debt.github.io/
 ├── static/
 │   ├── CNAME                        # collegedebt.app
 │   ├── assets/{fonts,images,wiki}/  # Minecraft, Inter, Cardo, Noto Serif fonts + imagery
-│   ├── css/                         # wp-theme.css, custom.css, wiki.css, galleria.css, paintings.css, theme-dark.css, theme-personalize.css, all.min.css
-│   ├── js/                          # nav.js, personalize.js, account.js, search.js, lightbox.js, wiki.js, paintings.js
+│   ├── css/                         # wp-theme.css, custom.css, wiki.css, galleria.css, paintings.css, profile-registration.css, account-dashboard.css, theme-dark.css, theme-personalize.css, all.min.css
+│   ├── js/                          # nav.js, personalize.js, account.js, account-dashboard.js, search.js, lightbox.js, wiki.js, paintings.js, profile-registration.js
 │   └── webfonts/                    # Bundled Font Awesome 6 Free webfonts
 ├── workers/paintings-api/           # Cloudflare Worker (auth/session/GitHub PR publishing & gallery CRUD)
 ├── hugo.toml
@@ -62,7 +63,7 @@ college-debt.github.io/
 - **Header Account Popover** ([`layouts/partials/account_modal.html`](file:///Users/cherryquartzio/Repos/college-debt.github.io/layouts/partials/account_modal.html), [`static/js/account.js`](file:///Users/cherryquartzio/Repos/college-debt.github.io/static/js/account.js)):
   - Trigger button sits right of Search (`Key` icon signed out, `Profile` icon signed in; anti-flicker via `sessionStorage['collegedebt_auth_hint']`).
   - Edge identity check calls `GET /cdn-cgi/access/get-identity` on every page load for display name & email; opening the popover when signed in queries `GET /api/session` to resolve `isAdmin` status (`Admin` badge is hidden for regular members).
-  - Signed-out state opens `/api/login?next=<encoded-return-path>`, protected by Cloudflare Access (`redirect: 'manual'` / `302` bounce back to the originating page). Signed-in state links to `/paintings/`, `/profile-registration/`, `https://myaccount.microsoft.com/`, and `/cdn-cgi/access/logout`.
+  - Signed-out state opens `/api/login?next=<encoded-return-path>`, protected by Cloudflare Access (`redirect: 'manual'` / `302` bounce back to the originating page). Signed-in state links to `/account/` (**My College Debt** player dashboard covering `/account/profile-registration/` and `/account/paintings/`), `https://myaccount.microsoft.com/`, and `/cdn-cgi/access/logout`.
 
 ### B. Worker Architecture (`workers/paintings-api`)
 - Routes on `collegedebt.app`: `/api/login*`, `/api/session*` (including `/api/session/avatar` via Microsoft Graph `ProfilePhoto.Read.All`), `/api/paintings*` (backward-compatible aliases `/api/paintings/login` and `/api/paintings/session` are also routed in [`src/index.ts`](file:///Users/cherryquartzio/Repos/college-debt.github.io/workers/paintings-api/src/index.ts)), `/api/profile*` (D1-backed Java/Bedrock self-registration + admin controls), and `/api/whitelist.json` (excluded in Cloudflare Access, protected by `WHITELIST_SYNC_TOKEN` Bearer auth).

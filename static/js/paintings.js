@@ -435,7 +435,7 @@
     if (isLocalHost()) {
       els.sessionCallout.innerHTML = '<span class="sr-only">Warning: </span>' + escapeHtml(msg);
     } else {
-      var loginUrl = '/api/login?next=' + encodeURIComponent(window.location.pathname || '/paintings/');
+      var loginUrl = '/api/login?next=' + encodeURIComponent(window.location.pathname || '/account/paintings/');
       els.sessionCallout.innerHTML =
         '<span class="sr-only">Warning: </span>' +
         escapeHtml(msg) +
