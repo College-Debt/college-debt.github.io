@@ -2,9 +2,12 @@
   'use strict';
 
   var PROFILE_API = '/api/profile';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
   var state = {
     viewer: null,
     profile: null,
+    accounts: [],
+    editingId: null,
     busy: false,
     adminBusy: false
   };
@@ -35,18 +38,15 @@
 
   var adminSection = document.getElementById('pr-admin-section');
   var adminRefreshBtn = document.getElementById('pr-admin-refresh');
-  var adminProfilesCount = document.getElementById('pr-admin-profiles-count');
-  var adminProfilesBody = document.getElementById('pr-admin-profiles-body');
-  var adminProfilesEmpty = document.getElementById('pr-admin-profiles-empty');
-  var adminOverridesCount = document.getElementById('pr-admin-overrides-count');
-  var adminOverridesBody = document.getElementById('pr-admin-overrides-body');
-  var adminOverridesEmpty = document.getElementById('pr-admin-overrides-empty');
-  var overrideForm = document.getElementById('pr-override-form');
-  var overrideEmailInput = document.getElementById('pr-override-email');
-  var overrideJavaInput = document.getElementById('pr-override-java');
-  var overrideBedrockInput = document.getElementById('pr-override-bedrock');
-  var overrideNoteInput = document.getElementById('pr-override-note');
-  var overrideAddBtn = document.getElementById('pr-override-add');
+  var adminAccountsCount = document.getElementById('pr-admin-accounts-count');
+  var adminAccountsBody = document.getElementById('pr-admin-accounts-body');
+  var adminAccountsEmpty = document.getElementById('pr-admin-accounts-empty');
+  var adminAddForm = document.getElementById('pr-admin-add-form');
+  var adminAddEmail = document.getElementById('pr-admin-add-email');
+  var adminAddJava = document.getElementById('pr-admin-add-java');
+  var adminAddBedrock = document.getElementById('pr-admin-add-bedrock');
+  var adminAddNote = document.getElementById('pr-admin-add-note');
+  var adminAddBtn = document.getElementById('pr-admin-add-btn');
 
   if (!appEl) return;
 
@@ -109,6 +109,27 @@
     });
   }
 
+  function createPencilIcon() {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', '14');
+    svg.setAttribute('height', '14');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    var p1 = document.createElementNS(SVG_NS, 'path');
+    p1.setAttribute('d', 'M12 20h9');
+    var p2 = document.createElementNS(SVG_NS, 'path');
+    p2.setAttribute('d', 'M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z');
+    svg.appendChild(p1);
+    svg.appendChild(p2);
+    return svg;
+  }
+
   function renderProfile(profile) {
     state.profile = profile;
     appEl.hidden = false;
@@ -157,153 +178,225 @@
     setBusy(state.busy);
   }
 
-  function renderAdminData(data) {
-    if (!adminSection) return;
-    var profiles = (data && data.profiles) || [];
-    var overrides = (data && data.overrides) || [];
+  function buildEditRow(acc) {
+    var tr = document.createElement('tr');
+    tr.className = 'pr-edit-row';
 
-    if (adminProfilesCount) adminProfilesCount.textContent = String(profiles.length);
-    if (adminOverridesCount) adminOverridesCount.textContent = String(overrides.length);
+    var td = document.createElement('td');
+    td.colSpan = 5;
 
-    if (adminProfilesBody) {
-      adminProfilesBody.textContent = '';
-      if (adminProfilesEmpty) adminProfilesEmpty.hidden = profiles.length > 0;
+    var form = document.createElement('form');
+    form.className = 'pr-inline-edit-form';
+    form.noValidate = true;
 
-      profiles.forEach(function (p) {
-        var tr = document.createElement('tr');
+    function addField(idSuffix, labelText, type, val, placeholder, maxLen) {
+      var wrap = document.createElement('div');
+      wrap.className = 'pr-override-field';
+      var lbl = document.createElement('label');
+      var inputId = 'pr-edit-' + acc.id + '-' + idSuffix;
+      lbl.setAttribute('for', inputId);
+      lbl.className = 'pt-field-label';
+      lbl.textContent = labelText;
 
-        var emailTd = document.createElement('td');
-        emailTd.textContent = p.userKey;
-        tr.appendChild(emailTd);
+      var input = document.createElement('input');
+      input.type = type;
+      input.id = inputId;
+      input.className = 'pt-input pt-input-compact';
+      input.maxLength = maxLen;
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.placeholder = placeholder;
+      input.value = val || '';
 
-        var javaTd = document.createElement('td');
-        if (p.javaName) {
-          var jStack = document.createElement('div');
-          jStack.className = 'pr-cell-stack';
-          var jName = document.createElement('span');
-          jName.textContent = p.javaName;
-          var jUuid = document.createElement('code');
-          jUuid.className = 'pr-cell-sub';
-          jUuid.textContent = p.javaUuid || '';
-          jStack.appendChild(jName);
-          jStack.appendChild(jUuid);
-          javaTd.appendChild(jStack);
-        } else {
-          javaTd.textContent = '—';
-        }
-        tr.appendChild(javaTd);
-
-        var bedTd = document.createElement('td');
-        if (p.bedrockGamertag) {
-          var bStack = document.createElement('div');
-          bStack.className = 'pr-cell-stack';
-          var bName = document.createElement('span');
-          bName.textContent = p.bedrockGamertag;
-          var bUuid = document.createElement('code');
-          bUuid.className = 'pr-cell-sub';
-          bUuid.textContent = p.bedrockFloodgateUuid || '';
-          bStack.appendChild(bName);
-          bStack.appendChild(bUuid);
-          bedTd.appendChild(bStack);
-        } else {
-          bedTd.textContent = '—';
-        }
-        tr.appendChild(bedTd);
-
-        var statusTd = document.createElement('td');
-        var badge = document.createElement('span');
-        badge.className = 'pr-badge ' + (p.isBlocked ? 'is-blocked' : 'is-linked');
-        badge.textContent = p.isBlocked ? 'Blocked' : 'Active';
-        statusTd.appendChild(badge);
-        tr.appendChild(statusTd);
-
-        var actionsTd = document.createElement('td');
-        var actWrap = document.createElement('div');
-        actWrap.className = 'pr-actions';
-
-        var blockBtn = document.createElement('button');
-        blockBtn.type = 'button';
-        blockBtn.className = 'pt-btn pt-btn-xs';
-        blockBtn.textContent = p.isBlocked ? 'Unblock' : 'Block';
-        blockBtn.addEventListener('click', function () {
-          toggleBlockUser(p.userKey, !p.isBlocked);
-        });
-
-        var delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'pt-btn pt-btn-xs pt-btn-danger-outline';
-        delBtn.textContent = 'Delete';
-        delBtn.addEventListener('click', function () {
-          deleteUserProfile(p.userKey);
-        });
-
-        actWrap.appendChild(blockBtn);
-        actWrap.appendChild(delBtn);
-        actionsTd.appendChild(actWrap);
-        tr.appendChild(actionsTd);
-
-        adminProfilesBody.appendChild(tr);
-      });
+      wrap.appendChild(lbl);
+      wrap.appendChild(input);
+      form.appendChild(wrap);
+      return input;
     }
 
-    if (adminOverridesBody) {
-      adminOverridesBody.textContent = '';
-      if (adminOverridesEmpty) adminOverridesEmpty.hidden = overrides.length > 0;
+    var emailInput = addField('email', 'Member Email (optional)', 'email', acc.email, 'Unlinked if blank', 254);
+    var javaEditInput = addField('java', 'Java Username', 'text', acc.javaName, 'Java username', 16);
+    var bedEditInput = addField('bedrock', 'Xbox Gamertag', 'text', acc.bedrockGamertag, 'Xbox Gamertag', 16);
+    var noteInput = addField('note', 'Note', 'text', acc.note, 'Optional note', 120);
 
-      overrides.forEach(function (ov) {
-        var tr = document.createElement('tr');
+    var actWrap = document.createElement('div');
+    actWrap.className = 'pr-inline-edit-actions';
 
-        var nameTd = document.createElement('td');
-        nameTd.textContent = ov.name;
-        tr.appendChild(nameTd);
+    var saveBtn = document.createElement('button');
+    saveBtn.type = 'submit';
+    saveBtn.className = 'pt-btn pt-btn-xs pt-btn-primary';
+    saveBtn.textContent = 'Save';
 
-        var uuidTd = document.createElement('td');
-        var code = document.createElement('code');
-        code.textContent = ov.uuid;
-        uuidTd.appendChild(code);
-        tr.appendChild(uuidTd);
+    var cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'pt-btn pt-btn-xs';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.addEventListener('click', function () {
+      state.editingId = null;
+      renderAdminAccounts();
+    });
 
-        var noteTd = document.createElement('td');
-        noteTd.textContent = ov.note || '—';
-        tr.appendChild(noteTd);
+    actWrap.appendChild(saveBtn);
+    actWrap.appendChild(cancelBtn);
+    form.appendChild(actWrap);
 
-        var actionsTd = document.createElement('td');
-        var actWrap = document.createElement('div');
-        actWrap.className = 'pr-actions';
+    form.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        state.editingId = null;
+        renderAdminAccounts();
+      }
+    });
 
-        var assignBtn = document.createElement('button');
-        assignBtn.type = 'button';
-        assignBtn.className = 'pt-btn pt-btn-xs';
-        assignBtn.textContent = 'Assign Email';
-        assignBtn.addEventListener('click', function () {
-          if (ov.uuid && ov.uuid.indexOf('00000000-0000-0000-') === 0) {
-            if (overrideBedrockInput) overrideBedrockInput.value = ov.name.replace(/^\./, '').replace(/_/g, ' ');
-            if (overrideJavaInput) overrideJavaInput.value = '';
-          } else {
-            if (overrideJavaInput) overrideJavaInput.value = ov.name;
-            if (overrideBedrockInput) overrideBedrockInput.value = '';
-          }
-          if (overrideForm && overrideForm.scrollIntoView) {
-            overrideForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-          if (overrideEmailInput) overrideEmailInput.focus();
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (state.adminBusy) return;
+      state.adminBusy = true;
+      saveBtn.disabled = true;
+      try {
+        await apiFetch(PROFILE_API + '/admin/accounts/' + encodeURIComponent(acc.id), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: emailInput.value.trim() || null,
+            javaUsername: javaEditInput.value.trim() || null,
+            bedrockGamertag: bedEditInput.value.trim() || null,
+            note: noteInput.value.trim()
+          })
         });
+        state.editingId = null;
+        await Promise.all([loadProfile(), loadAdminData()]);
+        showBanner('success', 'Saved account changes.');
+      } catch (err) {
+        showBanner('error', err.message || 'Failed to update account.');
+      } finally {
+        state.adminBusy = false;
+        saveBtn.disabled = false;
+      }
+    });
 
-        var rmBtn = document.createElement('button');
-        rmBtn.type = 'button';
-        rmBtn.className = 'pt-btn pt-btn-xs pt-btn-danger-outline';
-        rmBtn.textContent = 'Remove';
-        rmBtn.addEventListener('click', function () {
-          removeOverride(ov.uuid, ov.name);
-        });
-        actWrap.appendChild(assignBtn);
-        actWrap.appendChild(rmBtn);
-        actionsTd.appendChild(actWrap);
-        tr.appendChild(actionsTd);
+    td.appendChild(form);
+    tr.appendChild(td);
+    return tr;
+  }
 
-        adminOverridesBody.appendChild(tr);
+  function renderAdminAccounts() {
+    if (!adminAccountsBody) return;
+    var accounts = state.accounts || [];
+    if (adminAccountsCount) adminAccountsCount.textContent = String(accounts.length);
+    adminAccountsBody.textContent = '';
+    if (adminAccountsEmpty) adminAccountsEmpty.hidden = accounts.length > 0;
+
+    accounts.forEach(function (acc) {
+      if (state.editingId === acc.id) {
+        adminAccountsBody.appendChild(buildEditRow(acc));
+        return;
+      }
+
+      var tr = document.createElement('tr');
+
+      var emailTd = document.createElement('td');
+      var emailStack = document.createElement('div');
+      emailStack.className = 'pr-cell-stack';
+      if (acc.email) {
+        var emailSpan = document.createElement('span');
+        emailSpan.textContent = acc.email;
+        emailStack.appendChild(emailSpan);
+      } else {
+        var unlinkedSpan = document.createElement('span');
+        unlinkedSpan.className = 'pr-unlinked-email';
+        unlinkedSpan.textContent = 'No email attached';
+        emailStack.appendChild(unlinkedSpan);
+      }
+      if (acc.note) {
+        var noteSub = document.createElement('span');
+        noteSub.className = 'pr-cell-sub';
+        noteSub.textContent = acc.note;
+        emailStack.appendChild(noteSub);
+      }
+      emailTd.appendChild(emailStack);
+      tr.appendChild(emailTd);
+
+      var javaTd = document.createElement('td');
+      if (acc.javaName) {
+        var jStack = document.createElement('div');
+        jStack.className = 'pr-cell-stack';
+        var jName = document.createElement('span');
+        jName.textContent = acc.javaName;
+        var jUuid = document.createElement('code');
+        jUuid.className = 'pr-cell-sub';
+        jUuid.textContent = acc.javaUuid || '';
+        jStack.appendChild(jName);
+        jStack.appendChild(jUuid);
+        javaTd.appendChild(jStack);
+      } else {
+        javaTd.textContent = '—';
+      }
+      tr.appendChild(javaTd);
+
+      var bedTd = document.createElement('td');
+      if (acc.bedrockGamertag) {
+        var bStack = document.createElement('div');
+        bStack.className = 'pr-cell-stack';
+        var bName = document.createElement('span');
+        bName.textContent = acc.bedrockGamertag;
+        var bUuid = document.createElement('code');
+        bUuid.className = 'pr-cell-sub';
+        bUuid.textContent = acc.bedrockFloodgateUuid || '';
+        bStack.appendChild(bName);
+        bStack.appendChild(bUuid);
+        bedTd.appendChild(bStack);
+      } else {
+        bedTd.textContent = '—';
+      }
+      tr.appendChild(bedTd);
+
+      var statusTd = document.createElement('td');
+      var badge = document.createElement('span');
+      badge.className = 'pr-badge ' + (acc.isBlocked ? 'is-blocked' : 'is-linked');
+      badge.textContent = acc.isBlocked ? 'Blocked' : 'Active';
+      statusTd.appendChild(badge);
+      tr.appendChild(statusTd);
+
+      var actionsTd = document.createElement('td');
+      var actWrap = document.createElement('div');
+      actWrap.className = 'pr-actions';
+
+      var editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'pt-btn pt-btn-xs pr-btn-icon';
+      editBtn.setAttribute('aria-label', 'Edit ' + (acc.javaName || acc.bedrockGamertag || acc.email || 'account'));
+      editBtn.title = 'Edit';
+      editBtn.appendChild(createPencilIcon());
+      editBtn.addEventListener('click', function () {
+        state.editingId = acc.id;
+        renderAdminAccounts();
       });
-    }
+
+      var blockBtn = document.createElement('button');
+      blockBtn.type = 'button';
+      blockBtn.className = 'pt-btn pt-btn-xs';
+      blockBtn.textContent = acc.isBlocked ? 'Unblock' : 'Block';
+      blockBtn.addEventListener('click', function () {
+        toggleBlockAccount(acc);
+      });
+
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'pt-btn pt-btn-xs pt-btn-danger-outline';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', function () {
+        deleteAdminAccountRow(acc);
+      });
+
+      actWrap.appendChild(editBtn);
+      actWrap.appendChild(blockBtn);
+      actWrap.appendChild(delBtn);
+      actionsTd.appendChild(actWrap);
+      tr.appendChild(actionsTd);
+
+      adminAccountsBody.appendChild(tr);
+    });
   }
 
   async function loadAdminData() {
@@ -311,23 +404,26 @@
     adminSection.hidden = false;
     try {
       var data = await apiFetch(PROFILE_API + '/admin');
-      renderAdminData(data);
+      state.accounts = (data && data.accounts) || [];
+      renderAdminAccounts();
     } catch (err) {
-      showBanner('error', err.message || 'Failed to load admin whitelist list.');
+      showBanner('error', err.message || 'Failed to load admin accounts list.');
     }
   }
 
-  async function toggleBlockUser(userKey, nextBlocked) {
+  async function toggleBlockAccount(acc) {
     if (state.adminBusy) return;
     state.adminBusy = true;
+    var nextBlocked = !acc.isBlocked;
+    var label = acc.email || acc.javaName || acc.bedrockGamertag || 'account';
     try {
-      await apiFetch(PROFILE_API + '/admin/users/' + encodeURIComponent(userKey), {
+      await apiFetch(PROFILE_API + '/admin/accounts/' + encodeURIComponent(acc.id), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isBlocked: nextBlocked })
       });
       await Promise.all([loadProfile(), loadAdminData()]);
-      showBanner('success', (nextBlocked ? 'Blocked ' : 'Unblocked ') + userKey + '.');
+      showBanner('success', (nextBlocked ? 'Blocked ' : 'Unblocked ') + label + '.');
     } catch (err) {
       showBanner('error', err.message || 'Failed to update block status.');
     } finally {
@@ -335,33 +431,19 @@
     }
   }
 
-  async function deleteUserProfile(userKey) {
+  async function deleteAdminAccountRow(acc) {
     if (state.adminBusy) return;
     state.adminBusy = true;
+    var label = acc.email || acc.javaName || acc.bedrockGamertag || 'account';
     try {
-      await apiFetch(PROFILE_API + '/admin/users/' + encodeURIComponent(userKey), {
+      await apiFetch(PROFILE_API + '/admin/accounts/' + encodeURIComponent(acc.id), {
         method: 'DELETE'
       });
+      if (state.editingId === acc.id) state.editingId = null;
       await Promise.all([loadProfile(), loadAdminData()]);
-      showBanner('success', 'Removed profile for ' + userKey + '.');
+      showBanner('success', 'Removed ' + label + '.');
     } catch (err) {
-      showBanner('error', err.message || 'Failed to delete profile.');
-    } finally {
-      state.adminBusy = false;
-    }
-  }
-
-  async function removeOverride(uuid, name) {
-    if (state.adminBusy) return;
-    state.adminBusy = true;
-    try {
-      await apiFetch(PROFILE_API + '/admin/overrides/' + encodeURIComponent(uuid), {
-        method: 'DELETE'
-      });
-      await loadAdminData();
-      showBanner('success', 'Removed override for ' + name + '.');
-    } catch (err) {
-      showBanner('error', err.message || 'Failed to remove override.');
+      showBanner('error', err.message || 'Failed to delete account.');
     } finally {
       state.adminBusy = false;
     }
@@ -447,25 +529,25 @@
     adminRefreshBtn.addEventListener('click', loadAdminData);
   }
 
-  if (overrideForm) {
-    overrideForm.addEventListener('submit', async function (e) {
+  if (adminAddForm) {
+    adminAddForm.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (state.adminBusy) return;
-      var email = overrideEmailInput ? overrideEmailInput.value.trim() : '';
-      var javaUsername = overrideJavaInput ? overrideJavaInput.value.trim() : '';
-      var bedrockGamertag = overrideBedrockInput ? overrideBedrockInput.value.trim() : '';
-      var note = overrideNoteInput ? overrideNoteInput.value.trim() : '';
+      var email = adminAddEmail ? adminAddEmail.value.trim() : '';
+      var javaUsername = adminAddJava ? adminAddJava.value.trim() : '';
+      var bedrockGamertag = adminAddBedrock ? adminAddBedrock.value.trim() : '';
+      var note = adminAddNote ? adminAddNote.value.trim() : '';
 
       if (!javaUsername && !bedrockGamertag) {
         showBanner('error', 'Enter a Minecraft Java username or Xbox Gamertag.');
-        if (overrideJavaInput) overrideJavaInput.focus();
+        if (adminAddJava) adminAddJava.focus();
         return;
       }
 
       state.adminBusy = true;
-      if (overrideAddBtn) overrideAddBtn.disabled = true;
+      if (adminAddBtn) adminAddBtn.disabled = true;
       try {
-        var res = await apiFetch(PROFILE_API + '/admin/overrides', {
+        var res = await apiFetch(PROFILE_API + '/admin/accounts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -475,22 +557,19 @@
             note: note
           })
         });
-        if (overrideEmailInput) overrideEmailInput.value = '';
-        if (overrideJavaInput) overrideJavaInput.value = '';
-        if (overrideBedrockInput) overrideBedrockInput.value = '';
-        if (overrideNoteInput) overrideNoteInput.value = '';
+        if (adminAddEmail) adminAddEmail.value = '';
+        if (adminAddJava) adminAddJava.value = '';
+        if (adminAddBedrock) adminAddBedrock.value = '';
+        if (adminAddNote) adminAddNote.value = '';
         await Promise.all([loadProfile(), loadAdminData()]);
-        if (res && res.mode === 'profile' && res.profile) {
-          var linkedNames = [res.profile.javaName, res.profile.bedrockGamertag].filter(Boolean).join(' / ');
-          showBanner('success', 'Registered ' + linkedNames + ' on behalf of ' + res.profile.userKey + '.');
-        } else {
-          showBanner('success', 'Added override for ' + ((res && res.override && res.override.name) || javaUsername || bedrockGamertag) + '.');
-        }
+        var savedAcc = res && res.account;
+        var label = savedAcc ? (savedAcc.email || savedAcc.javaName || savedAcc.bedrockGamertag) : (javaUsername || bedrockGamertag);
+        showBanner('success', 'Saved whitelist account for ' + label + '.');
       } catch (err) {
-        showBanner('error', err.message || 'Failed to save override.');
+        showBanner('error', err.message || 'Failed to save account.');
       } finally {
         state.adminBusy = false;
-        if (overrideAddBtn) overrideAddBtn.disabled = false;
+        if (adminAddBtn) adminAddBtn.disabled = false;
       }
     });
   }

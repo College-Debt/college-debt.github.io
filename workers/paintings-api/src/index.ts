@@ -8,13 +8,12 @@ import {
 } from "./github";
 import { fetchUserAvatar } from "./graph";
 import {
-  addAdminOverride,
-  deleteAdminOverride,
-  deleteAdminUserProfile,
+  createAdminAccount,
+  deleteAdminAccount,
   getMemberProfile,
-  listAdminProfiles,
+  listAdminAccounts,
   serveWhitelistJson,
-  setAdminUserBlock,
+  updateAdminAccount,
   upsertMemberProfile,
 } from "./registration";
 import { HttpError, PublishItemInput } from "./types";
@@ -163,58 +162,49 @@ export default {
 
       if (pathname === "/api/profile/admin" && request.method === "GET") {
         const viewer = await authenticateRequest(request, env);
-        const data = await listAdminProfiles(env, viewer);
+        const data = await listAdminAccounts(env, viewer);
         return jsonResponse(data, 200);
       }
 
-      const adminUserMatch = pathname.match(/^\/api\/profile\/admin\/users\/([^/]+)$/);
-      if (adminUserMatch) {
-        let userKey: string;
-        try {
-          userKey = decodeURIComponent(adminUserMatch[1]);
-        } catch {
-          throw new HttpError(400, "Malformed user key.");
-        }
-
-        if (request.method === "PATCH") {
-          const viewer = await authenticateRequest(request, env);
-          const body = await readJsonBody<{ isBlocked?: unknown }>(request);
-          const data = await setAdminUserBlock(env, viewer, userKey, body.isBlocked);
-          return jsonResponse(data, 200);
-        }
-
-        if (request.method === "DELETE") {
-          const viewer = await authenticateRequest(request, env);
-          const data = await deleteAdminUserProfile(env, viewer, userKey);
-          return jsonResponse(data, 200);
-        }
-      }
-
-      if (pathname === "/api/profile/admin/overrides" && request.method === "POST") {
+      if (pathname === "/api/profile/admin/accounts" && request.method === "POST") {
         const viewer = await authenticateRequest(request, env);
         const body = await readJsonBody<{
           email?: unknown;
           javaUsername?: unknown;
           bedrockGamertag?: unknown;
-          uuid?: unknown;
-          name?: unknown;
           note?: unknown;
         }>(request);
-        const data = await addAdminOverride(env, viewer, body);
+        const data = await createAdminAccount(env, viewer, body);
         return jsonResponse(data, 201);
       }
 
-      const adminOverrideMatch = pathname.match(/^\/api\/profile\/admin\/overrides\/([^/]+)$/);
-      if (adminOverrideMatch && request.method === "DELETE") {
-        let uuid: string;
+      const adminAccountMatch = pathname.match(/^\/api\/profile\/admin\/accounts\/([^/]+)$/);
+      if (adminAccountMatch) {
+        let id: string;
         try {
-          uuid = decodeURIComponent(adminOverrideMatch[1]);
+          id = decodeURIComponent(adminAccountMatch[1]);
         } catch {
-          throw new HttpError(400, "Malformed UUID.");
+          throw new HttpError(400, "Malformed account ID.");
         }
-        const viewer = await authenticateRequest(request, env);
-        const data = await deleteAdminOverride(env, viewer, uuid);
-        return jsonResponse(data, 200);
+
+        if (request.method === "PATCH") {
+          const viewer = await authenticateRequest(request, env);
+          const body = await readJsonBody<{
+            email?: unknown;
+            javaUsername?: unknown;
+            bedrockGamertag?: unknown;
+            note?: unknown;
+            isBlocked?: unknown;
+          }>(request);
+          const data = await updateAdminAccount(env, viewer, id, body);
+          return jsonResponse(data, 200);
+        }
+
+        if (request.method === "DELETE") {
+          const viewer = await authenticateRequest(request, env);
+          const data = await deleteAdminAccount(env, viewer, id);
+          return jsonResponse(data, 200);
+        }
       }
 
       if (pathname === "/api/paintings" && request.method === "GET") {

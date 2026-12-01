@@ -6,7 +6,7 @@ weight: 210
 wiki_group: "Support"
 ---
 
-To ensure that only authenticated members can access certain College Debt resources, we deployed an account system powered using Microsoft 365.
+To ensure that only authenticated members can access important College Debt resources, we deployed an account system powered by Microsoft Entra ID. Using a separate account also enforce proper separation of data for your own privacy.
 
 ## Claim your account
 

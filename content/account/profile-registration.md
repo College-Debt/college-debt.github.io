@@ -4,5 +4,5 @@ category: "Account"
 account_view: "profile-registration"
 aliases:
   - "/profile-registration/"
-description: "Link your Minecraft: Java Edition username and optional Xbox Gamertag to add yourself to the College Debt SMP whitelist."
+description: "Link your Java Edition username and/or Bedrock Gamertag to whitelist yourself."
 ---

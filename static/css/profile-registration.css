@@ -224,6 +224,40 @@
   color: var(--wp--preset--color--contrast-2, #636363);
 }
 
+.pr-unlinked-email {
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.pr-btn-icon {
+  min-width: 30px;
+  width: 30px;
+  padding: 0;
+}
+
+.pr-btn-icon svg {
+  display: block;
+}
+
+.pr-edit-row td {
+  background: var(--wp--preset--color--base, #f0efed);
+  padding: 0.85rem 0.75rem;
+}
+
+.pr-inline-edit-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: end;
+  gap: 0.65rem;
+}
+
+.pr-inline-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
 /* Dark theme adjustments */
 :root:not([data-theme="light"]) .pr-badge.is-blocked {
   color: #f87171;

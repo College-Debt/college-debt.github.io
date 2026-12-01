@@ -53,31 +53,24 @@ function makeTestEnv(overrides: Partial<Record<keyof Env, unknown>> = {}): Env {
 }
 
 async function resetDb(): Promise<void> {
+  await env.DB.prepare("DROP TABLE IF EXISTS player_profiles").run();
+  await env.DB.prepare("DROP TABLE IF EXISTS whitelist_overrides").run();
   await env.DB.prepare(
-    `CREATE TABLE IF NOT EXISTS player_profiles (
-      user_key TEXT PRIMARY KEY,
+    `CREATE TABLE player_profiles (
+      id TEXT PRIMARY KEY,
+      email TEXT UNIQUE,
       access_sub TEXT,
       java_uuid TEXT UNIQUE,
       java_name TEXT,
       bedrock_xuid TEXT UNIQUE,
       bedrock_floodgate_uuid TEXT UNIQUE,
       bedrock_gamertag TEXT,
+      note TEXT NOT NULL DEFAULT '',
       is_blocked INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     )`,
   ).run();
-  await env.DB.prepare(
-    `CREATE TABLE IF NOT EXISTS whitelist_overrides (
-      uuid TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      note TEXT NOT NULL DEFAULT '',
-      added_by TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    )`,
-  ).run();
-  await env.DB.prepare("DELETE FROM player_profiles").run();
-  await env.DB.prepare("DELETE FROM whitelist_overrides").run();
 }
 
 beforeAll(async () => {
@@ -112,8 +105,8 @@ describe("Floodgate UUID and name formatting", () => {
   });
 });
 
-describe("Profile registration & whitelist API", () => {
-  it("registers, freely edits, clears Java & Bedrock profiles, and exports Floodgate-formatted whitelist.json with ETag", async () => {
+describe("Unified profile registration & whitelist API", () => {
+  it("registers, edits, clears Java & Bedrock profiles, and exports Floodgate-formatted whitelist.json with ETag", async () => {
     const memberJwt = await signJwt({ email: "member@collegedebt.app", name: "Member", sub: "sub-member" });
 
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
@@ -133,11 +126,22 @@ describe("Profile registration & whitelist API", () => {
       throw new Error(`Unexpected fetch: ${url}`);
     });
 
-    // Seed an existing override first
+    // Insert an unlinked pre-seeded row directly in the unified table
     await env.DB.prepare(
-      "INSERT INTO whitelist_overrides (uuid, name, note, added_by, created_at) VALUES (?, ?, ?, ?, ?)",
+      `INSERT INTO player_profiles (
+        id, email, access_sub, java_uuid, java_name,
+        bedrock_xuid, bedrock_floodgate_uuid, bedrock_gamertag,
+        note, is_blocked, created_at, updated_at
+      ) VALUES (?, NULL, NULL, ?, ?, NULL, NULL, NULL, ?, 0, ?, ?)`,
     )
-      .bind("f0676895-555c-45dc-962e-5ba5ba294cba", "CherryQuartzio", "Pre-seeded", "system", "2026-12-01T00:00:00Z")
+      .bind(
+        "seed-cherry",
+        "f0676895-555c-45dc-962e-5ba5ba294cba",
+        "CherryQuartzio",
+        "Pre-seeded",
+        "2026-12-01T00:00:00Z",
+        "2026-12-01T00:00:00Z",
+      )
       .run();
 
     // 1. Register Java + Bedrock
@@ -145,10 +149,7 @@ describe("Profile registration & whitelist API", () => {
     const putRes = await worker.fetch(
       new Request("https://collegedebt.app/api/profile", {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "Cf-Access-Jwt-Assertion": memberJwt,
-        },
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": memberJwt },
         body: JSON.stringify({ javaUsername: "Notch", bedrockGamertag: "Cool Gamer" }),
       }),
       makeTestEnv(),
@@ -167,10 +168,7 @@ describe("Profile registration & whitelist API", () => {
     const editRes = await worker.fetch(
       new Request("https://collegedebt.app/api/profile", {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "Cf-Access-Jwt-Assertion": memberJwt,
-        },
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": memberJwt },
         body: JSON.stringify({ javaUsername: "jeb_" }),
       }),
       makeTestEnv(),
@@ -180,9 +178,9 @@ describe("Profile registration & whitelist API", () => {
     expect(editRes.status).toBe(200);
     const editBody = (await editRes.json()) as { profile: { javaName: string; bedrockGamertag: string } };
     expect(editBody.profile.javaName).toBe("jeb_");
-    expect(editBody.profile.bedrockGamertag).toBe("Cool Gamer"); // preserved when omitted
+    expect(editBody.profile.bedrockGamertag).toBe("Cool Gamer");
 
-    // 3. Whitelist feed requires valid Bearer token
+    // 3. Whitelist feed requires Bearer token
     const ctxUnauth = createExecutionContext();
     const badFeedRes = await worker.fetch(
       new Request("https://collegedebt.app/api/whitelist.json", {
@@ -194,7 +192,7 @@ describe("Profile registration & whitelist API", () => {
     await waitOnExecutionContext(ctxUnauth);
     expect(badFeedRes.status).toBe(401);
 
-    // 4. Valid feed returns seeded + Java + Floodgate entries and ETag
+    // 4. Feed returns unlinked pre-seeded + Java + Floodgate entries and ETag
     const ctxFeed = createExecutionContext();
     const feedRes = await worker.fetch(
       new Request("https://collegedebt.app/api/whitelist.json", {
@@ -207,8 +205,7 @@ describe("Profile registration & whitelist API", () => {
     expect(feedRes.status).toBe(200);
     const etag = feedRes.headers.get("ETag");
     expect(etag).toBeTruthy();
-    const whitelist = (await feedRes.json()) as Array<{ uuid: string; name: string }>;
-    expect(whitelist).toEqual(
+    expect(await feedRes.json()).toEqual(
       expect.arrayContaining([
         { uuid: "f0676895-555c-45dc-962e-5ba5ba294cba", name: "CherryQuartzio" },
         { uuid: "853c80ef-3c37-49fd-aa49-938b674adae6", name: "jeb_" },
@@ -216,14 +213,11 @@ describe("Profile registration & whitelist API", () => {
       ]),
     );
 
-    // 5. Conditional If-None-Match -> 304 Not Modified
+    // 5. Conditional If-None-Match -> 304
     const ctx304 = createExecutionContext();
     const res304 = await worker.fetch(
       new Request("https://collegedebt.app/api/whitelist.json", {
-        headers: {
-          Authorization: `Bearer ${SYNC_TOKEN}`,
-          "If-None-Match": etag!,
-        },
+        headers: { Authorization: `Bearer ${SYNC_TOKEN}`, "If-None-Match": etag! },
       }),
       makeTestEnv(),
       ctx304,
@@ -232,54 +226,33 @@ describe("Profile registration & whitelist API", () => {
     expect(res304.status).toBe(304);
   });
 
-  it("rejects duplicate Java UUID claims (409) and enforces admin blocklist", async () => {
-    const memberAJwt = await signJwt({ email: "a@collegedebt.app", name: "A" });
-    const memberBJwt = await signJwt({ email: "b@collegedebt.app", name: "B" });
+  it("supports admin create without email, pencil PATCH edit (email, Java, Bedrock, block), delete, and auto-claiming pre-seeded accounts", async () => {
     const adminJwt = await signJwt({ email: "quang@quangmn.com", name: "Quang" });
+    const friendJwt = await signJwt({ email: "zeroaf@collegedebt.app", name: "Zeroaf" });
+    const otherJwt = await signJwt({ email: "other@collegedebt.app", name: "Other" });
 
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
       if (url === `https://${TEST_TEAM}/cdn-cgi/access/certs`) {
         return Response.json({ keys: [publicJwk] });
       }
+      if (url === "https://api.minecraftservices.com/minecraft/profile/lookup/name/Zeroaf") {
+        return Response.json({ id: "5fa51e6dbaa74d8c9a50867936671eab", name: "Zeroaf" });
+      }
       if (url === "https://api.minecraftservices.com/minecraft/profile/lookup/name/AlphaPlayer") {
         return Response.json({ id: "11111111222233334444555555555555", name: "AlphaPlayer" });
+      }
+      if (url === "https://api.geysermc.org/v2/xbox/xuid/ZeroafBox") {
+        return Response.json({ xuid: 2535432196048835, gamertag: "ZeroafBox" });
       }
       throw new Error(`Unexpected fetch: ${url}`);
     });
 
-    const ctxA = createExecutionContext();
-    const resA = await worker.fetch(
-      new Request("https://collegedebt.app/api/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": memberAJwt },
-        body: JSON.stringify({ javaUsername: "AlphaPlayer" }),
-      }),
-      makeTestEnv(),
-      ctxA,
-    );
-    await waitOnExecutionContext(ctxA);
-    expect(resA.status).toBe(200);
-
-    // Member B cannot hijack Member A's Minecraft account
-    const ctxB = createExecutionContext();
-    const resB = await worker.fetch(
-      new Request("https://collegedebt.app/api/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": memberBJwt },
-        body: JSON.stringify({ javaUsername: "AlphaPlayer" }),
-      }),
-      makeTestEnv(),
-      ctxB,
-    );
-    await waitOnExecutionContext(ctxB);
-    expect(resB.status).toBe(409);
-
-    // Non-admin cannot hit admin endpoints
+    // Non-admin blocked from admin endpoints
     const ctxNonAdmin = createExecutionContext();
     const nonAdminRes = await worker.fetch(
       new Request("https://collegedebt.app/api/profile/admin", {
-        headers: { "Cf-Access-Jwt-Assertion": memberAJwt },
+        headers: { "Cf-Access-Jwt-Assertion": otherJwt },
       }),
       makeTestEnv(),
       ctxNonAdmin,
@@ -287,10 +260,87 @@ describe("Profile registration & whitelist API", () => {
     await waitOnExecutionContext(ctxNonAdmin);
     expect(nonAdminRes.status).toBe(403);
 
-    // Admin blocks Member A -> excludes Member A from whitelist & blocks edits
+    // 1. Admin registers a Java user WITHOUT an email
+    const ctxCreate = createExecutionContext();
+    const createRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile/admin/accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": adminJwt },
+        body: JSON.stringify({ javaUsername: "Zeroaf", note: "Pre-seeded friend" }),
+      }),
+      makeTestEnv(),
+      ctxCreate,
+    );
+    await waitOnExecutionContext(ctxCreate);
+    expect(createRes.status).toBe(201);
+    const createdBody = (await createRes.json()) as {
+      account: { id: string; email: string | null; javaName: string; note: string };
+    };
+    expect(createdBody.account.email).toBeNull();
+    expect(createdBody.account.javaName).toBe("Zeroaf");
+    expect(createdBody.account.note).toBe("Pre-seeded friend");
+
+    // 2. Admin uses pencil edit (PATCH) to attach an email + add Bedrock + note
+    const rowId = createdBody.account.id;
+    const ctxPatch = createExecutionContext();
+    const patchRes = await worker.fetch(
+      new Request(`https://collegedebt.app/api/profile/admin/accounts/${encodeURIComponent(rowId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": adminJwt },
+        body: JSON.stringify({
+          email: "Zeroaf@collegedebt.app",
+          bedrockGamertag: "ZeroafBox",
+          note: "Linked owner",
+        }),
+      }),
+      makeTestEnv(),
+      ctxPatch,
+    );
+    await waitOnExecutionContext(ctxPatch);
+    expect(patchRes.status).toBe(200);
+    const patchedBody = (await patchRes.json()) as {
+      account: { id: string; email: string; javaName: string; bedrockGamertag: string; note: string };
+    };
+    expect(patchedBody.account).toMatchObject({
+      id: rowId,
+      email: "zeroaf@collegedebt.app",
+      javaName: "Zeroaf",
+      bedrockGamertag: "ZeroafBox",
+      note: "Linked owner",
+    });
+
+    // 3. Another member cannot claim Zeroaf now that an email is attached (409)
+    const ctxSteal = createExecutionContext();
+    const stealRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": otherJwt },
+        body: JSON.stringify({ javaUsername: "Zeroaf" }),
+      }),
+      makeTestEnv(),
+      ctxSteal,
+    );
+    await waitOnExecutionContext(ctxSteal);
+    expect(stealRes.status).toBe(409);
+
+    // 4. Target friend sees linked profile on GET /api/profile
+    const ctxMember = createExecutionContext();
+    const memberRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile", {
+        headers: { "Cf-Access-Jwt-Assertion": friendJwt },
+      }),
+      makeTestEnv(),
+      ctxMember,
+    );
+    await waitOnExecutionContext(ctxMember);
+    expect(((await memberRes.json()) as { profile: { bedrockGamertag: string } }).profile.bedrockGamertag).toBe(
+      "ZeroafBox",
+    );
+
+    // 5. Block row via PATCH -> excludes from whitelist.json & blocks self-edits
     const ctxBlock = createExecutionContext();
     const blockRes = await worker.fetch(
-      new Request("https://collegedebt.app/api/profile/admin/users/a%40collegedebt.app", {
+      new Request(`https://collegedebt.app/api/profile/admin/accounts/${encodeURIComponent(rowId)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": adminJwt },
         body: JSON.stringify({ isBlocked: true }),
@@ -301,18 +351,18 @@ describe("Profile registration & whitelist API", () => {
     await waitOnExecutionContext(ctxBlock);
     expect(blockRes.status).toBe(200);
 
-    const ctxBlockedPut = createExecutionContext();
-    const blockedPut = await worker.fetch(
+    const ctxBlockedEdit = createExecutionContext();
+    const blockedEditRes = await worker.fetch(
       new Request("https://collegedebt.app/api/profile", {
         method: "PUT",
-        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": memberAJwt },
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": friendJwt },
         body: JSON.stringify({ javaUsername: null }),
       }),
       makeTestEnv(),
-      ctxBlockedPut,
+      ctxBlockedEdit,
     );
-    await waitOnExecutionContext(ctxBlockedPut);
-    expect(blockedPut.status).toBe(403);
+    await waitOnExecutionContext(ctxBlockedEdit);
+    expect(blockedEditRes.status).toBe(403);
 
     const ctxFeed = createExecutionContext();
     const feedRes = await worker.fetch(
@@ -323,88 +373,57 @@ describe("Profile registration & whitelist API", () => {
       ctxFeed,
     );
     await waitOnExecutionContext(ctxFeed);
-    expect(feedRes.status).toBe(200);
     expect(await feedRes.json()).toEqual([]);
-  });
 
-  it("allows admins to register on behalf of a member by attaching an email and migrates matching pre-seeded overrides", async () => {
-    const adminJwt = await signJwt({ email: "quang@quangmn.com", name: "Quang" });
-    const targetJwt = await signJwt({ email: "zeroaf@collegedebt.app", name: "Zeroaf" });
-
-    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
-      if (url === `https://${TEST_TEAM}/cdn-cgi/access/certs`) {
-        return Response.json({ keys: [publicJwk] });
-      }
-      if (url === "https://api.minecraftservices.com/minecraft/profile/lookup/name/Zeroaf") {
-        return Response.json({ id: "5fa51e6dbaa74d8c9a50867936671eab", name: "Zeroaf" });
-      }
-      if (url === "https://api.geysermc.org/v2/xbox/xuid/ZeroafBox") {
-        return Response.json({ xuid: 2535432196048835, gamertag: "ZeroafBox" });
-      }
-      throw new Error(`Unexpected fetch: ${url}`);
-    });
-
-    await env.DB.prepare(
-      "INSERT INTO whitelist_overrides (uuid, name, note, added_by, created_at) VALUES (?, ?, ?, ?, ?)",
-    )
-      .bind("5fa51e6d-baa7-4d8c-9a50-867936671eab", "Zeroaf", "Pre-seeded", "system", "2026-12-01T00:00:00Z")
-      .run();
-
-    const ctxReg = createExecutionContext();
-    const regRes = await worker.fetch(
-      new Request("https://collegedebt.app/api/profile/admin/overrides", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": adminJwt },
-        body: JSON.stringify({
-          email: "Zeroaf@collegedebt.app",
-          javaUsername: "Zeroaf",
-          bedrockGamertag: "ZeroafBox",
-        }),
+    // 6. Delete row via DELETE
+    const ctxDel = createExecutionContext();
+    const delRes = await worker.fetch(
+      new Request(`https://collegedebt.app/api/profile/admin/accounts/${encodeURIComponent(rowId)}`, {
+        method: "DELETE",
+        headers: { "Cf-Access-Jwt-Assertion": adminJwt },
       }),
       makeTestEnv(),
-      ctxReg,
+      ctxDel,
     );
-    await waitOnExecutionContext(ctxReg);
-    expect(regRes.status).toBe(201);
-    const regBody = (await regRes.json()) as {
-      mode: string;
-      profile: { userKey: string; javaName: string; bedrockGamertag: string; bedrockFloodgateUuid: string };
-    };
-    expect(regBody.mode).toBe("profile");
-    expect(regBody.profile).toMatchObject({
-      userKey: "zeroaf@collegedebt.app",
-      javaName: "Zeroaf",
-      bedrockGamertag: "ZeroafBox",
-      bedrockFloodgateUuid: "00000000-0000-0000-0009-01f64f65c7c3",
-    });
+    await waitOnExecutionContext(ctxDel);
+    expect(delRes.status).toBe(200);
 
-    // Matching pre-seeded override row was migrated cleanly into player_profiles
-    const ctxAdmin = createExecutionContext();
-    const adminRes = await worker.fetch(
+    // 7. Auto-claim an unclaimed (email IS NULL) pre-seeded row during self-registration
+    const ctxSeed = createExecutionContext();
+    await worker.fetch(
+      new Request("https://collegedebt.app/api/profile/admin/accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": adminJwt },
+        body: JSON.stringify({ javaUsername: "AlphaPlayer" }),
+      }),
+      makeTestEnv(),
+      ctxSeed,
+    );
+    await waitOnExecutionContext(ctxSeed);
+
+    const ctxClaim = createExecutionContext();
+    const claimRes = await worker.fetch(
+      new Request("https://collegedebt.app/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": otherJwt },
+        body: JSON.stringify({ javaUsername: "AlphaPlayer" }),
+      }),
+      makeTestEnv(),
+      ctxClaim,
+    );
+    await waitOnExecutionContext(ctxClaim);
+    expect(claimRes.status).toBe(200);
+
+    const ctxList = createExecutionContext();
+    const listRes = await worker.fetch(
       new Request("https://collegedebt.app/api/profile/admin", {
         headers: { "Cf-Access-Jwt-Assertion": adminJwt },
       }),
       makeTestEnv(),
-      ctxAdmin,
+      ctxList,
     );
-    await waitOnExecutionContext(ctxAdmin);
-    const adminBody = (await adminRes.json()) as { profiles: unknown[]; overrides: unknown[] };
-    expect(adminBody.profiles).toHaveLength(1);
-    expect(adminBody.overrides).toHaveLength(0);
-
-    // Target member sees the linked accounts immediately upon opening /account/
-    const ctxMember = createExecutionContext();
-    const memberRes = await worker.fetch(
-      new Request("https://collegedebt.app/api/profile", {
-        headers: { "Cf-Access-Jwt-Assertion": targetJwt },
-      }),
-      makeTestEnv(),
-      ctxMember,
-    );
-    await waitOnExecutionContext(ctxMember);
-    const memberBody = (await memberRes.json()) as { profile: { javaName: string; bedrockGamertag: string } };
-    expect(memberBody.profile.javaName).toBe("Zeroaf");
-    expect(memberBody.profile.bedrockGamertag).toBe("ZeroafBox");
+    await waitOnExecutionContext(ctxList);
+    const listBody = (await listRes.json()) as { accounts: Array<{ email: string | null; javaName: string }> };
+    expect(listBody.accounts).toEqual([expect.objectContaining({ email: "other@collegedebt.app", javaName: "AlphaPlayer" })]);
   });
 });

@@ -5,12 +5,15 @@ export interface ViewerInfo {
 }
 
 export interface PlayerProfile {
-  userKey: string;
+  id: string;
+  email: string | null;
+  userKey: string | null;
   javaUuid: string | null;
   javaName: string | null;
   bedrockXuid: string | null;
   bedrockFloodgateUuid: string | null;
   bedrockGamertag: string | null;
+  note: string;
   isBlocked: boolean;
   createdAt: string;
   updatedAt: string;
@@ -19,14 +22,6 @@ export interface PlayerProfile {
 export interface WhitelistEntry {
   uuid: string;
   name: string;
-}
-
-export interface WhitelistOverrideEntry {
-  uuid: string;
-  name: string;
-  note: string;
-  addedBy: string;
-  createdAt: string;
 }
 
 export interface GalleryPainting {
