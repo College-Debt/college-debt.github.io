@@ -55,7 +55,7 @@ function decodeBase64UrlJson<T>(input: string): T {
 /**
  * Constant-time string comparison via SHA-256 fixed-width digest + timingSafeEqual.
  */
-async function timingSafeStringEqual(a: string, b: string): Promise<boolean> {
+export async function timingSafeStringEqual(a: string, b: string): Promise<boolean> {
   const encoder = new TextEncoder();
   const [hashA, hashB] = await Promise.all([
     crypto.subtle.digest("SHA-256", encoder.encode(a)),
@@ -260,10 +260,22 @@ export async function verifyAccessJwt(token: string, env: Env): Promise<ViewerIn
   return { email, name, isAdmin };
 }
 
-export async function authenticateRequest(request: Request, env: Env): Promise<ViewerInfo> {
+export async function authenticateSession(
+  request: Request,
+  env: Env,
+): Promise<{ viewer: ViewerInfo; sub: string | null }> {
   const token = extractAccessJwt(request);
   if (!token) {
     throw new HttpError(401, "Cloudflare Access authentication required.");
   }
-  return verifyAccessJwt(token, env);
+  const viewer = await verifyAccessJwt(token, env);
+  const parts = token.split(".");
+  const payload = decodeBase64UrlJson<AccessJwtPayload>(parts[1]);
+  const sub = typeof payload.sub === "string" && payload.sub.trim() ? payload.sub.trim() : null;
+  return { viewer, sub };
+}
+
+export async function authenticateRequest(request: Request, env: Env): Promise<ViewerInfo> {
+  const { viewer } = await authenticateSession(request, env);
+  return viewer;
 }

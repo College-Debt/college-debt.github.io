@@ -4,6 +4,31 @@ export interface ViewerInfo {
   isAdmin: boolean;
 }
 
+export interface PlayerProfile {
+  userKey: string;
+  javaUuid: string | null;
+  javaName: string | null;
+  bedrockXuid: string | null;
+  bedrockFloodgateUuid: string | null;
+  bedrockGamertag: string | null;
+  isBlocked: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WhitelistEntry {
+  uuid: string;
+  name: string;
+}
+
+export interface WhitelistOverrideEntry {
+  uuid: string;
+  name: string;
+  note: string;
+  addedBy: string;
+  createdAt: string;
+}
+
 export interface GalleryPainting {
   slug: string;
   title: string;
@@ -48,5 +73,8 @@ declare global {
     AZURE_TENANT_ID?: string;
     AZURE_CLIENT_ID?: string;
     AZURE_CLIENT_SECRET?: string;
+    WHITELIST_SYNC_TOKEN?: string;
+    FLOODGATE_USERNAME_PREFIX?: string;
+    FLOODGATE_REPLACE_SPACES?: string;
   }
 }

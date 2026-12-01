@@ -41,6 +41,10 @@
 	{{ if eq .Type "paintings" }}
 	<link rel="stylesheet" href="/css/paintings.css">
 	{{ end }}
+	{{ if eq .Type "profile-registration" }}
+	<link rel="stylesheet" href="/css/paintings.css">
+	<link rel="stylesheet" href="/css/profile-registration.css">
+	{{ end }}
 	{{ if eq .Type "galleria" }}
 	<link rel="stylesheet" href="/css/galleria.css">
 	{{ end }}
@@ -73,6 +77,9 @@
 	{{ end }}
 	{{ if eq .Type "paintings" }}
 	<script src="/js/paintings.js"></script>
+	{{ end }}
+	{{ if eq .Type "profile-registration" }}
+	<script src="/js/profile-registration.js"></script>
 	{{ end }}
 </body>
 

@@ -17,6 +17,22 @@
     {
       "pattern": "collegedebt.app/api/paintings*",
       "zone_id": "9ab076285b2a595d61a337c3521943db"
+    },
+    {
+      "pattern": "collegedebt.app/api/profile*",
+      "zone_id": "9ab076285b2a595d61a337c3521943db"
+    },
+    {
+      "pattern": "collegedebt.app/api/whitelist.json",
+      "zone_id": "9ab076285b2a595d61a337c3521943db"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cdsmp-profiles",
+      "database_id": "377bfc20-7bb8-4aee-b3db-24ac0de1963a",
+      "migrations_dir": "migrations"
     }
   ],
   "observability": {
@@ -38,6 +54,8 @@
     "POLICY_AUD": "2051652d444da71fea7faab6b6ae9f73738d9bc1440e196c103b9743633c4ee1",
     "RELEASE_WORKFLOW_FILE": "release.yml",
     "AZURE_TENANT_ID": "02d5f823-df87-4124-bf55-9e926e15f20d",
-    "AZURE_CLIENT_ID": "3052d2d6-6a48-45ad-91ac-01c4bb98edeb"
+    "AZURE_CLIENT_ID": "3052d2d6-6a48-45ad-91ac-01c4bb98edeb",
+    "FLOODGATE_USERNAME_PREFIX": ".",
+    "FLOODGATE_REPLACE_SPACES": "true"
   }
 }

@@ -1,0 +1,259 @@
+/* ==========================================================================
+   College Debt SMP — Profile Registration (/profile-registration/)
+   Reuses shared control tokens from paintings.css (.pt-card, .pt-input, .pt-btn)
+   ========================================================================== */
+
+.pr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  .pr-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pr-card {
+  gap: 0.75rem;
+}
+
+.pr-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pr-card-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.pr-card-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.pr-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  background: var(--wp--preset--color--base, #f0efed);
+  border: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.pr-badge.is-linked {
+  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
+  border-color: transparent;
+  color: var(--brand-accent, #0a4651);
+}
+
+.pr-badge.is-blocked {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: transparent;
+  color: #b91c1c;
+}
+
+.pr-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+.pr-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.pr-meta-dl {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  background: var(--wp--preset--color--base, #f0efed);
+  border: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  border-radius: var(--radius-default, 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.pr-meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pr-meta-row dt {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.pr-meta-row dd {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--wp--preset--color--contrast, #111111);
+  word-break: break-all;
+}
+
+.pr-meta-row code,
+.pr-table code {
+  font-size: 0.8rem;
+}
+
+.pr-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* --- Admin Section --- */
+.pr-admin-section {
+  margin-top: 2.25rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.pr-admin-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.pr-admin-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.pr-admin-card {
+  gap: 0.9rem;
+}
+
+.pr-sub-heading {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.pr-override-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pr-override-field {
+  flex: 0 1 210px;
+}
+
+.pr-override-note-field {
+  flex: 1 1 240px;
+}
+
+.pr-override-submit {
+  display: flex;
+  align-items: center;
+}
+
+.pr-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.pr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.pr-table th,
+.pr-table td {
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.pr-table th {
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.pr-table tr:last-child td {
+  border-bottom: none;
+}
+
+.pr-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.pr-cell-sub {
+  font-size: 0.75rem;
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.pr-empty-note {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+/* Dark theme adjustments */
+:root:not([data-theme="light"]) .pr-badge.is-blocked {
+  color: #f87171;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pr-badge.is-blocked {
+    color: #f87171;
+  }
+}
+
+:root[data-theme="dark"] .pr-badge.is-blocked {
+  color: #f87171;
+}
+
+html[data-font="serif"] .pr-card-title,
+html[data-font="serif"] .pr-admin-title {
+  font-family: 'Noto Serif', Georgia, 'Times New Roman', serif !important;
+}
+
+html[data-font="mojangles"] .pr-card-title,
+html[data-font="mojangles"] .pr-admin-title,
+html[data-font="mojangles"] .pr-sub-heading {
+  font-family: 'Minecraft', monospace !important;
+  -webkit-font-smoothing: none !important;
+  -moz-osx-font-smoothing: unset !important;
+  font-smooth: never !important;
+  text-rendering: geometricPrecision !important;
+}

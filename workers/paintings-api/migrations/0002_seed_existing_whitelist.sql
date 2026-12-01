@@ -1,0 +1,17 @@
+INSERT OR IGNORE INTO whitelist_overrides (uuid, name, note, added_by, created_at) VALUES
+  ('f0676895-555c-45dc-962e-5ba5ba294cba', 'CherryQuartzio', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('5fa51e6d-baa7-4d8c-9a50-867936671eab', 'Zeroaf', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('eee48159-7c46-480f-b2c8-588c9fa15f05', 'Jam_097', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('25495456-2f1b-4159-9c83-71f381e1e741', 'AlphaWoof', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('f59f6a01-c93a-4243-b071-a64a71c0cfb9', 'i2onin', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('100c3724-152e-40f5-b810-63441f1014b7', 'BudsAroundTW', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('aa0feb64-befe-4e70-91fb-f39848a1faf1', 'NearbyChicken', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('2810d461-c3f1-476c-9a74-8a5fe64d0cb9', 'MOSManOFSalt', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('e63552cd-0057-44b4-b56f-abd9c69c8c7d', 'RealTsquared', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('de379a2c-284d-4ff6-9a61-93c3955c9129', 'thegiantegg', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('05b85ad5-c913-4da0-96f7-8ed351bb93a3', 'Kermit_Jr_Jr', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('5b80b11f-6ae0-4d73-bf75-3a0f5726ca04', 'firewuf', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('d60fa726-8c31-4885-8cb2-402a9b5a74eb', 'AdiNASA', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('3e4584f7-6c02-427f-a2be-04d99226d9ce', 'Jonta424', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('807a9725-ab64-4b11-9634-7b985e0c3b3d', 'Jad_doggy', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z'),
+  ('6204cf32-d539-40a6-9273-1bdc3b796e5e', 'loljuicey', 'Pre-seeded from server whitelist', 'system', '2026-12-01T11:49:00Z');
