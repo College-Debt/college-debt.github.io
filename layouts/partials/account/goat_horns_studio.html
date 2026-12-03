@@ -1,0 +1,152 @@
+<div class="pt-container">
+  <header class="pt-page-header">
+    <p class="pt-eyebrow">{{ .Params.category | default "Customization" }}</p>
+    <h1 class="pt-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
+    <p class="pt-page-desc" data-pagefind-body>{{ .Description }}</p>
+  </header>
+
+  <div class="pt-banner is-warning pt-session-callout" id="gh-session-callout" role="status" aria-live="polite" data-pagefind-ignore hidden></div>
+
+  <div class="au-pack-banner" id="gh-pack-banner" data-pagefind-ignore hidden></div>
+
+  <div class="pt-app" data-pagefind-ignore>
+    <div class="pt-tablist" role="tablist" aria-label="Custom Goat Horns Workspace">
+      <button
+        type="button"
+        class="pt-tab-btn is-active"
+        id="gh-tab-studio"
+        role="tab"
+        aria-selected="true"
+        aria-controls="gh-panel-studio"
+        tabindex="0">
+        Create &amp; Publish
+      </button>
+      <button
+        type="button"
+        class="pt-tab-btn"
+        id="gh-tab-library"
+        role="tab"
+        aria-selected="false"
+        aria-controls="gh-panel-library"
+        tabindex="-1">
+        Server Library
+        <span class="pt-tab-badge" id="gh-library-count" hidden>0</span>
+      </button>
+    </div>
+
+    <div class="sr-only" id="gh-sr-status" aria-live="polite" aria-atomic="true"></div>
+
+    <section id="gh-panel-studio" class="pt-panel" role="tabpanel" aria-labelledby="gh-tab-studio">
+      <div class="pt-dropzone" id="gh-dropzone" tabindex="0" role="button" aria-label="Upload an audio clip for a goat horn. Press Enter or Space to browse files, or drag and drop an audio file here.">
+        <input
+          type="file"
+          id="gh-file-input"
+          class="pt-file-input"
+          accept="audio/*,.ogg,.mp3,.wav,.m4a,.flac,.webm"
+          tabindex="-1"
+          aria-hidden="true">
+        <div class="pt-dropzone-icon" aria-hidden="true">
+          <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+        </div>
+        <p class="pt-dropzone-title">Drop an audio clip here or <span>browse files</span></p>
+        <p class="pt-dropzone-hint" id="gh-dropzone-hint">MP3, WAV, OGG, M4A, or FLAC &middot; Up to 10 seconds &middot; Mono Ogg Vorbis</p>
+      </div>
+
+      <div class="au-studio-layout" id="gh-editor-layout" hidden>
+        <div class="pt-card au-panel-card">
+          <h2 class="au-section-title">Trim &amp; Audio Adjustments</h2>
+          <div class="au-waveform-wrap">
+            <canvas id="gh-waveform-canvas" class="au-waveform-canvas" aria-label="Audio waveform trimmer"></canvas>
+          </div>
+          <div class="au-trim-readout" id="gh-trim-readout"></div>
+
+          <div class="au-transport-row">
+            <button type="button" class="pt-btn" id="gh-play-btn">Preview Selection</button>
+          </div>
+
+          <div class="au-trim-inputs">
+            <div class="au-field">
+              <label for="gh-start-sec">Start (seconds)</label>
+              <input type="number" id="gh-start-sec" class="pt-input" min="0" step="0.1" value="0.0">
+            </div>
+            <div class="au-field">
+              <label for="gh-end-sec">End (seconds)</label>
+              <input type="number" id="gh-end-sec" class="pt-input" min="0.1" step="0.1" value="0.0">
+            </div>
+          </div>
+
+          <div class="au-controls-stack">
+            <div class="au-field">
+              <label for="gh-volume-slider">Volume Adjustment</label>
+              <div class="au-slider-row">
+                <input type="range" id="gh-volume-slider" min="-12" max="12" step="0.5" value="0">
+                <span class="au-slider-val" id="gh-volume-val">0.0 dB</span>
+              </div>
+            </div>
+            <div class="au-checks-row">
+              <label class="au-check-label">
+                <input type="checkbox" id="gh-normalize-check" checked>
+                Auto-normalize loudness
+              </label>
+              <label class="au-check-label">
+                <input type="checkbox" id="gh-fade-check" checked>
+                Anti-click edge fade (10 ms)
+              </label>
+            </div>
+            <p class="au-field-hint" style="margin:0;">Goat horns always export in mono so 3D direction and range fade work properly.</p>
+          </div>
+        </div>
+
+        <form class="pt-card au-panel-card" id="gh-publish-form" novalidate>
+          <h2 class="au-section-title">Goat Horn Details</h2>
+          <div class="au-controls-stack" style="margin-top:0;padding-top:0;border-top:0;">
+            <div class="au-field">
+              <label for="gh-title-input">Horn Call Name</label>
+              <input type="text" id="gh-title-input" class="pt-input" maxlength="64" required placeholder="e.g. Battle Cry">
+            </div>
+            <div class="au-field">
+              <label for="gh-cooldown-input">Cooldown / Blow Duration (seconds)</label>
+              <input type="number" id="gh-cooldown-input" class="pt-input" min="0.5" max="30" step="0.5" value="7.0">
+              <span class="au-field-hint">Vanilla goat horns use a 7.0s cooldown.</span>
+            </div>
+            <div class="au-field">
+              <label for="gh-range-select">Audible Range</label>
+              <select id="gh-range-select" class="pt-select">
+                <option value="64">Short (64 blocks)</option>
+                <option value="128">Medium (128 blocks)</option>
+                <option value="256" selected>Vanilla (256 blocks)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="au-transport-row" style="margin-top:1.1rem;justify-content:space-between;">
+            <span class="au-field-hint">Craft in-game by putting a Goat Horn in a Stonecutter.</span>
+            <button type="submit" class="pt-btn pt-btn-sharp" id="gh-publish-btn">Publish Goat Horn</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="pt-banner" id="gh-studio-banner" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section id="gh-panel-library" class="pt-panel" role="tabpanel" aria-labelledby="gh-tab-library" hidden>
+      <div class="pt-gallery-toolbar">
+        <div class="pt-gallery-search-wrap">
+          <label for="gh-library-search" class="sr-only">Search goat horns</label>
+          <input type="search" id="gh-library-search" class="pt-input" placeholder="Search by horn name or uploader...">
+        </div>
+        <div class="pt-gallery-filter-wrap">
+          <label for="gh-library-filter" class="sr-only">Filter ownership</label>
+          <select id="gh-library-filter" class="pt-select">
+            <option value="all">All horns</option>
+            <option value="mine">My horns</option>
+          </select>
+        </div>
+        <button type="button" class="pt-btn" id="gh-library-refresh">Refresh</button>
+      </div>
+
+      <div class="pt-banner" id="gh-library-banner" role="status" aria-live="polite" hidden></div>
+      <div class="au-library-list" id="gh-library-grid"></div>
+    </section>
+  </div>
+</div>

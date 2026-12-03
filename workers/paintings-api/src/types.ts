@@ -53,6 +53,53 @@ export interface PublishResultPainting {
   height: number;
 }
 
+export interface AudioLimits {
+  discMaxBytes: number;
+  discMaxSeconds: number;
+  hornMaxBytes: number;
+  hornMaxSeconds: number;
+  packLimitBytes: number;
+}
+
+export interface AudioPackStatus {
+  sourceAudioBytes: number;
+  releaseZipBytes: number;
+  limitBytes: number;
+  exceedsServerLimit: boolean;
+  downloadUrl: string;
+  tagName: string;
+  checkedAt: string | null;
+}
+
+export interface GalleryMusicDisc {
+  slug: string;
+  title: string;
+  artist: string;
+  durationSeconds: number;
+  comparatorOutput: number;
+  discColor: number;
+  audioBytes: number;
+  audioUrl: string;
+  submittedBy: string | null;
+  canEdit: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GalleryGoatHorn {
+  slug: string;
+  title: string;
+  durationSeconds: number;
+  useDuration: number;
+  range: number;
+  audioBytes: number;
+  audioUrl: string;
+  submittedBy: string | null;
+  canEdit: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export class HttpError extends Error {
   readonly status: number;
 
@@ -71,5 +118,12 @@ declare global {
     WHITELIST_SYNC_TOKEN?: string;
     FLOODGATE_USERNAME_PREFIX?: string;
     FLOODGATE_REPLACE_SPACES?: string;
+    AUDIO_GITHUB_REPO?: string;
+    AUDIO_RELEASE_WORKFLOW_FILE?: string;
+    AUDIO_DISC_MAX_BYTES?: string;
+    AUDIO_HORN_MAX_BYTES?: string;
+    AUDIO_DISC_MAX_SECONDS?: string;
+    AUDIO_HORN_MAX_SECONDS?: string;
+    AUDIO_PACK_LIMIT_BYTES?: string;
   }
 }

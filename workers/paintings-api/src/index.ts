@@ -1,5 +1,20 @@
 import { authenticateRequest, authenticateSession } from "./auth";
 import {
+  PublishDiscMetadataInput,
+  PublishHornMetadataInput,
+  deleteGoatHorn,
+  deleteMusicDisc,
+  dispatchAudioAndResourceWorkflows,
+  getAudioPackDownloadUrl,
+  getAudioPackStatus,
+  listGoatHorns,
+  listMusicDiscs,
+  publishGoatHorn,
+  publishMusicDisc,
+  updateGoatHorn,
+  updateMusicDisc,
+} from "./audio-github";
+import {
   deletePainting,
   dispatchReleaseWorkflow,
   listPaintings,
@@ -59,12 +74,74 @@ async function readJsonBody<T>(request: Request): Promise<T> {
   }
 }
 
+async function readAudioMultipartForm<T extends object>(
+  request: Request,
+): Promise<{ audioBytes: Uint8Array; metadata: T }> {
+  const contentType = (request.headers.get("Content-Type") || "").toLowerCase();
+  if (!contentType.includes("multipart/form-data")) {
+    throw new HttpError(415, "Expected multipart/form-data request body.");
+  }
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    throw new HttpError(400, "Malformed multipart/form-data payload.");
+  }
+
+  const audioField = form.get("audio");
+  if (!audioField || typeof audioField === "string") {
+    throw new HttpError(400, "Missing audio file.");
+  }
+  const audioBlob = audioField as Blob;
+  const audioBytes = new Uint8Array(await audioBlob.arrayBuffer());
+
+  let metadata: Record<string, unknown> = {};
+  const metaField = form.get("metadata");
+  if (typeof metaField === "string" && metaField.trim()) {
+    try {
+      const parsed = JSON.parse(metaField);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        metadata = parsed as Record<string, unknown>;
+      }
+    } catch {
+      throw new HttpError(400, "Malformed metadata JSON.");
+    }
+  } else {
+    for (const [key, val] of form.entries()) {
+      if (key !== "audio" && typeof val === "string") {
+        metadata[key] = val;
+      }
+    }
+  }
+
+  return { audioBytes, metadata: metadata as T };
+}
+
 function triggerReleaseInBackground(env: Env, ctx: ExecutionContext, action: string): void {
   ctx.waitUntil(
     dispatchReleaseWorkflow(env).catch((err) => {
       console.error(
         JSON.stringify({
           message: "release workflow dispatch failed",
+          action,
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
+    }),
+  );
+}
+
+function triggerAudioReleasesInBackground(
+  env: Env,
+  ctx: ExecutionContext,
+  action: string,
+  targets: { resourcePack?: boolean; audioPack?: boolean },
+): void {
+  ctx.waitUntil(
+    dispatchAudioAndResourceWorkflows(env, targets).catch((err) => {
+      console.error(
+        JSON.stringify({
+          message: "audio/resource workflow dispatch failed",
           action,
           error: err instanceof Error ? err.message : String(err),
         }),
@@ -256,6 +333,117 @@ export default {
           const viewer = await authenticateRequest(request, env);
           const result = await deletePainting(env, slug, viewer);
           triggerReleaseInBackground(env, ctx, "delete");
+          return jsonResponse(result, 200);
+        }
+      }
+
+      if (pathname === "/api/audio-pack/status" && request.method === "GET") {
+        await authenticateRequest(request, env);
+        const refresh = url.searchParams.get("refresh") === "1";
+        const status = await getAudioPackStatus(env, { refresh });
+        return jsonResponse(status, 200);
+      }
+
+      if (pathname === "/api/audio-pack/download" && request.method === "GET") {
+        await authenticateRequest(request, env);
+        const targetUrl = await getAudioPackDownloadUrl(env);
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: targetUrl,
+            "Cache-Control": "no-store",
+          },
+        });
+      }
+
+      if (pathname === "/api/music-discs" && request.method === "GET") {
+        const viewer = await authenticateRequest(request, env);
+        const refresh = url.searchParams.get("refresh") === "1";
+        const data = await listMusicDiscs(env, viewer, { refresh });
+        return jsonResponse(data, 200);
+      }
+
+      if (pathname === "/api/music-discs" && request.method === "POST") {
+        const viewer = await authenticateRequest(request, env);
+        const { audioBytes, metadata } = await readAudioMultipartForm<PublishDiscMetadataInput>(request);
+        const result = await publishMusicDisc(env, audioBytes, metadata, viewer);
+        triggerAudioReleasesInBackground(env, ctx, "music-disc-publish", {
+          resourcePack: true,
+          audioPack: true,
+        });
+        return jsonResponse(result, 201);
+      }
+
+      const discMatch = pathname.match(/^\/api\/music-discs\/([^/]+)$/);
+      if (discMatch) {
+        let slug: string;
+        try {
+          slug = decodeURIComponent(discMatch[1]);
+        } catch {
+          throw new HttpError(400, "Malformed music disc slug.");
+        }
+
+        if (request.method === "PATCH") {
+          const viewer = await authenticateRequest(request, env);
+          const body = await readJsonBody<PublishDiscMetadataInput>(request);
+          const result = await updateMusicDisc(env, slug, body, viewer);
+          triggerAudioReleasesInBackground(env, ctx, "music-disc-patch", { resourcePack: true });
+          return jsonResponse(result, 200);
+        }
+
+        if (request.method === "DELETE") {
+          const viewer = await authenticateRequest(request, env);
+          const result = await deleteMusicDisc(env, slug, viewer);
+          triggerAudioReleasesInBackground(env, ctx, "music-disc-delete", {
+            resourcePack: true,
+            audioPack: true,
+          });
+          return jsonResponse(result, 200);
+        }
+      }
+
+      if (pathname === "/api/goat-horns" && request.method === "GET") {
+        const viewer = await authenticateRequest(request, env);
+        const refresh = url.searchParams.get("refresh") === "1";
+        const data = await listGoatHorns(env, viewer, { refresh });
+        return jsonResponse(data, 200);
+      }
+
+      if (pathname === "/api/goat-horns" && request.method === "POST") {
+        const viewer = await authenticateRequest(request, env);
+        const { audioBytes, metadata } = await readAudioMultipartForm<PublishHornMetadataInput>(request);
+        const result = await publishGoatHorn(env, audioBytes, metadata, viewer);
+        triggerAudioReleasesInBackground(env, ctx, "goat-horn-publish", {
+          resourcePack: true,
+          audioPack: true,
+        });
+        return jsonResponse(result, 201);
+      }
+
+      const hornMatch = pathname.match(/^\/api\/goat-horns\/([^/]+)$/);
+      if (hornMatch) {
+        let slug: string;
+        try {
+          slug = decodeURIComponent(hornMatch[1]);
+        } catch {
+          throw new HttpError(400, "Malformed goat horn slug.");
+        }
+
+        if (request.method === "PATCH") {
+          const viewer = await authenticateRequest(request, env);
+          const body = await readJsonBody<PublishHornMetadataInput>(request);
+          const result = await updateGoatHorn(env, slug, body, viewer);
+          triggerAudioReleasesInBackground(env, ctx, "goat-horn-patch", { resourcePack: true });
+          return jsonResponse(result, 200);
+        }
+
+        if (request.method === "DELETE") {
+          const viewer = await authenticateRequest(request, env);
+          const result = await deleteGoatHorn(env, slug, viewer);
+          triggerAudioReleasesInBackground(env, ctx, "goat-horn-delete", {
+            resourcePack: true,
+            audioPack: true,
+          });
           return jsonResponse(result, 200);
         }
       }

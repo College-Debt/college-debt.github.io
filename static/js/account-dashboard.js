@@ -128,6 +128,13 @@
   var paintingsBadge = document.getElementById('acct-paintings-badge');
   var paintingsYoursEl = document.getElementById('acct-paintings-yours');
   var paintingsTotalEl = document.getElementById('acct-paintings-total');
+  var discsBadge = document.getElementById('acct-discs-badge');
+  var discsYoursEl = document.getElementById('acct-discs-yours');
+  var discsTotalEl = document.getElementById('acct-discs-total');
+  var hornsBadge = document.getElementById('acct-horns-badge');
+  var hornsYoursEl = document.getElementById('acct-horns-yours');
+  var audioPackSizeEl = document.getElementById('acct-audio-pack-size');
+  var audioPackDlEl = document.getElementById('acct-audio-pack-dl');
 
   function showSignedOut() {
     if (!sessionCallout) return;
@@ -252,6 +259,40 @@
     if (paintingsTotalEl) {
       paintingsTotalEl.textContent = total === 1 ? '1 painting' : total + ' paintings';
     }
+
+    var discsTotal = Number(summary.discsTotal || 0);
+    var discsYours = Number(summary.discsYours || 0);
+    if (discsBadge) {
+      discsBadge.textContent = discsTotal + ' total';
+      discsBadge.className = 'pr-badge is-linked';
+    }
+    if (discsYoursEl) {
+      discsYoursEl.textContent = discsYours === 1 ? '1 disc' : discsYours + ' discs';
+    }
+    if (discsTotalEl) {
+      discsTotalEl.textContent = discsTotal === 1 ? '1 disc' : discsTotal + ' discs';
+    }
+
+    var hornsTotal = Number(summary.hornsTotal || 0);
+    var hornsYours = Number(summary.hornsYours || 0);
+    if (hornsBadge) {
+      hornsBadge.textContent = hornsTotal + ' total';
+      hornsBadge.className = 'pr-badge is-linked';
+    }
+    if (hornsYoursEl) {
+      hornsYoursEl.textContent = hornsYours === 1 ? '1 horn' : hornsYours + ' horns';
+    }
+    if (audioPackSizeEl) {
+      var usedBytes = Number(summary.audioPackBytes || 0);
+      var limitBytes = Number(summary.audioPackLimitBytes || 262144000);
+      var usedMb = (usedBytes / (1024 * 1024)).toFixed(1);
+      var limitMb = Math.round(limitBytes / (1024 * 1024));
+      audioPackSizeEl.textContent =
+        usedMb + ' / ' + limitMb + ' MB' + (summary.audioPackExceeds ? ' (Manual download)' : '');
+    }
+    if (audioPackDlEl) {
+      audioPackDlEl.hidden = !summary.audioPackExceeds;
+    }
   }
 
   async function fetchIdentitySafe() {
@@ -315,6 +356,9 @@
     var viewer = (data && data.viewer) || {};
     var profile = (data && data.profile) || {};
     var paintings = (data && data.paintings) || {};
+    var musicDiscs = (data && data.musicDiscs) || {};
+    var goatHorns = (data && data.goatHorns) || {};
+    var audioPack = (data && data.audioPack) || {};
     var resolvedEmail = (viewer.email || identity.email || '').trim().toLowerCase();
     var resolvedName = identity.name || viewer.name || resolvedEmail || 'Signed-in Member';
 
@@ -327,6 +371,13 @@
       bedrockGamertag: profile.bedrockFloodgateUuid ? (profile.bedrockGamertag || profile.bedrockFloodgateUuid) : '',
       paintingsTotal: Number(paintings.total || 0),
       paintingsYours: Number(paintings.yours || 0),
+      discsTotal: Number(musicDiscs.total || 0),
+      discsYours: Number(musicDiscs.yours || 0),
+      hornsTotal: Number(goatHorns.total || 0),
+      hornsYours: Number(goatHorns.yours || 0),
+      audioPackBytes: Math.max(Number(audioPack.releaseZipBytes || 0), Number(audioPack.sourceAudioBytes || 0)),
+      audioPackLimitBytes: Number(audioPack.limitBytes || 262144000),
+      audioPackExceeds: Boolean(audioPack.exceedsServerLimit),
       ts: Date.now()
     };
 

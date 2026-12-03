@@ -1,6 +1,7 @@
 import { timingSafeStringEqual } from "./auth";
+import { getAudioPackStatus, syncAudioCatalogFromGithub } from "./audio-github";
 import { syncPaintingsCatalogFromGithub } from "./github";
-import { HttpError, PlayerProfile, ViewerInfo, WhitelistEntry } from "./types";
+import { AudioPackStatus, HttpError, PlayerProfile, ViewerInfo, WhitelistEntry } from "./types";
 
 interface ProfileRow {
   id: string;
@@ -286,10 +287,13 @@ export async function getDashboardSummary(env: Env, viewer: ViewerInfo): Promise
   viewer: ViewerInfo;
   profile: PlayerProfile;
   paintings: { total: number; yours: number };
+  musicDiscs: { total: number; yours: number };
+  goatHorns: { total: number; yours: number };
+  audioPack: AudioPackStatus;
 }> {
   const db = requireDb(env);
 
-  const [profileRow, countsRow] = await Promise.all([
+  const [profileRow, countsRow, discCountsRow, hornCountsRow, releaseExistsRow] = await Promise.all([
     db.prepare("SELECT * FROM player_profiles WHERE email = ?").bind(viewer.email).first<ProfileRow>(),
     db
       .prepare(
@@ -307,22 +311,95 @@ export async function getDashboardSummary(env: Env, viewer: ViewerInfo): Promise
         }
         throw err;
       }),
+    db
+      .prepare(
+        `SELECT
+          COUNT(*) AS total,
+          COALESCE(SUM(CASE WHEN LOWER(submitted_by) = LOWER(?) THEN 1 ELSE 0 END), 0) AS yours
+         FROM music_discs`,
+      )
+      .bind(viewer.email)
+      .first<{ total: number; yours: number }>()
+      .catch((err) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/no such table:\s*music_discs/i.test(msg)) {
+          return null;
+        }
+        throw err;
+      }),
+    db
+      .prepare(
+        `SELECT
+          COUNT(*) AS total,
+          COALESCE(SUM(CASE WHEN LOWER(submitted_by) = LOWER(?) THEN 1 ELSE 0 END), 0) AS yours
+         FROM goat_horns`,
+      )
+      .bind(viewer.email)
+      .first<{ total: number; yours: number }>()
+      .catch((err) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/no such table:\s*goat_horns/i.test(msg)) {
+          return null;
+        }
+        throw err;
+      }),
+    db
+      .prepare("SELECT repo FROM pack_releases WHERE repo = ?")
+      .bind(env.AUDIO_GITHUB_REPO || "audio-pack")
+      .first<{ repo: string }>()
+      .catch((err) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/no such table:\s*pack_releases/i.test(msg)) {
+          return { repo: "__missing__" };
+        }
+        throw err;
+      }),
   ]);
 
   let total = Number(countsRow?.total || 0);
   let yours = Number(countsRow?.yours || 0);
+  const viewerEmail = viewer.email.toLowerCase();
 
   if (total === 0 && (env.GITHUB_TOKEN || "").trim()) {
     const synced = await syncPaintingsCatalogFromGithub(env);
     total = synced.length;
-    const viewerEmail = viewer.email.toLowerCase();
     yours = synced.filter((r) => (r.submitted_by || "").toLowerCase() === viewerEmail).length;
   }
+
+  let discTotal = Number(discCountsRow?.total || 0);
+  let discYours = Number(discCountsRow?.yours || 0);
+  let hornTotal = Number(hornCountsRow?.total || 0);
+  let hornYours = Number(hornCountsRow?.yours || 0);
+
+  const audioTablesReady = discCountsRow !== null && hornCountsRow !== null;
+  const shouldInitialAudioSync =
+    audioTablesReady &&
+    !releaseExistsRow &&
+    discTotal === 0 &&
+    hornTotal === 0 &&
+    (env.GITHUB_TOKEN || "").trim();
+
+  if (shouldInitialAudioSync) {
+    try {
+      const syncedAudio = await syncAudioCatalogFromGithub(env);
+      discTotal = syncedAudio.discs.length;
+      discYours = syncedAudio.discs.filter((r) => (r.submitted_by || "").toLowerCase() === viewerEmail).length;
+      hornTotal = syncedAudio.horns.length;
+      hornYours = syncedAudio.horns.filter((r) => (r.submitted_by || "").toLowerCase() === viewerEmail).length;
+    } catch {
+      // Leave zeros if audio-pack/resource-pack audio tree isn't initialized yet
+    }
+  }
+
+  const audioPack = await getAudioPackStatus(env);
 
   return {
     viewer,
     profile: profileRow ? mapProfileRow(profileRow) : emptyProfile(viewer.email),
     paintings: { total, yours },
+    musicDiscs: { total: discTotal, yours: discYours },
+    goatHorns: { total: hornTotal, yours: hornYours },
+    audioPack,
   };
 }
 

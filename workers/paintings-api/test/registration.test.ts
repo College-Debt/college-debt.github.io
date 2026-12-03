@@ -112,7 +112,7 @@ afterEach(() => {
 describe("Floodgate UUID and name formatting", () => {
   it("converts decimal Xbox XUID to zero-padded Floodgate UUID", () => {
     expect(xuidToFloodgateUuid("2535432196048835")).toBe("00000000-0000-0000-0009-01f64f65c7c3");
-    expect(formatFloodgateName("Cool Gamer", { FLOODGATE_USERNAME_PREFIX: ".", FLOODGATE_REPLACE_SPACES: "true" })).toBe(
+    expect(formatFloodgateName("stampylongnose", { FLOODGATE_USERNAME_PREFIX: ".", FLOODGATE_REPLACE_SPACES: "true" })).toBe(
       ".Cool_Gamer",
     );
   });
@@ -134,7 +134,7 @@ describe("Unified profile registration & whitelist API", () => {
         return Response.json({ id: "853c80ef3c3749fdaa49938b674adae6", name: "jeb_" });
       }
       if (url === "https://api.geysermc.org/v2/xbox/xuid/Cool%20Gamer") {
-        return Response.json({ xuid: 2535432196048835, gamertag: "Cool Gamer" });
+        return Response.json({ xuid: 2535432196048835, gamertag: "stampylongnose" });
       }
       throw new Error(`Unexpected fetch: ${url}`);
     });
@@ -163,7 +163,7 @@ describe("Unified profile registration & whitelist API", () => {
       new Request("https://collegedebt.app/api/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": memberJwt },
-        body: JSON.stringify({ javaUsername: "Notch", bedrockGamertag: "Cool Gamer" }),
+        body: JSON.stringify({ javaUsername: "Notch", bedrockGamertag: "stampylongnose" }),
       }),
       makeTestEnv(),
       ctx1,
@@ -191,7 +191,7 @@ describe("Unified profile registration & whitelist API", () => {
     expect(editRes.status).toBe(200);
     const editBody = (await editRes.json()) as { profile: { javaName: string; bedrockGamertag: string } };
     expect(editBody.profile.javaName).toBe("jeb_");
-    expect(editBody.profile.bedrockGamertag).toBe("Cool Gamer");
+    expect(editBody.profile.bedrockGamertag).toBe("stampylongnose");
 
     // 3. Whitelist feed requires Bearer token
     const ctxUnauth = createExecutionContext();

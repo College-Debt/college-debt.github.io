@@ -1,4 +1,18 @@
 import {
+  GitTreeEntry,
+  TreeUpdateItem,
+  assertValidSlug,
+  commitTreeUpdate as commitRepoTreeUpdate,
+  componentText,
+  createBlobBase64,
+  dispatchWorkflow,
+  getBranchHeadAndTree as getRepoHeadAndTree,
+  readBlobJson as readRepoBlobJson,
+  resourceRepoTarget,
+  sanitizeSlug,
+  withCommitRetry,
+} from "./github-core";
+import {
   MAX_BATCH_BYTES,
   MAX_BATCH_ITEMS,
   decodeBase64Strict,
@@ -18,20 +32,6 @@ const RECIPE_DIR = "data-pack/data/cdsmp/recipe/painting_variant";
 const PLACEABLE_PATH = "data-pack/data/minecraft/tags/painting_variant/placeable.json";
 const SUBMISSION_DIR = ".submission_state";
 const DEFAULT_AUTHOR = "College Debt SMP";
-const SLUG_PATTERN = /^[a-z0-9_.\-]{1,64}$/;
-
-interface GitTreeEntry {
-  path: string;
-  mode: string;
-  type: "blob" | "tree" | "commit";
-  sha: string;
-}
-
-interface GitTreeResponse {
-  sha: string;
-  tree: GitTreeEntry[];
-  truncated?: boolean;
-}
 
 interface SubmissionStateFile {
   variants?: string[];
@@ -56,28 +56,7 @@ interface PlaceableTagJson {
   values?: string[];
 }
 
-export function sanitizeSlug(raw: string): string {
-  const s = String(raw || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "_")
-    .replace(/[^a-z0-9_.\-]/g, "")
-    .replace(/^[_\.\-]+|[_\.\-]+$/g, "");
-  return s || "unnamed";
-}
-
-export function assertValidSlug(slug: string): string {
-  if (!SLUG_PATTERN.test(slug) || slug === "." || slug === "..") {
-    throw new HttpError(400, "Invalid painting slug.");
-  }
-  return slug;
-}
-
-function componentText(val: string | { text?: string } | undefined, fallback: string): string {
-  if (typeof val === "string") return val;
-  if (val && typeof val === "object" && typeof val.text === "string") return val.text;
-  return fallback;
-}
+export { sanitizeSlug, assertValidSlug };
 
 export function buildVariantJson(slug: string, width: number, height: number, title: string, author: string) {
   return {
@@ -103,74 +82,10 @@ export function buildStonecutterRecipe(slug: string) {
   };
 }
 
-function decodeGitBlobUtf8(base64Content: string): string {
-  const cleaned = base64Content.replace(/\s+/g, "");
-  const binary = atob(cleaned);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new TextDecoder().decode(bytes);
-}
-
-async function githubFetch<T>(
-  env: Env,
-  path: string,
-  init: RequestInit = {},
-): Promise<T> {
-  const token = (env.GITHUB_TOKEN || "").trim();
-  if (!token) {
-    throw new HttpError(503, "Worker GITHUB_TOKEN secret has not been configured yet.");
-  }
-
-  const url = `https://api.github.com${path}`;
-  const res = await fetch(url, {
-    ...init,
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${token}`,
-      "User-Agent": "cdsmp-paintings-api/1.0",
-      "X-GitHub-Api-Version": "2022-11-28",
-      ...(init.headers || {}),
-    },
-  });
-
-  if (res.status === 204) {
-    return undefined as T;
-  }
-
-  const text = await res.text();
-  let json: unknown = null;
-  if (text) {
-    try {
-      json = JSON.parse(text);
-    } catch {
-      json = { message: text };
-    }
-  }
-
-  if (!res.ok) {
-    const ghMsg =
-      json && typeof json === "object" && "message" in json && typeof (json as { message?: unknown }).message === "string"
-        ? (json as { message: string }).message
-        : `GitHub API error (${res.status})`;
-    if (res.status === 409 || res.status === 422) {
-      throw new HttpError(res.status, ghMsg);
-    }
-    if (res.status === 404) {
-      throw new HttpError(404, ghMsg);
-    }
-    throw new HttpError(502, `GitHub API error: ${ghMsg}`);
-  }
-
-  return json as T;
-}
-
 function repoBase(env: Env): { owner: string; repo: string; branch: string; workflow: string } {
+  const target = resourceRepoTarget(env);
   return {
-    owner: env.GITHUB_OWNER || "College-Debt",
-    repo: env.GITHUB_REPO || "resource-pack",
-    branch: env.GITHUB_BRANCH || "main",
+    ...target,
     workflow: env.RELEASE_WORKFLOW_FILE || "release.yml",
   };
 }
@@ -180,40 +95,11 @@ async function getBranchHeadAndTree(env: Env): Promise<{
   baseTreeSha: string;
   tree: GitTreeEntry[];
 }> {
-  const { owner, repo, branch } = repoBase(env);
-  const ref = await githubFetch<{ object: { sha: string } }>(
-    env,
-    `/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`,
-  );
-  const headCommitSha = ref.object.sha;
-  const commit = await githubFetch<{ tree: { sha: string } }>(
-    env,
-    `/repos/${owner}/${repo}/git/commits/${headCommitSha}`,
-  );
-  const baseTreeSha = commit.tree.sha;
-  const treeRes = await githubFetch<GitTreeResponse>(
-    env,
-    `/repos/${owner}/${repo}/git/trees/${baseTreeSha}?recursive=1`,
-  );
-  return {
-    headCommitSha,
-    baseTreeSha,
-    tree: Array.isArray(treeRes.tree) ? treeRes.tree : [],
-  };
+  return getRepoHeadAndTree(env, resourceRepoTarget(env));
 }
 
 async function readBlobJson<T>(env: Env, sha: string): Promise<T | null> {
-  const { owner, repo } = repoBase(env);
-  const blob = await githubFetch<{ content?: string }>(
-    env,
-    `/repos/${owner}/${repo}/git/blobs/${sha}`,
-  );
-  if (!blob.content) return null;
-  try {
-    return JSON.parse(decodeGitBlobUtf8(blob.content)) as T;
-  } catch {
-    return null;
-  }
+  return readRepoBlobJson<T>(env, resourceRepoTarget(env), sha);
 }
 
 async function readSubmissionStates(
@@ -248,17 +134,7 @@ function mapSubmittersBySlug(
 }
 
 export async function dispatchReleaseWorkflow(env: Env): Promise<string> {
-  const { owner, repo, branch, workflow } = repoBase(env);
-  await githubFetch<void>(
-    env,
-    `/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflow)}/dispatches`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ref: branch }),
-    },
-  );
-  return `https://github.com/${owner}/${repo}/actions/workflows/${workflow}`;
+  return dispatchWorkflow(env, resourceRepoTarget(env), env.RELEASE_WORKFLOW_FILE || "release.yml");
 }
 
 async function commitTreeUpdate(
@@ -266,67 +142,9 @@ async function commitTreeUpdate(
   baseTreeSha: string,
   parentCommitSha: string,
   message: string,
-  treeUpdates: Array<{
-    path: string;
-    mode: "100644";
-    type: "blob";
-    sha?: string | null;
-    content?: string;
-  }>,
+  treeUpdates: TreeUpdateItem[],
 ): Promise<string> {
-  const { owner, repo, branch } = repoBase(env);
-  const createdTree = await githubFetch<{ sha: string }>(
-    env,
-    `/repos/${owner}/${repo}/git/trees`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        base_tree: baseTreeSha,
-        tree: treeUpdates,
-      }),
-    },
-  );
-  const createdCommit = await githubFetch<{ sha: string }>(
-    env,
-    `/repos/${owner}/${repo}/git/commits`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message,
-        tree: createdTree.sha,
-        parents: [parentCommitSha],
-      }),
-    },
-  );
-  await githubFetch(
-    env,
-    `/repos/${owner}/${repo}/git/refs/heads/${encodeURIComponent(branch)}`,
-    {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sha: createdCommit.sha,
-        force: false,
-      }),
-    },
-  );
-  return createdCommit.sha;
-}
-
-async function withCommitRetry<T>(fn: () => Promise<T>): Promise<T> {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      return await fn();
-    } catch (err) {
-      if (attempt < 2 && err instanceof HttpError && (err.status === 409 || err.status === 422)) {
-        continue;
-      }
-      throw err;
-    }
-  }
-  throw new HttpError(409, "Concurrent update conflict; please retry.");
+  return commitRepoTreeUpdate(env, resourceRepoTarget(env), baseTreeSha, parentCommitSha, message, treeUpdates);
 }
 
 export async function listPaintings(
@@ -582,18 +400,11 @@ export async function publishPaintings(
     };
   });
 
-  const { owner, repo } = repoBase(env);
+  const resTarget = resourceRepoTarget(env);
 
   // Create PNG blobs once outside the ref-retry loop
   const pngBlobShas = await Promise.all(
-    validated.map(async (item) => {
-      const created = await githubFetch<{ sha: string }>(env, `/repos/${owner}/${repo}/git/blobs`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: item.pngBase64, encoding: "base64" }),
-      });
-      return created.sha;
-    }),
+    validated.map((item) => createBlobBase64(env, resTarget, item.pngBase64)),
   );
 
   return withCommitRetry(async () => {

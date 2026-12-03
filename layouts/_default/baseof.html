@@ -42,6 +42,7 @@
 	<link rel="stylesheet" href="/css/paintings.css">
 	<link rel="stylesheet" href="/css/profile-registration.css">
 	<link rel="stylesheet" href="/css/account-dashboard.css">
+	<link rel="stylesheet" href="/css/audio-studio.css">
 	{{ end }}
 	{{ if eq .Type "galleria" }}
 	<link rel="stylesheet" href="/css/galleria.css">
@@ -77,6 +78,14 @@
 	<script src="/js/account-dashboard.js"></script>
 		{{ if eq .Params.account_view "paintings" }}
 		<script src="/js/paintings.js"></script>
+		{{ else if eq .Params.account_view "music-discs" }}
+		<script src="/vendor/wasm-media-encoders/WasmMediaEncoder.min.js"></script>
+		<script src="/js/audio-studio.js"></script>
+		<script src="/js/music-discs.js"></script>
+		{{ else if eq .Params.account_view "goat-horns" }}
+		<script src="/vendor/wasm-media-encoders/WasmMediaEncoder.min.js"></script>
+		<script src="/js/audio-studio.js"></script>
+		<script src="/js/goat-horns.js"></script>
 		{{ else if eq .Params.account_view "profile-registration" }}
 		<script src="/js/profile-registration.js"></script>
 		{{ end }}

@@ -27,6 +27,18 @@
       "zone_id": "9ab076285b2a595d61a337c3521943db"
     },
     {
+      "pattern": "collegedebt.app/api/music-discs*",
+      "zone_id": "9ab076285b2a595d61a337c3521943db"
+    },
+    {
+      "pattern": "collegedebt.app/api/goat-horns*",
+      "zone_id": "9ab076285b2a595d61a337c3521943db"
+    },
+    {
+      "pattern": "collegedebt.app/api/audio-pack*",
+      "zone_id": "9ab076285b2a595d61a337c3521943db"
+    },
+    {
       "pattern": "collegedebt.app/api/whitelist.json",
       "zone_id": "9ab076285b2a595d61a337c3521943db"
     }
@@ -54,6 +66,13 @@
     "GITHUB_OWNER": "College-Debt",
     "GITHUB_REPO": "resource-pack",
     "GITHUB_BRANCH": "main",
+    "AUDIO_GITHUB_REPO": "audio-pack",
+    "AUDIO_RELEASE_WORKFLOW_FILE": "release.yml",
+    "AUDIO_DISC_MAX_BYTES": "10485760",
+    "AUDIO_HORN_MAX_BYTES": "524288",
+    "AUDIO_DISC_MAX_SECONDS": "360",
+    "AUDIO_HORN_MAX_SECONDS": "10",
+    "AUDIO_PACK_LIMIT_BYTES": "262144000",
     "CF_ACCESS_TEAM_DOMAIN": "collegedebt.cloudflareaccess.com",
     "POLICY_AUD": "2051652d444da71fea7faab6b6ae9f73738d9bc1440e196c103b9743633c4ee1",
     "RELEASE_WORKFLOW_FILE": "release.yml",

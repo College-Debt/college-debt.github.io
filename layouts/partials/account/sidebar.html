@@ -42,6 +42,28 @@
           </a>
         </div>
       </li>
+      <li>
+        {{- $mdActive := eq $currentRel "/account/music-discs/" -}}
+        <div class="wiki-nav-row{{ if $mdActive }} is-active{{ end }}">
+          <a href="/account/music-discs/" class="wiki-nav-item{{ if $mdActive }} is-active{{ end }}"{{ if $mdActive }} aria-current="page"{{ end }}>
+            <span class="wiki-item-icon">
+              {{ partial "wiki/icon.html" (dict "icon" "compact-disc") }}
+            </span>
+            <span class="wiki-nav-title">Custom Music Discs</span>
+          </a>
+        </div>
+      </li>
+      <li>
+        {{- $ghActive := eq $currentRel "/account/goat-horns/" -}}
+        <div class="wiki-nav-row{{ if $ghActive }} is-active{{ end }}">
+          <a href="/account/goat-horns/" class="wiki-nav-item{{ if $ghActive }} is-active{{ end }}"{{ if $ghActive }} aria-current="page"{{ end }}>
+            <span class="wiki-item-icon">
+              {{ partial "wiki/icon.html" (dict "icon" "bullhorn") }}
+            </span>
+            <span class="wiki-nav-title">Custom Goat Horns</span>
+          </a>
+        </div>
+      </li>
     </ul>
   </section>
 </aside>

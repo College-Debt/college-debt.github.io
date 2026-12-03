@@ -7,6 +7,21 @@ wiki_group: "College Debt SMP"
 nested: true
 ---
 
+College Debt SMP supports two ways to bring custom audio into the game: **native Music Discs & Goat Horns** published through the website (no voice chat mod required), and live **`audioplayer`** uploads via Simple Voice Chat.
+
+## Native Custom Music Discs & Goat Horns (Web Studio)
+
+Players signed in with their **College Debt Microsoft account** can trim, normalize, and publish custom audio straight from [My College Debt](/account/):
+
+* **[Custom Music Discs](/account/music-discs/):** Upload audio up to **6 minutes**, trim start/end points, adjust loudness, and pick a custom center label color. In-game, place any vanilla music disc into a **Stonecutter** to craft your custom disc. Native discs support jukebox redstone comparators, hopper ejection, and dancing parrots/allays.
+* **[Custom Goat Horns](/account/goat-horns/):** Upload clips up to **10 seconds**, configure blow cooldown and audible range (`64`, `128`, or `256` blocks), and craft in-game by placing a **Goat Horn** into a **Stonecutter**.
+
+{{< hint "info" >}}
+Newly published or deleted tracks require a server restart (and updated resource packs) to become playable in-game. If the separate audio pack grows past Minecraft's 250 MB server-push limit, a banner on the studio pages and [My College Debt](/account/) will link you directly to the [manual Audio Pack download](/api/audio-pack/download) to enable in your client Resource Packs menu.
+{{< /hint >}}
+
+## Audioplayer (Simple Voice Chat)
+
 {{< hint "info" >}}
 This feature requires the use of the Simple Voice Chat mod
 {{< /hint >}}

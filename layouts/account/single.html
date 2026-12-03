@@ -6,6 +6,10 @@
       <div class="pt-main account-content-pane">
         {{- if eq .Params.account_view "paintings" -}}
           {{ partial "account/paintings_studio.html" . }}
+        {{- else if eq .Params.account_view "music-discs" -}}
+          {{ partial "account/music_discs_studio.html" . }}
+        {{- else if eq .Params.account_view "goat-horns" -}}
+          {{ partial "account/goat_horns_studio.html" . }}
         {{- else if eq .Params.account_view "profile-registration" -}}
           {{ partial "account/profile_registration.html" . }}
         {{- else -}}
