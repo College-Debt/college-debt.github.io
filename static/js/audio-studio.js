@@ -4,6 +4,8 @@
   var OGG_WASM_URL = '/vendor/wasm-media-encoders/ogg.wasm';
   var IDENTITY_URL = '/cdn-cgi/access/get-identity';
   var cachedOggEncoderPromise = null;
+  var activeDropdownClose = null;
+  var dropdownGlobalBound = false;
 
   function formatBytes(bytes) {
     var n = Number(bytes) || 0;
@@ -141,7 +143,7 @@
     return state;
   }
 
-  function initTabs(tabBtns, panels) {
+  function initTabs(tabBtns, panels, onTabActivate) {
     function activate(idx) {
       tabBtns.forEach(function (btn, i) {
         var active = i === idx;
@@ -150,6 +152,9 @@
         btn.setAttribute('tabindex', active ? '0' : '-1');
         if (panels[i]) panels[i].hidden = !active;
       });
+      if (typeof onTabActivate === 'function') {
+        onTabActivate(idx);
+      }
     }
 
     tabBtns.forEach(function (btn, idx) {
@@ -171,6 +176,368 @@
     });
 
     return { activate: activate };
+  }
+
+  /* --- Site-Themed Custom Dropdown (.pt-dropdown from paintings.js) --- */
+  function ensureDropdownGlobalListeners() {
+    if (dropdownGlobalBound) return;
+    dropdownGlobalBound = true;
+    document.addEventListener('click', function (e) {
+      if (activeDropdownClose && !(e.target && e.target.closest && e.target.closest('.pt-dropdown.is-open'))) {
+        activeDropdownClose(false);
+      }
+    });
+  }
+
+  function createDropdown(opts) {
+    ensureDropdownGlobalListeners();
+
+    var root = document.createElement('div');
+    root.className = 'pt-dropdown';
+
+    var menuId = opts.id + '-menu';
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.id = opts.id;
+    trigger.className = 'pt-dropdown-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', menuId);
+    if (opts.labelId) {
+      trigger.setAttribute('aria-labelledby', opts.labelId + ' ' + opts.id);
+    }
+
+    var labelSpan = document.createElement('span');
+    labelSpan.className = 'pt-dropdown-label';
+    trigger.appendChild(labelSpan);
+
+    var chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chevron.setAttribute('class', 'pt-dropdown-chevron');
+    chevron.setAttribute('width', '16');
+    chevron.setAttribute('height', '16');
+    chevron.setAttribute('viewBox', '0 0 24 24');
+    chevron.setAttribute('fill', 'none');
+    chevron.setAttribute('stroke', 'currentColor');
+    chevron.setAttribute('stroke-width', '2.4');
+    chevron.setAttribute('stroke-linecap', 'round');
+    chevron.setAttribute('stroke-linejoin', 'round');
+    chevron.setAttribute('aria-hidden', 'true');
+    var chevPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    chevPoly.setAttribute('points', '6 9 12 15 18 9');
+    chevron.appendChild(chevPoly);
+    trigger.appendChild(chevron);
+
+    var menu = document.createElement('ul');
+    menu.id = menuId;
+    menu.className = 'pt-dropdown-menu';
+    menu.setAttribute('role', 'listbox');
+    if (opts.labelId) {
+      menu.setAttribute('aria-labelledby', opts.labelId);
+    }
+    menu.tabIndex = -1;
+    menu.hidden = true;
+
+    root.appendChild(trigger);
+    root.appendChild(menu);
+
+    var currentOptions = [];
+    var currentValue = '';
+    var activeIndex = -1;
+    var optionEls = [];
+
+    function syncTriggerLabel() {
+      var found = currentOptions.find(function (o) { return o.value === currentValue; }) || currentOptions[0];
+      labelSpan.textContent = found ? found.label : '';
+    }
+
+    function setActiveIndex(idx) {
+      if (!optionEls.length) {
+        activeIndex = -1;
+        return;
+      }
+      var nextIdx = Math.max(0, Math.min(optionEls.length - 1, idx));
+      activeIndex = nextIdx;
+      optionEls.forEach(function (li, i) {
+        li.classList.toggle('is-active', i === nextIdx);
+      });
+      var target = optionEls[nextIdx];
+      if (target && typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function closeMenu(restoreFocus) {
+      if (!root.classList.contains('is-open')) return;
+      root.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      menu.hidden = true;
+      optionEls.forEach(function (li) { li.classList.remove('is-active'); });
+      if (activeDropdownClose === closeMenu) {
+        activeDropdownClose = null;
+      }
+      if (restoreFocus) {
+        trigger.focus();
+      }
+    }
+
+    function openMenu(focusMenu) {
+      if (activeDropdownClose && activeDropdownClose !== closeMenu) {
+        activeDropdownClose(false);
+      }
+      root.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      menu.hidden = false;
+      activeDropdownClose = closeMenu;
+      var selIdx = currentOptions.findIndex(function (o) { return o.value === currentValue; });
+      setActiveIndex(selIdx >= 0 ? selIdx : 0);
+      if (focusMenu) {
+        menu.focus({ preventScroll: true });
+      }
+    }
+
+    function selectValue(nextVal, triggerChange, restoreFocus) {
+      currentValue = String(nextVal);
+      optionEls.forEach(function (li, i) {
+        var matched = currentOptions[i] && currentOptions[i].value === currentValue;
+        li.classList.toggle('is-selected', matched);
+        li.setAttribute('aria-selected', matched ? 'true' : 'false');
+      });
+      syncTriggerLabel();
+      closeMenu(restoreFocus);
+      if (triggerChange && typeof opts.onChange === 'function') {
+        opts.onChange(currentValue);
+      }
+    }
+
+    function renderOptions(newOpts, nextVal) {
+      currentOptions = Array.isArray(newOpts)
+        ? newOpts.map(function (o) { return { value: String(o.value), label: String(o.label) }; })
+        : [];
+      if (nextVal !== undefined && nextVal !== null) {
+        currentValue = String(nextVal);
+      } else if (currentOptions.length && !currentOptions.some(function (o) { return o.value === currentValue; })) {
+        currentValue = currentOptions[0].value;
+      }
+
+      menu.innerHTML = '';
+      optionEls = [];
+      currentOptions.forEach(function (o) {
+        var li = document.createElement('li');
+        li.className = 'pt-dropdown-option' + (o.value === currentValue ? ' is-selected' : '');
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', o.value === currentValue ? 'true' : 'false');
+        li.setAttribute('data-value', o.value);
+
+        var textSpan = document.createElement('span');
+        textSpan.className = 'pt-dropdown-option-text';
+        textSpan.textContent = o.label;
+
+        var check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        check.setAttribute('class', 'pt-dropdown-option-check');
+        check.setAttribute('width', '14');
+        check.setAttribute('height', '14');
+        check.setAttribute('viewBox', '0 0 24 24');
+        check.setAttribute('fill', 'none');
+        check.setAttribute('stroke', 'currentColor');
+        check.setAttribute('stroke-width', '2.5');
+        check.setAttribute('stroke-linecap', 'round');
+        check.setAttribute('stroke-linejoin', 'round');
+        check.setAttribute('aria-hidden', 'true');
+        var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        poly.setAttribute('points', '20 6 9 17 4 12');
+        check.appendChild(poly);
+
+        li.appendChild(textSpan);
+        li.appendChild(check);
+        li.addEventListener('click', function (e) {
+          e.stopPropagation();
+          selectValue(o.value, true, false);
+        });
+        menu.appendChild(li);
+        optionEls.push(li);
+      });
+      syncTriggerLabel();
+    }
+
+    trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (root.classList.contains('is-open')) {
+        closeMenu(false);
+      } else {
+        openMenu(false);
+      }
+    });
+
+    trigger.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        openMenu(true);
+      } else if (e.key === 'Escape' && root.classList.contains('is-open')) {
+        e.preventDefault();
+        closeMenu(true);
+      }
+    });
+
+    menu.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeMenu(true);
+      } else if (e.key === 'Tab') {
+        closeMenu(false);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveIndex(activeIndex + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveIndex(activeIndex - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setActiveIndex(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setActiveIndex(optionEls.length - 1);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (activeIndex >= 0 && currentOptions[activeIndex]) {
+          selectValue(currentOptions[activeIndex].value, true, true);
+        }
+      }
+    });
+
+    renderOptions(opts.options || [], opts.value);
+
+    return {
+      el: root,
+      trigger: trigger,
+      menu: menu,
+      getValue: function () { return currentValue; },
+      setValue: function (val) { selectValue(val, false, false); },
+      setOptions: renderOptions
+    };
+  }
+
+  /* --- Site-Themed Increment/Decrement Stepper (.pt-stepper from paintings.js) --- */
+  function createStepper(opts) {
+    var min = typeof opts.min === 'number' ? opts.min : 0;
+    var max = typeof opts.max === 'number' ? opts.max : 100;
+    var step = typeof opts.step === 'number' && opts.step > 0 ? opts.step : 1;
+    var decimals = typeof opts.decimals === 'number' ? opts.decimals : 0;
+    var suffix = opts.suffix || '';
+    var editable = Boolean(opts.editable);
+    var value = typeof opts.value === 'number' ? opts.value : min;
+
+    function clampAndRound(raw) {
+      var n = Number(raw);
+      if (!Number.isFinite(n)) n = value;
+      n = Math.max(min, Math.min(max, n));
+      var factor = Math.pow(10, decimals);
+      return Math.round(n * factor) / factor;
+    }
+
+    var box = document.createElement('div');
+    box.className = 'pt-stepper' + (opts.fullWidth ? ' au-stepper-full' : '') + (opts.wide ? ' au-stepper-wide' : '');
+    box.setAttribute('role', 'group');
+    if (opts.labelId) {
+      box.setAttribute('aria-labelledby', opts.labelId);
+    } else if (opts.label) {
+      box.setAttribute('aria-label', opts.label);
+    }
+
+    var decBtn = document.createElement('button');
+    decBtn.type = 'button';
+    decBtn.className = 'pt-stepper-btn';
+    decBtn.textContent = '\u2212';
+    decBtn.setAttribute('aria-label', 'Decrease ' + (opts.label || 'value').toLowerCase());
+
+    var valDisplay;
+    if (editable) {
+      valDisplay = document.createElement('input');
+      valDisplay.type = 'number';
+      valDisplay.className = 'au-stepper-input';
+      valDisplay.min = String(min);
+      valDisplay.max = String(max);
+      valDisplay.step = String(opts.inputStep || step);
+      if (opts.inputId) valDisplay.id = opts.inputId;
+      if (opts.labelId) valDisplay.setAttribute('aria-labelledby', opts.labelId);
+      else if (opts.label) valDisplay.setAttribute('aria-label', opts.label);
+    } else {
+      valDisplay = document.createElement('span');
+      valDisplay.className = 'pt-stepper-val';
+      if (opts.inputId) valDisplay.id = opts.inputId;
+    }
+
+    var incBtn = document.createElement('button');
+    incBtn.type = 'button';
+    incBtn.className = 'pt-stepper-btn';
+    incBtn.textContent = '+';
+    incBtn.setAttribute('aria-label', 'Increase ' + (opts.label || 'value').toLowerCase());
+
+    function renderValue(updateText) {
+      var formatted = decimals > 0 ? value.toFixed(decimals) : String(value);
+      if (editable) {
+        if (updateText !== false) {
+          valDisplay.value = formatted;
+        }
+      } else {
+        valDisplay.textContent = formatted + suffix;
+      }
+      decBtn.disabled = value <= min + 1e-6;
+      incBtn.disabled = value >= max - 1e-6;
+    }
+
+    function setValue(next, fireChange, updateText) {
+      value = clampAndRound(next);
+      renderValue(updateText);
+      if (fireChange && typeof opts.onChange === 'function') {
+        opts.onChange(value);
+      }
+    }
+
+    decBtn.addEventListener('click', function () {
+      setValue(value - step, true, true);
+    });
+    incBtn.addEventListener('click', function () {
+      setValue(value + step, true, true);
+    });
+
+    if (editable) {
+      valDisplay.addEventListener('input', function () {
+        var parsed = parseFloat(valDisplay.value);
+        if (Number.isFinite(parsed)) {
+          value = clampAndRound(parsed);
+          decBtn.disabled = value <= min + 1e-6;
+          incBtn.disabled = value >= max - 1e-6;
+          if (typeof opts.onChange === 'function') {
+            opts.onChange(value);
+          }
+        }
+      });
+      valDisplay.addEventListener('change', function () {
+        setValue(parseFloat(valDisplay.value), true, true);
+      });
+    }
+
+    box.appendChild(decBtn);
+    box.appendChild(valDisplay);
+    box.appendChild(incBtn);
+    value = clampAndRound(value);
+    renderValue(true);
+
+    return {
+      el: box,
+      getValue: function () { return value; },
+      setValue: function (next) { setValue(next, false, true); },
+      setBounds: function (nextMin, nextMax) {
+        if (typeof nextMin === 'number') min = nextMin;
+        if (typeof nextMax === 'number') max = nextMax;
+        if (editable) {
+          valDisplay.min = String(min);
+          valDisplay.max = String(max);
+        }
+        value = clampAndRound(value);
+        renderValue(true);
+      }
+    };
   }
 
   async function getOggEncoder() {
@@ -228,25 +595,28 @@
 
   function createEditor(opts) {
     var canvas = opts.canvas;
-    var startInput = opts.startInput;
-    var endInput = opts.endInput;
+    var startMount = opts.startMount;
+    var endMount = opts.endMount;
     var volumeSlider = opts.volumeSlider;
     var volumeValEl = opts.volumeValEl;
     var normalizeCheck = opts.normalizeCheck;
     var fadeCheck = opts.fadeCheck;
     var monoCheck = opts.monoCheck;
     var playBtn = opts.playBtn;
+    var stopBtn = opts.stopBtn;
     var readoutEl = opts.readoutEl;
     var onChange = typeof opts.onChange === 'function' ? opts.onChange : function () {};
 
     var state = {
       maxSeconds: Number(opts.maxSeconds) || 360,
       maxBytes: Number(opts.maxBytes) || 10 * 1024 * 1024,
+      trimStep: typeof opts.trimStep === 'number' ? opts.trimStep : 1.0,
       forceMono: Boolean(opts.forceMono),
       vbrQuality: typeof opts.vbrQuality === 'number' ? opts.vbrQuality : 3.0,
       fileName: '',
       audioBuffer: null,
       peaks: null,
+      peakCount: 0,
       startSec: 0,
       endSec: 0,
       gainDb: 0,
@@ -254,37 +624,93 @@
       fadeEdges: true,
       mono: true,
       playing: false,
+      paused: false,
+      pauseSec: 0,
       playStartedAt: 0,
       playOffsetSec: 0,
-      playSource: null,
-      playCtx: null,
+      playNodes: null,
+      audioCtx: null,
       rafId: null,
+      stopTimerId: null,
       dragging: null
     };
+
+    var startStepper = null;
+    var endStepper = null;
+
+    function ensureAudioCtx() {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        throw new Error('Your browser does not support Web Audio.');
+      }
+      if (!state.audioCtx || state.audioCtx.state === 'closed') {
+        state.audioCtx = new AudioCtx();
+      }
+      return state.audioCtx;
+    }
 
     function getNormalizedGainLinear() {
       var userGain = Math.pow(10, state.gainDb / 20);
       if (!state.normalize || !state.audioBuffer) return userGain;
       var peak = computeBufferPeak(state.audioBuffer, state.startSec, state.endSec);
       if (peak <= 0.0001) return userGain;
-      // Target -1.0 dBFS (~0.891) before applying user gain adjustment
       return (0.891 / peak) * userGain;
     }
 
-    function stopPlayback() {
+    function clearPlaybackNodes() {
       if (state.rafId) {
         cancelAnimationFrame(state.rafId);
         state.rafId = null;
       }
-      if (state.playSource) {
-        try {
-          state.playSource.onended = null;
-          state.playSource.stop();
-        } catch (e) {}
-        state.playSource = null;
+      if (state.stopTimerId) {
+        clearTimeout(state.stopTimerId);
+        state.stopTimerId = null;
       }
+      if (state.playNodes && state.playNodes.source) {
+        var src = state.playNodes.source;
+        try {
+          src.onended = null;
+          src.stop(0);
+          src.disconnect();
+        } catch (e) {}
+        try {
+          state.playNodes.gain.disconnect();
+          state.playNodes.limiter.disconnect();
+        } catch (e) {}
+      }
+      state.playNodes = null;
+    }
+
+    function syncTransportButtons() {
+      if (playBtn) {
+        playBtn.disabled = !state.audioBuffer;
+        if (state.playing) playBtn.textContent = 'Pause';
+        else if (state.paused) playBtn.textContent = 'Resume';
+        else playBtn.textContent = 'Play';
+      }
+      if (stopBtn) {
+        stopBtn.disabled = !state.audioBuffer || (!state.playing && !state.paused);
+      }
+    }
+
+    function stopPlayback() {
+      clearPlaybackNodes();
       state.playing = false;
-      if (playBtn) playBtn.textContent = 'Preview Selection';
+      state.paused = false;
+      state.pauseSec = state.startSec;
+      syncTransportButtons();
+      drawWaveform();
+    }
+
+    function pausePlayback() {
+      if (!state.playing || !state.audioCtx) return;
+      var elapsed = Math.max(0, state.audioCtx.currentTime - state.playStartedAt);
+      var currentPos = Math.min(state.endSec, Math.max(state.startSec, state.playOffsetSec + elapsed));
+      clearPlaybackNodes();
+      state.playing = false;
+      state.paused = true;
+      state.pauseSec = currentPos;
+      syncTransportButtons();
       drawWaveform();
     }
 
@@ -293,8 +719,8 @@
     }
 
     function updateReadout() {
-      if (startInput) startInput.value = state.startSec.toFixed(1);
-      if (endInput) endInput.value = state.endSec.toFixed(1);
+      if (startStepper) startStepper.setValue(state.startSec);
+      if (endStepper) endStepper.setValue(state.endSec);
       if (volumeValEl) volumeValEl.textContent = (state.gainDb > 0 ? '+' : '') + state.gainDb.toFixed(1) + ' dB';
       if (!readoutEl) return;
 
@@ -309,7 +735,9 @@
         formatDuration(state.startSec) +
         '</strong> &ndash; <strong>' +
         formatDuration(state.endSec) +
-        '</strong></span>' +
+        '</strong> (Total: ' +
+        formatDuration(state.audioBuffer.duration) +
+        ')</span>' +
         '<span class="' +
         (over ? 'is-over-limit' : '') +
         '">Duration: <strong>' +
@@ -322,123 +750,104 @@
     function drawWaveform() {
       if (!canvas) return;
       var rect = canvas.getBoundingClientRect();
-      var w = Math.max(300, Math.round(rect.width || canvas.clientWidth || 600));
-      var h = 132;
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+      var cssW = Math.max(280, Math.round(rect.width || canvas.clientWidth || 600));
+      var cssH = 132;
+      var dpr = Math.min(3, window.devicePixelRatio || 1);
+      var targetW = Math.round(cssW * dpr);
+      var targetH = Math.round(cssH * dpr);
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
       }
+
+      if (state.audioBuffer) {
+        var desiredBuckets = Math.max(120, Math.min(480, Math.floor(cssW / 3)));
+        if (!state.peaks || state.peakCount !== desiredBuckets) {
+          state.peaks = computePeaks(state.audioBuffer, desiredBuckets);
+          state.peakCount = desiredBuckets;
+        }
+      }
+
       var ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, w, h);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
 
       if (!state.audioBuffer || !state.peaks) {
-        ctx.fillStyle = 'rgba(128,128,128,0.12)';
-        ctx.fillRect(0, h / 2 - 1, w, 2);
+        ctx.fillStyle = 'rgba(128,128,128,0.16)';
+        ctx.fillRect(0, Math.floor(cssH / 2), cssW, 1);
         return;
       }
 
       var totalDur = state.audioBuffer.duration || 1;
-      var startX = (state.startSec / totalDur) * w;
-      var endX = (state.endSec / totalDur) * w;
+      var startX = Math.round((state.startSec / totalDur) * cssW);
+      var endX = Math.round((state.endSec / totalDur) * cssW);
       var gainScale = Math.min(2.2, Math.max(0.25, getNormalizedGainLinear()));
-      var mid = h / 2;
+      var mid = cssH / 2;
 
       // Dim excluded trim regions
       ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
-      ctx.fillRect(0, 0, startX, h);
-      ctx.fillRect(endX, 0, w - endX, h);
+      if (startX > 0) ctx.fillRect(0, 0, startX, cssH);
+      if (endX < cssW) ctx.fillRect(endX, 0, cssW - endX, cssH);
+
+      // Subtle center baseline
+      ctx.fillStyle = 'rgba(128, 128, 128, 0.18)';
+      ctx.fillRect(0, Math.floor(mid), cssW, 1);
 
       var accent = getComputedStyle(document.documentElement).getPropertyValue('--brand-accent').trim() || '#0a4651';
       var barCount = state.peaks.length;
-      var barW = w / barCount;
+      var slotW = cssW / barCount;
+      var barW = Math.max(1, Math.floor(slotW - 1));
 
       for (var i = 0; i < barCount; i++) {
-        var x = i * barW;
+        var x = Math.round(i * slotW);
         var inSelection = x >= startX && x <= endX;
         var amp = Math.min(1, state.peaks[i] * gainScale);
-        var barH = Math.max(2, amp * (h - 20));
+        var barH = Math.max(2, Math.round(amp * (cssH - 20)));
+        if (barH % 2 !== 0) barH += 1;
         ctx.fillStyle = inSelection ? accent : 'rgba(128, 128, 128, 0.45)';
-        ctx.fillRect(x, mid - barH / 2, Math.max(1, barW - 0.5), barH);
+        ctx.fillRect(x, Math.round(mid - barH / 2), barW, barH);
       }
 
-      // Start & End handles
+      // Crisp 2px Start & End trim handles
       ctx.fillStyle = '#d97706';
-      ctx.fillRect(Math.max(0, startX - 2), 0, 4, h);
-      ctx.fillRect(Math.min(w - 4, endX - 2), 0, 4, h);
+      ctx.fillRect(Math.max(0, startX - 1), 0, 2, cssH);
+      ctx.fillRect(Math.min(cssW - 2, endX - 1), 0, 2, cssH);
 
-      // Playhead
-      if (state.playing && state.playCtx) {
-        var elapsed = state.playCtx.currentTime - state.playStartedAt;
-        var curSec = state.playOffsetSec + elapsed;
-        if (curSec >= state.startSec && curSec <= state.endSec) {
-          var px = (curSec / totalDur) * w;
-          ctx.fillStyle = '#dc2626';
-          ctx.fillRect(px - 1, 0, 2, h);
-        }
+      // Playhead (active or paused)
+      var playSec = null;
+      if (state.playing && state.audioCtx) {
+        playSec = state.playOffsetSec + Math.max(0, state.audioCtx.currentTime - state.playStartedAt);
+      } else if (state.paused) {
+        playSec = state.pauseSec;
+      }
+      if (playSec !== null && playSec >= state.startSec && playSec <= state.endSec) {
+        var px = Math.round((playSec / totalDur) * cssW);
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(Math.max(0, Math.min(cssW - 2, px - 1)), 0, 2, cssH);
       }
     }
 
-    function setTrimRange(nextStart, nextEnd) {
+    async function startFromPosition(offsetSec) {
       if (!state.audioBuffer) return;
-      var total = state.audioBuffer.duration;
-      var s = Math.max(0, Math.min(total - 0.1, Number(nextStart) || 0));
-      var e = Math.max(s + 0.1, Math.min(total, Number(nextEnd) || total));
-      state.startSec = Math.round(s * 10) / 10;
-      state.endSec = Math.round(e * 10) / 10;
-      updateReadout();
-      drawWaveform();
-      onChange(getInfo());
-    }
-
-    async function loadFile(file) {
-      stopPlayback();
-      var AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) {
-        throw new Error('Your browser does not support Web Audio decoding.');
-      }
-      var actx = new AudioCtx();
-      try {
-        var buf = await file.arrayBuffer();
-        var decoded = await actx.decodeAudioData(buf);
-        state.fileName = file.name || 'audio';
-        state.audioBuffer = decoded;
-        state.peaks = computePeaks(decoded, 220);
-        state.startSec = 0;
-        state.endSec = Math.min(decoded.duration, state.maxSeconds);
-        state.gainDb = 0;
-        if (volumeSlider) volumeSlider.value = '0';
-        updateReadout();
-        drawWaveform();
-        onChange(getInfo());
-      } finally {
-        actx.close().catch(function () {});
-      }
-    }
-
-    async function togglePlayback() {
-      if (!state.audioBuffer) return;
-      if (state.playing) {
-        stopPlayback();
-        return;
+      var actx = ensureAudioCtx();
+      if (actx.state === 'suspended') {
+        await actx.resume();
       }
 
-      var AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!state.playCtx || state.playCtx.state === 'closed') {
-        state.playCtx = new AudioCtx();
-      }
-      if (state.playCtx.state === 'suspended') {
-        await state.playCtx.resume();
-      }
+      var bufDur = state.audioBuffer.duration;
+      var safeStart = Math.max(0, Math.min(bufDur - 0.02, offsetSec));
+      var safeEnd = Math.max(safeStart + 0.02, Math.min(bufDur, state.endSec));
+      var remaining = Math.max(0.02, safeEnd - safeStart);
 
-      var dur = getTrimDuration();
-      if (dur <= 0.05) return;
+      clearPlaybackNodes();
 
-      var source = state.playCtx.createBufferSource();
+      var source = actx.createBufferSource();
       source.buffer = state.audioBuffer;
-      var gain = state.playCtx.createGain();
+      var gain = actx.createGain();
       gain.gain.value = getNormalizedGainLinear();
 
-      var limiter = state.playCtx.createDynamicsCompressor();
+      var limiter = actx.createDynamicsCompressor();
       limiter.threshold.value = -1.5;
       limiter.ratio.value = 12;
       limiter.attack.value = 0.002;
@@ -446,27 +855,113 @@
 
       source.connect(gain);
       gain.connect(limiter);
-      limiter.connect(state.playCtx.destination);
+      limiter.connect(actx.destination);
 
-      state.playSource = source;
-      state.playStartedAt = state.playCtx.currentTime;
-      state.playOffsetSec = state.startSec;
+      state.playNodes = { source: source, gain: gain, limiter: limiter };
+      var startTime = actx.currentTime;
+      state.playStartedAt = startTime;
+      state.playOffsetSec = safeStart;
       state.playing = true;
-      if (playBtn) playBtn.textContent = 'Stop Preview';
+      state.paused = false;
+      syncTransportButtons();
 
       source.onended = function () {
-        if (state.playSource === source) {
+        if (state.playNodes && state.playNodes.source === source) {
           stopPlayback();
         }
       };
 
-      source.start(0, state.startSec, dur);
+      // Use 2-arg start(when, offset) + explicit stop(when + remaining) to avoid WebKit/Gecko 3-arg duration bugs
+      source.start(startTime, safeStart);
+      source.stop(startTime + remaining);
+
+      state.stopTimerId = setTimeout(function () {
+        if (state.playNodes && state.playNodes.source === source) {
+          stopPlayback();
+        }
+      }, Math.ceil(remaining * 1000) + 80);
+
       function tick() {
         if (!state.playing) return;
+        var elapsed = actx.currentTime - state.playStartedAt;
+        if (state.playOffsetSec + elapsed >= state.endSec + 0.03) {
+          stopPlayback();
+          return;
+        }
         drawWaveform();
         state.rafId = requestAnimationFrame(tick);
       }
       state.rafId = requestAnimationFrame(tick);
+    }
+
+    function setTrimRange(nextStart, nextEnd) {
+      if (!state.audioBuffer) return;
+      var prevStart = state.startSec;
+      var total = state.audioBuffer.duration;
+      var s = Math.max(0, Math.min(total - 0.1, Number(nextStart) || 0));
+      var e = Math.max(s + 0.1, Math.min(total, Number(nextEnd) || total));
+      state.startSec = Math.round(s * 10) / 10;
+      state.endSec = Math.round(e * 10) / 10;
+
+      if (startStepper) startStepper.setBounds(0, Math.max(0, state.endSec - 0.1));
+      if (endStepper) endStepper.setBounds(Math.min(total, state.startSec + 0.1), total);
+
+      if (state.paused) {
+        if (Math.abs(state.startSec - prevStart) > 0.001 || state.pauseSec < state.startSec || state.pauseSec >= state.endSec) {
+          state.pauseSec = state.startSec;
+        }
+      } else if (state.playing && state.audioCtx) {
+        var cur = state.playOffsetSec + (state.audioCtx.currentTime - state.playStartedAt);
+        if (Math.abs(state.startSec - prevStart) > 0.05 || cur < state.startSec) {
+          startFromPosition(state.startSec).catch(function () {});
+        } else if (cur >= state.endSec) {
+          stopPlayback();
+        } else {
+          // Reschedule stop for updated endSec without interrupting playback
+          startFromPosition(cur).catch(function () {});
+        }
+      } else {
+        state.pauseSec = state.startSec;
+      }
+
+      updateReadout();
+      drawWaveform();
+      onChange(getInfo());
+    }
+
+    async function loadFile(file) {
+      stopPlayback();
+      var actx = ensureAudioCtx();
+      var buf = await file.arrayBuffer();
+      var decoded = await actx.decodeAudioData(buf);
+      state.fileName = file.name || 'audio';
+      state.audioBuffer = decoded;
+      state.peaks = null;
+      state.peakCount = 0;
+      state.startSec = 0;
+      state.endSec = Math.round(Math.min(decoded.duration, state.maxSeconds) * 10) / 10;
+      state.pauseSec = 0;
+      state.gainDb = 0;
+      if (volumeSlider) volumeSlider.value = '0';
+      if (startStepper) startStepper.setBounds(0, Math.max(0, state.endSec - 0.1));
+      if (endStepper) endStepper.setBounds(0.1, decoded.duration);
+      updateReadout();
+      syncTransportButtons();
+      drawWaveform();
+      onChange(getInfo());
+    }
+
+    async function togglePlayPause() {
+      if (!state.audioBuffer) return;
+      if (state.playing) {
+        pausePlayback();
+        return;
+      }
+      var resumeFrom = state.paused ? state.pauseSec : state.startSec;
+      if (resumeFrom < state.startSec || resumeFrom >= state.endSec - 0.05) {
+        resumeFrom = state.startSec;
+      }
+      await startFromPosition(resumeFrom);
     }
 
     async function exportOggBlob(onProgress) {
@@ -596,7 +1091,46 @@
       drawWaveform();
     }
 
-    // Bind interactive waveform pointer dragging
+    if (startMount) {
+      startStepper = createStepper({
+        min: 0,
+        max: 3600,
+        step: state.trimStep,
+        inputStep: 0.1,
+        decimals: 1,
+        value: 0,
+        editable: true,
+        fullWidth: true,
+        inputId: opts.startInputId,
+        labelId: opts.startLabelId,
+        label: 'Start time in seconds',
+        onChange: function (val) {
+          setTrimRange(val, state.endSec);
+        }
+      });
+      startMount.appendChild(startStepper.el);
+    }
+
+    if (endMount) {
+      endStepper = createStepper({
+        min: 0.1,
+        max: 3600,
+        step: state.trimStep,
+        inputStep: 0.1,
+        decimals: 1,
+        value: 0,
+        editable: true,
+        fullWidth: true,
+        inputId: opts.endInputId,
+        labelId: opts.endLabelId,
+        label: 'End time in seconds',
+        onChange: function (val) {
+          setTrimRange(state.startSec, val);
+        }
+      });
+      endMount.appendChild(endStepper.el);
+    }
+
     if (canvas) {
       function secFromPointer(e) {
         var rect = canvas.getBoundingClientRect();
@@ -617,11 +1151,10 @@
         } else if (Math.abs(px - endPx) <= 14) {
           state.dragging = 'end';
         } else {
-          // Click closer handle
           state.dragging = Math.abs(px - startPx) < Math.abs(px - endPx) ? 'start' : 'end';
           var sec = secFromPointer(e);
-          if (state.dragging === 'start') setTrimRange(sec, state.endSec);
-          else setTrimRange(state.startSec, sec);
+          if (state.dragging === 'start') setTrimRange(Math.min(sec, state.endSec - 0.2), state.endSec);
+          else setTrimRange(state.startSec, Math.max(sec, state.startSec + 0.2));
         }
         canvas.setPointerCapture(e.pointerId);
       });
@@ -642,21 +1175,23 @@
       canvas.addEventListener('pointercancel', function () {
         state.dragging = null;
       });
+
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(function () {
+          drawWaveform();
+        });
+        ro.observe(canvas);
+      } else {
+        window.addEventListener('resize', drawWaveform);
+      }
     }
 
-    if (startInput) {
-      startInput.addEventListener('change', function () {
-        setTrimRange(parseFloat(startInput.value), state.endSec);
-      });
-    }
-    if (endInput) {
-      endInput.addEventListener('change', function () {
-        setTrimRange(state.startSec, parseFloat(endInput.value));
-      });
-    }
     if (volumeSlider) {
       volumeSlider.addEventListener('input', function () {
         state.gainDb = parseFloat(volumeSlider.value) || 0;
+        if (state.playNodes && state.audioCtx) {
+          state.playNodes.gain.gain.setValueAtTime(getNormalizedGainLinear(), state.audioCtx.currentTime);
+        }
         updateReadout();
         drawWaveform();
       });
@@ -664,6 +1199,9 @@
     if (normalizeCheck) {
       normalizeCheck.addEventListener('change', function () {
         state.normalize = Boolean(normalizeCheck.checked);
+        if (state.playNodes && state.audioCtx) {
+          state.playNodes.gain.gain.setValueAtTime(getNormalizedGainLinear(), state.audioCtx.currentTime);
+        }
         drawWaveform();
       });
     }
@@ -679,11 +1217,17 @@
     }
     if (playBtn) {
       playBtn.addEventListener('click', function () {
-        togglePlayback().catch(function () {});
+        togglePlayPause().catch(function () {});
+      });
+    }
+    if (stopBtn) {
+      stopBtn.addEventListener('click', function () {
+        stopPlayback();
       });
     }
 
     updateReadout();
+    syncTransportButtons();
 
     return {
       loadFile: loadFile,
@@ -712,6 +1256,8 @@
     renderPackBanner: renderPackBanner,
     checkIdentity: checkIdentity,
     initTabs: initTabs,
+    createDropdown: createDropdown,
+    createStepper: createStepper,
     createEditor: createEditor,
     resetInlineAudioPlayers: resetInlineAudioPlayers
   };

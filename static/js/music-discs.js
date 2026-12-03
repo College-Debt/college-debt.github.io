@@ -4,46 +4,67 @@
   var studio = window.__cdAudioStudio;
   if (!studio) return;
 
-  var DISC_SWATCHES = [
-    { label: '13 Gold', hex: '#e6c838' },
-    { label: 'Cat Green', hex: '#55ff55' },
-    { label: 'Blocks Coral', hex: '#e06452' },
-    { label: 'Chirp Crimson', hex: '#b82525' },
-    { label: 'Far Lime', hex: '#8de048' },
-    { label: 'Mall Lavender', hex: '#b67ae6' },
-    { label: 'Mellohi Magenta', hex: '#db58b8' },
-    { label: 'Strad Ivory', hex: '#e8e8e0' },
-    { label: 'Ward Teal', hex: '#288f8f' },
-    { label: 'Otherside Cyan', hex: '#2dc9c9' },
-    { label: 'Pigstep Amber', hex: '#f08c28' },
-    { label: 'Creator Copper', hex: '#48b89f' }
+  /* Exact 16x16 pixel map matched to vanilla Minecraft music disc */
+  var VANILLA_DISC_ROWS = [
+    '................',
+    '................',
+    '................',
+    '.....AAAAA......',
+    '..AAABBBBBAAA...',
+    '.ABBBBCBCCBBBA..',
+    'ABBCCBLLLBBCBBA.',
+    'ABCBBLLDLLBBCBA.',
+    'ABBCBBLLLBCCBBA.',
+    'ADBBBCCBCBBBBDA.',
+    '.EDDDBBBBBDDDE..',
+    '..EEEDDDDDEEE...',
+    '.....EEEEE......',
+    '................',
+    '................',
+    '................'
   ];
 
-  var DISC_ROWS = {
-    3: [5, 9],
-    4: [2, 12],
-    5: [1, 13],
-    6: [0, 14],
-    7: [0, 14],
-    8: [0, 14],
-    9: [0, 14],
-    10: [1, 13],
-    11: [2, 12],
-    12: [5, 9]
+  var VANILLA_PALETTE = {
+    A: '#212121',
+    B: '#3f3f3f',
+    C: '#505050',
+    D: '#262626',
+    E: '#111111'
   };
 
-  var LABEL_SHADES = {
-    '6,6': 1.0,
-    '7,6': 0.96,
-    '8,6': 0.88,
-    '5,7': 1.0,
-    '6,7': 0.92,
-    '8,7': 0.82,
-    '9,7': 0.76,
-    '6,8': 0.86,
-    '7,8': 0.78,
-    '8,8': 0.7
-  };
+  function hslToHex(h, s, l) {
+    var sNorm = s / 100;
+    var lNorm = l / 100;
+    var c = (1 - Math.abs(2 * lNorm - 1)) * sNorm;
+    var x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    var m = lNorm - c / 2;
+    var r = 0;
+    var g = 0;
+    var b = 0;
+    if (h < 60) { r = c; g = x; b = 0; }
+    else if (h < 120) { r = x; g = c; b = 0; }
+    else if (h < 180) { r = 0; g = c; b = x; }
+    else if (h < 240) { r = 0; g = x; b = c; }
+    else if (h < 300) { r = x; g = 0; b = c; }
+    else { r = c; g = 0; b = x; }
+    function toHex(v) {
+      return Math.round((v + m) * 255).toString(16).padStart(2, '0');
+    }
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  function generateRandomPresets(count) {
+    var n = count || 8;
+    var baseHue = Math.floor(Math.random() * 360);
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var hue = (baseHue + i * (360 / n) + (Math.random() * 20 - 10) + 360) % 360;
+      var sat = 65 + Math.floor(Math.random() * 26);
+      var light = 48 + Math.floor(Math.random() * 18);
+      out.push(hslToHex(hue, sat, light));
+    }
+    return out;
+  }
 
   function intToHex(colorInt) {
     var clamped = Math.max(0, Math.min(0xffffff, Number(colorInt) || 0xffffff));
@@ -65,43 +86,20 @@
     ctx.clearRect(0, 0, size, size);
 
     var hex = normalizeHex(hexColor, '#55ff55');
-    var lr = parseInt(hex.slice(1, 3), 16);
-    var lg = parseInt(hex.slice(3, 5), 16);
-    var lb = parseInt(hex.slice(5, 7), 16);
+    var lr = Math.round((parseInt(hex.slice(1, 3), 16) * 0xfc) / 255);
+    var lg = Math.round((parseInt(hex.slice(3, 5), 16) * 0xfc) / 255);
+    var lb = Math.round((parseInt(hex.slice(5, 7), 16) * 0xfc) / 255);
+    var labelFill = 'rgb(' + lr + ',' + lg + ',' + lb + ')';
 
-    Object.keys(DISC_ROWS).forEach(function (yKey) {
-      var y = parseInt(yKey, 10);
-      var bounds = DISC_ROWS[yKey];
-      for (var x = bounds[0]; x <= bounds[1]; x++) {
-        if (x === 7 && y === 7) continue;
-        var key = x + ',' + y;
-        if (Object.prototype.hasOwnProperty.call(LABEL_SHADES, key)) {
-          var shade = LABEL_SHADES[key];
-          ctx.fillStyle =
-            'rgb(' +
-            Math.round(lr * shade) +
-            ',' +
-            Math.round(lg * shade) +
-            ',' +
-            Math.round(lb * shade) +
-            ')';
-          ctx.fillRect(x * px, y * px, px, px);
-          continue;
-        }
-        var isOuter =
-          y === 3 ||
-          y === 12 ||
-          x === bounds[0] ||
-          x === bounds[1] ||
-          ((y === 4 || y === 11) && (x <= 4 || x >= 10)) ||
-          ((y === 5 || y === 10) && (x === 1 || x === 13));
-        if (isOuter) ctx.fillStyle = '#18181e';
-        else if (x + y === 8 || x + y === 9 || x + y === 19 || x + y === 20) ctx.fillStyle = '#40404c';
-        else if (x + y === 10 || x + y === 11 || x + y === 17 || x + y === 18) ctx.fillStyle = '#2e2e38';
-        else ctx.fillStyle = '#22222a';
+    for (var y = 0; y < 16; y++) {
+      var row = VANILLA_DISC_ROWS[y];
+      for (var x = 0; x < 16; x++) {
+        var ch = row.charAt(x);
+        if (ch === '.') continue;
+        ctx.fillStyle = ch === 'L' ? labelFill : VANILLA_PALETTE[ch];
         ctx.fillRect(x * px, y * px, px, px);
       }
-    });
+    }
   }
 
   var els = {
@@ -120,15 +118,16 @@
     publishForm: document.getElementById('md-publish-form'),
     titleInput: document.getElementById('md-title-input'),
     artistInput: document.getElementById('md-artist-input'),
-    comparatorInput: document.getElementById('md-comparator-input'),
+    comparatorMount: document.getElementById('md-comparator-mount'),
     discPreview: document.getElementById('md-disc-preview'),
     swatchGrid: document.getElementById('md-swatch-grid'),
     colorPicker: document.getElementById('md-color-picker'),
     colorHex: document.getElementById('md-color-hex'),
+    shuffleColorsBtn: document.getElementById('md-shuffle-colors'),
     publishBtn: document.getElementById('md-publish-btn'),
     studioBanner: document.getElementById('md-studio-banner'),
     librarySearch: document.getElementById('md-library-search'),
-    libraryFilter: document.getElementById('md-library-filter'),
+    libraryFilterMount: document.getElementById('md-library-filter-mount'),
     libraryRefresh: document.getElementById('md-library-refresh'),
     libraryBanner: document.getElementById('md-library-banner'),
     libraryGrid: document.getElementById('md-library-grid')
@@ -136,11 +135,15 @@
 
   if (!els.dropzone) return;
 
+  var randomPresets = generateRandomPresets(8);
+
   var appState = {
     identity: { authenticated: false, email: '', name: '', isAdmin: false },
     discs: [],
     limits: { discMaxBytes: 10485760, discMaxSeconds: 360, packLimitBytes: 262144000 },
-    selectedColor: '#55ff55',
+    selectedColor: randomPresets[0],
+    comparatorOutput: 15,
+    filterMode: 'all',
     editingSlug: null,
     confirmDeleteSlug: null,
     busy: false
@@ -148,6 +151,24 @@
 
   function announce(text) {
     if (els.srStatus) els.srStatus.textContent = text;
+  }
+
+  function renderSwatches() {
+    if (!els.swatchGrid) return;
+    els.swatchGrid.innerHTML = '';
+    randomPresets.forEach(function (hex, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'au-swatch-btn' + (hex === appState.selectedColor ? ' is-active' : '');
+      btn.style.backgroundColor = hex;
+      btn.title = 'Preset ' + (idx + 1) + ' (' + hex + ')';
+      btn.setAttribute('aria-label', 'Preset color ' + (idx + 1) + ' (' + hex + ')');
+      btn.dataset.hex = hex;
+      btn.addEventListener('click', function () {
+        setDiscColor(hex);
+      });
+      els.swatchGrid.appendChild(btn);
+    });
   }
 
   function setDiscColor(hex) {
@@ -164,23 +185,16 @@
     }
   }
 
-  if (els.swatchGrid) {
-    DISC_SWATCHES.forEach(function (sw) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'au-swatch-btn';
-      btn.style.backgroundColor = sw.hex;
-      btn.title = sw.label;
-      btn.setAttribute('aria-label', sw.label + ' (' + sw.hex + ')');
-      btn.dataset.hex = sw.hex.toLowerCase();
-      btn.addEventListener('click', function () {
-        setDiscColor(sw.hex);
-      });
-      els.swatchGrid.appendChild(btn);
+  renderSwatches();
+  setDiscColor(appState.selectedColor);
+
+  if (els.shuffleColorsBtn) {
+    els.shuffleColorsBtn.addEventListener('click', function () {
+      randomPresets = generateRandomPresets(8);
+      renderSwatches();
+      setDiscColor(randomPresets[0]);
     });
   }
-  setDiscColor('#55ff55');
-
   if (els.colorPicker) {
     els.colorPicker.addEventListener('input', function () {
       setDiscColor(els.colorPicker.value);
@@ -192,16 +206,56 @@
     });
   }
 
+  var comparatorStepper = null;
+  if (els.comparatorMount) {
+    comparatorStepper = studio.createStepper({
+      min: 0,
+      max: 15,
+      step: 1,
+      decimals: 0,
+      value: appState.comparatorOutput,
+      labelId: 'md-comparator-label',
+      label: 'Redstone Comparator Output',
+      onChange: function (val) {
+        appState.comparatorOutput = val;
+      }
+    });
+    els.comparatorMount.appendChild(comparatorStepper.el);
+  }
+
+  if (els.libraryFilterMount) {
+    var filterDropdown = studio.createDropdown({
+      id: 'md-library-filter',
+      labelId: 'md-library-filter-label',
+      value: 'all',
+      options: [
+        { value: 'all', label: 'All discs' },
+        { value: 'mine', label: 'My discs' }
+      ],
+      onChange: function (val) {
+        appState.filterMode = val;
+        renderLibrary();
+      }
+    });
+    els.libraryFilterMount.appendChild(filterDropdown.el);
+  }
+
   var editor = studio.createEditor({
     canvas: document.getElementById('md-waveform-canvas'),
-    startInput: document.getElementById('md-start-sec'),
-    endInput: document.getElementById('md-end-sec'),
+    startMount: document.getElementById('md-start-mount'),
+    endMount: document.getElementById('md-end-mount'),
+    startInputId: 'md-start-sec',
+    endInputId: 'md-end-sec',
+    startLabelId: 'md-start-label',
+    endLabelId: 'md-end-label',
+    trimStep: 1.0,
     volumeSlider: document.getElementById('md-volume-slider'),
     volumeValEl: document.getElementById('md-volume-val'),
     normalizeCheck: document.getElementById('md-normalize-check'),
     fadeCheck: document.getElementById('md-fade-check'),
     monoCheck: document.getElementById('md-mono-check'),
     playBtn: document.getElementById('md-play-btn'),
+    stopBtn: document.getElementById('md-stop-btn'),
     readoutEl: document.getElementById('md-trim-readout'),
     maxSeconds: appState.limits.discMaxSeconds,
     maxBytes: appState.limits.discMaxBytes,
@@ -214,7 +268,13 @@
     }
   });
 
-  studio.initTabs([els.tabStudio, els.tabLibrary], [els.panelStudio, els.panelLibrary]);
+  studio.initTabs([els.tabStudio, els.tabLibrary], [els.panelStudio, els.panelLibrary], function (idx) {
+    if (idx === 0) {
+      requestAnimationFrame(function () {
+        editor.drawWaveform();
+      });
+    }
+  });
 
   function applyLimitsAndPack(data) {
     if (data && data.limits) {
@@ -241,8 +301,8 @@
     if (!file) return;
     studio.showBanner(els.studioBanner, '', 'Decoding audio in your browser...');
     try {
-      await editor.loadFile(file);
       if (els.editorLayout) els.editorLayout.hidden = false;
+      await editor.loadFile(file);
       var baseName = (file.name || 'custom_disc').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
       if (els.titleInput && !els.titleInput.value.trim()) {
         els.titleInput.value = baseName.slice(0, 64);
@@ -298,13 +358,9 @@
 
       var title = (els.titleInput ? els.titleInput.value : '').trim();
       var artist = (els.artistInput ? els.artistInput.value : '').trim();
-      var comparatorOutput = parseInt(els.comparatorInput ? els.comparatorInput.value : '15', 10);
+      var comparatorOutput = comparatorStepper ? comparatorStepper.getValue() : appState.comparatorOutput;
       if (!title) {
         studio.showBanner(els.studioBanner, 'error', 'Enter a track title before publishing.');
-        return;
-      }
-      if (!Number.isInteger(comparatorOutput) || comparatorOutput < 0 || comparatorOutput > 15) {
-        studio.showBanner(els.studioBanner, 'error', 'Comparator output must be an integer between 0 and 15.');
         return;
       }
 
@@ -365,7 +421,7 @@
   function renderLibrary() {
     if (!els.libraryGrid) return;
     var query = (els.librarySearch ? els.librarySearch.value : '').trim().toLowerCase();
-    var mode = els.libraryFilter ? els.libraryFilter.value : 'all';
+    var mode = appState.filterMode;
 
     var filtered = appState.discs.filter(function (d) {
       if (mode === 'mine' && d.submittedBy !== appState.identity.email) return false;
@@ -463,14 +519,14 @@
 
           var row2 = document.createElement('div');
           row2.className = 'au-color-row';
-          var eComp = document.createElement('input');
-          eComp.type = 'number';
-          eComp.className = 'pt-input';
-          eComp.min = '0';
-          eComp.max = '15';
-          eComp.value = String(disc.comparatorOutput);
-          eComp.style.maxWidth = '5.5rem';
-          eComp.setAttribute('aria-label', 'Comparator output');
+          var eCompStepper = studio.createStepper({
+            min: 0,
+            max: 15,
+            step: 1,
+            decimals: 0,
+            value: disc.comparatorOutput,
+            label: 'Comparator output'
+          });
 
           var eColor = document.createElement('input');
           eColor.type = 'color';
@@ -478,7 +534,7 @@
           eColor.value = intToHex(disc.discColor);
           eColor.setAttribute('aria-label', 'Disc center color');
 
-          row2.appendChild(eComp);
+          row2.appendChild(eCompStepper.el);
           row2.appendChild(eColor);
 
           var btns = document.createElement('div');
@@ -514,7 +570,7 @@
                 body: JSON.stringify({
                   title: eTitle.value.trim(),
                   artist: eArtist.value.trim(),
-                  comparatorOutput: parseInt(eComp.value, 10),
+                  comparatorOutput: eCompStepper.getValue(),
                   discColor: eColor.value
                 })
               });
@@ -625,7 +681,6 @@
   }
 
   if (els.librarySearch) els.librarySearch.addEventListener('input', renderLibrary);
-  if (els.libraryFilter) els.libraryFilter.addEventListener('change', renderLibrary);
   if (els.libraryRefresh) {
     els.libraryRefresh.addEventListener('click', function () {
       loadDiscs(true);

@@ -61,17 +61,18 @@
           <div class="au-trim-readout" id="gh-trim-readout"></div>
 
           <div class="au-transport-row">
-            <button type="button" class="pt-btn" id="gh-play-btn">Preview Selection</button>
+            <button type="button" class="pt-btn pt-btn-primary" id="gh-play-btn" disabled>Play</button>
+            <button type="button" class="pt-btn" id="gh-stop-btn" disabled>Stop</button>
           </div>
 
           <div class="au-trim-inputs">
             <div class="au-field">
-              <label for="gh-start-sec">Start (seconds)</label>
-              <input type="number" id="gh-start-sec" class="pt-input" min="0" step="0.1" value="0.0">
+              <label id="gh-start-label" for="gh-start-sec">Start (seconds)</label>
+              <div id="gh-start-mount"></div>
             </div>
             <div class="au-field">
-              <label for="gh-end-sec">End (seconds)</label>
-              <input type="number" id="gh-end-sec" class="pt-input" min="0.1" step="0.1" value="0.0">
+              <label id="gh-end-label" for="gh-end-sec">End (seconds)</label>
+              <div id="gh-end-mount"></div>
             </div>
           </div>
 
@@ -105,17 +106,13 @@
               <input type="text" id="gh-title-input" class="pt-input" maxlength="64" required placeholder="e.g. Battle Cry">
             </div>
             <div class="au-field">
-              <label for="gh-cooldown-input">Cooldown / Blow Duration (seconds)</label>
-              <input type="number" id="gh-cooldown-input" class="pt-input" min="0.5" max="30" step="0.5" value="7.0">
+              <span class="au-field-label" id="gh-cooldown-label">Cooldown / Blow Duration</span>
+              <div id="gh-cooldown-mount"></div>
               <span class="au-field-hint">Vanilla goat horns use a 7.0s cooldown.</span>
             </div>
             <div class="au-field">
-              <label for="gh-range-select">Audible Range</label>
-              <select id="gh-range-select" class="pt-select">
-                <option value="64">Short (64 blocks)</option>
-                <option value="128">Medium (128 blocks)</option>
-                <option value="256" selected>Vanilla (256 blocks)</option>
-              </select>
+              <span class="au-field-label" id="gh-range-label">Audible Range</span>
+              <div id="gh-range-mount"></div>
             </div>
           </div>
 
@@ -136,11 +133,8 @@
           <input type="search" id="gh-library-search" class="pt-input" placeholder="Search by horn name or uploader...">
         </div>
         <div class="pt-gallery-filter-wrap">
-          <label for="gh-library-filter" class="sr-only">Filter ownership</label>
-          <select id="gh-library-filter" class="pt-select">
-            <option value="all">All horns</option>
-            <option value="mine">My horns</option>
-          </select>
+          <span id="gh-library-filter-label" class="sr-only">Filter ownership</span>
+          <div id="gh-library-filter-mount"></div>
         </div>
         <button type="button" class="pt-btn" id="gh-library-refresh">Refresh</button>
       </div>

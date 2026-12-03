@@ -4,6 +4,12 @@
   var studio = window.__cdAudioStudio;
   if (!studio) return;
 
+  var RANGE_OPTIONS = [
+    { value: '64', label: 'Short (64 blocks)' },
+    { value: '128', label: 'Medium (128 blocks)' },
+    { value: '256', label: 'Vanilla (256 blocks)' }
+  ];
+
   var els = {
     sessionCallout: document.getElementById('gh-session-callout'),
     packBanner: document.getElementById('gh-pack-banner'),
@@ -19,12 +25,12 @@
     editorLayout: document.getElementById('gh-editor-layout'),
     publishForm: document.getElementById('gh-publish-form'),
     titleInput: document.getElementById('gh-title-input'),
-    cooldownInput: document.getElementById('gh-cooldown-input'),
-    rangeSelect: document.getElementById('gh-range-select'),
+    cooldownMount: document.getElementById('gh-cooldown-mount'),
+    rangeMount: document.getElementById('gh-range-mount'),
     publishBtn: document.getElementById('gh-publish-btn'),
     studioBanner: document.getElementById('gh-studio-banner'),
     librarySearch: document.getElementById('gh-library-search'),
-    libraryFilter: document.getElementById('gh-library-filter'),
+    libraryFilterMount: document.getElementById('gh-library-filter-mount'),
     libraryRefresh: document.getElementById('gh-library-refresh'),
     libraryBanner: document.getElementById('gh-library-banner'),
     libraryGrid: document.getElementById('gh-library-grid')
@@ -36,6 +42,9 @@
     identity: { authenticated: false, email: '', name: '', isAdmin: false },
     horns: [],
     limits: { hornMaxBytes: 524288, hornMaxSeconds: 10, packLimitBytes: 262144000 },
+    useDuration: 7.0,
+    range: '256',
+    filterMode: 'all',
     editingSlug: null,
     confirmDeleteSlug: null,
     busy: false
@@ -45,15 +54,70 @@
     if (els.srStatus) els.srStatus.textContent = text;
   }
 
+  var cooldownStepper = null;
+  if (els.cooldownMount) {
+    cooldownStepper = studio.createStepper({
+      min: 0.5,
+      max: 30.0,
+      step: 0.5,
+      decimals: 1,
+      suffix: 's',
+      wide: true,
+      value: appState.useDuration,
+      labelId: 'gh-cooldown-label',
+      label: 'Cooldown duration',
+      onChange: function (val) {
+        appState.useDuration = val;
+      }
+    });
+    els.cooldownMount.appendChild(cooldownStepper.el);
+  }
+
+  if (els.rangeMount) {
+    var rangeDropdown = studio.createDropdown({
+      id: 'gh-range-select',
+      labelId: 'gh-range-label',
+      value: appState.range,
+      options: RANGE_OPTIONS,
+      onChange: function (val) {
+        appState.range = val;
+      }
+    });
+    els.rangeMount.appendChild(rangeDropdown.el);
+  }
+
+  if (els.libraryFilterMount) {
+    var filterDropdown = studio.createDropdown({
+      id: 'gh-library-filter',
+      labelId: 'gh-library-filter-label',
+      value: 'all',
+      options: [
+        { value: 'all', label: 'All horns' },
+        { value: 'mine', label: 'My horns' }
+      ],
+      onChange: function (val) {
+        appState.filterMode = val;
+        renderLibrary();
+      }
+    });
+    els.libraryFilterMount.appendChild(filterDropdown.el);
+  }
+
   var editor = studio.createEditor({
     canvas: document.getElementById('gh-waveform-canvas'),
-    startInput: document.getElementById('gh-start-sec'),
-    endInput: document.getElementById('gh-end-sec'),
+    startMount: document.getElementById('gh-start-mount'),
+    endMount: document.getElementById('gh-end-mount'),
+    startInputId: 'gh-start-sec',
+    endInputId: 'gh-end-sec',
+    startLabelId: 'gh-start-label',
+    endLabelId: 'gh-end-label',
+    trimStep: 0.2,
     volumeSlider: document.getElementById('gh-volume-slider'),
     volumeValEl: document.getElementById('gh-volume-val'),
     normalizeCheck: document.getElementById('gh-normalize-check'),
     fadeCheck: document.getElementById('gh-fade-check'),
     playBtn: document.getElementById('gh-play-btn'),
+    stopBtn: document.getElementById('gh-stop-btn'),
     readoutEl: document.getElementById('gh-trim-readout'),
     maxSeconds: appState.limits.hornMaxSeconds,
     maxBytes: appState.limits.hornMaxBytes,
@@ -66,7 +130,13 @@
     }
   });
 
-  studio.initTabs([els.tabStudio, els.tabLibrary], [els.panelStudio, els.panelLibrary]);
+  studio.initTabs([els.tabStudio, els.tabLibrary], [els.panelStudio, els.panelLibrary], function (idx) {
+    if (idx === 0) {
+      requestAnimationFrame(function () {
+        editor.drawWaveform();
+      });
+    }
+  });
 
   function applyLimitsAndPack(data) {
     if (data && data.limits) {
@@ -93,8 +163,8 @@
     if (!file) return;
     studio.showBanner(els.studioBanner, '', 'Decoding audio in your browser...');
     try {
-      await editor.loadFile(file);
       if (els.editorLayout) els.editorLayout.hidden = false;
+      await editor.loadFile(file);
       var baseName = (file.name || 'custom_horn').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
       if (els.titleInput && !els.titleInput.value.trim()) {
         els.titleInput.value = baseName.slice(0, 64);
@@ -146,8 +216,8 @@
       }
 
       var title = (els.titleInput ? els.titleInput.value : '').trim();
-      var useDuration = parseFloat(els.cooldownInput ? els.cooldownInput.value : '7.0');
-      var range = parseFloat(els.rangeSelect ? els.rangeSelect.value : '256');
+      var useDuration = cooldownStepper ? cooldownStepper.getValue() : appState.useDuration;
+      var range = parseFloat(appState.range);
       if (!title) {
         studio.showBanner(els.studioBanner, 'error', 'Enter a horn call name before publishing.');
         return;
@@ -209,7 +279,7 @@
   function renderLibrary() {
     if (!els.libraryGrid) return;
     var query = (els.librarySearch ? els.librarySearch.value : '').trim().toLowerCase();
-    var mode = els.libraryFilter ? els.libraryFilter.value : 'all';
+    var mode = appState.filterMode;
 
     var filtered = appState.horns.filter(function (h) {
       if (mode === 'mine' && h.submittedBy !== appState.identity.email) return false;
@@ -301,32 +371,29 @@
           row2.className = 'au-trim-inputs';
           row2.style.marginTop = '0';
 
-          var eCooldown = document.createElement('input');
-          eCooldown.type = 'number';
-          eCooldown.className = 'pt-input';
-          eCooldown.min = '0.5';
-          eCooldown.max = '30';
-          eCooldown.step = '0.5';
-          eCooldown.value = String(horn.useDuration);
-          eCooldown.setAttribute('aria-label', 'Cooldown seconds');
-
-          var eRange = document.createElement('select');
-          eRange.className = 'pt-select';
-          eRange.setAttribute('aria-label', 'Audible range');
-          [
-            { val: '64', label: '64 blocks' },
-            { val: '128', label: '128 blocks' },
-            { val: '256', label: '256 blocks' }
-          ].forEach(function (opt) {
-            var o = document.createElement('option');
-            o.value = opt.val;
-            o.textContent = opt.label;
-            if (String(horn.range) === opt.val) o.selected = true;
-            eRange.appendChild(o);
+          var eCooldownStepper = studio.createStepper({
+            min: 0.5,
+            max: 30.0,
+            step: 0.5,
+            decimals: 1,
+            suffix: 's',
+            wide: true,
+            value: horn.useDuration,
+            label: 'Cooldown seconds'
           });
 
-          row2.appendChild(eCooldown);
-          row2.appendChild(eRange);
+          var eRangeDropdown = studio.createDropdown({
+            id: 'gh-edit-range-' + horn.slug,
+            value: String(horn.range),
+            options: [
+              { value: '64', label: '64 blocks' },
+              { value: '128', label: '128 blocks' },
+              { value: '256', label: '256 blocks' }
+            ]
+          });
+
+          row2.appendChild(eCooldownStepper.el);
+          row2.appendChild(eRangeDropdown.el);
 
           var btns = document.createElement('div');
           btns.className = 'au-lib-actions';
@@ -359,8 +426,8 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   title: eTitle.value.trim(),
-                  useDuration: parseFloat(eCooldown.value),
-                  range: parseFloat(eRange.value)
+                  useDuration: eCooldownStepper.getValue(),
+                  range: parseFloat(eRangeDropdown.getValue())
                 })
               });
               var body = await res.json().catch(function () { return {}; });
@@ -470,7 +537,6 @@
   }
 
   if (els.librarySearch) els.librarySearch.addEventListener('input', renderLibrary);
-  if (els.libraryFilter) els.libraryFilter.addEventListener('change', renderLibrary);
   if (els.libraryRefresh) {
     els.libraryRefresh.addEventListener('click', function () {
       loadHorns(true);

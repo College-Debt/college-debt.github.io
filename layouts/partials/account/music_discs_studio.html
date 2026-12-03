@@ -61,17 +61,18 @@
           <div class="au-trim-readout" id="md-trim-readout"></div>
 
           <div class="au-transport-row">
-            <button type="button" class="pt-btn" id="md-play-btn">Preview Selection</button>
+            <button type="button" class="pt-btn pt-btn-primary" id="md-play-btn" disabled>Play</button>
+            <button type="button" class="pt-btn" id="md-stop-btn" disabled>Stop</button>
           </div>
 
           <div class="au-trim-inputs">
             <div class="au-field">
-              <label for="md-start-sec">Start (seconds)</label>
-              <input type="number" id="md-start-sec" class="pt-input" min="0" step="0.1" value="0.0">
+              <label id="md-start-label" for="md-start-sec">Start (seconds)</label>
+              <div id="md-start-mount"></div>
             </div>
             <div class="au-field">
-              <label for="md-end-sec">End (seconds)</label>
-              <input type="number" id="md-end-sec" class="pt-input" min="0.1" step="0.1" value="0.0">
+              <label id="md-end-label" for="md-end-sec">End (seconds)</label>
+              <div id="md-end-mount"></div>
             </div>
           </div>
 
@@ -112,8 +113,8 @@
               <input type="text" id="md-artist-input" class="pt-input" maxlength="64" placeholder="e.g. C418">
             </div>
             <div class="au-field">
-              <label for="md-comparator-input">Redstone Comparator Output (0&ndash;15)</label>
-              <input type="number" id="md-comparator-input" class="pt-input" min="0" max="15" step="1" value="15">
+              <span class="au-field-label" id="md-comparator-label">Redstone Comparator Output (0&ndash;15)</span>
+              <div id="md-comparator-mount"></div>
             </div>
             <div class="au-field">
               <span class="au-field-label">Disc Center Label Color</span>
@@ -124,7 +125,8 @@
                   <div class="au-color-row">
                     <label for="md-color-picker" class="sr-only">Custom center label hex color</label>
                     <input type="color" id="md-color-picker" class="au-color-input" value="#55ff55">
-                    <input type="text" id="md-color-hex" class="pt-input" value="#55ff55" maxlength="7" aria-label="Hex color code" style="max-width:7.5rem;">
+                    <input type="text" id="md-color-hex" class="pt-input" value="#55ff55" maxlength="7" aria-label="Hex color code" style="max-width:7rem;">
+                    <button type="button" class="pt-btn" id="md-shuffle-colors" title="Generate 8 new preset colors">Shuffle</button>
                   </div>
                 </div>
               </div>
@@ -148,11 +150,8 @@
           <input type="search" id="md-library-search" class="pt-input" placeholder="Search by title, artist, or uploader...">
         </div>
         <div class="pt-gallery-filter-wrap">
-          <label for="md-library-filter" class="sr-only">Filter ownership</label>
-          <select id="md-library-filter" class="pt-select">
-            <option value="all">All discs</option>
-            <option value="mine">My discs</option>
-          </select>
+          <span id="md-library-filter-label" class="sr-only">Filter ownership</span>
+          <div id="md-library-filter-mount"></div>
         </div>
         <button type="button" class="pt-btn" id="md-library-refresh">Refresh</button>
       </div>
