@@ -133,7 +133,7 @@
   var discsTotalEl = document.getElementById('acct-discs-total');
   var hornsBadge = document.getElementById('acct-horns-badge');
   var hornsYoursEl = document.getElementById('acct-horns-yours');
-  var audioPackSizeEl = document.getElementById('acct-audio-pack-size');
+  var hornsTotalEl = document.getElementById('acct-horns-total');
   var audioPackDlEl = document.getElementById('acct-audio-pack-dl');
 
   function showSignedOut() {
@@ -282,13 +282,8 @@
     if (hornsYoursEl) {
       hornsYoursEl.textContent = hornsYours === 1 ? '1 horn' : hornsYours + ' horns';
     }
-    if (audioPackSizeEl) {
-      var usedBytes = Number(summary.audioPackBytes || 0);
-      var limitBytes = Number(summary.audioPackLimitBytes || 262144000);
-      var usedMb = (usedBytes / (1024 * 1024)).toFixed(1);
-      var limitMb = Math.round(limitBytes / (1024 * 1024));
-      audioPackSizeEl.textContent =
-        usedMb + ' / ' + limitMb + ' MB' + (summary.audioPackExceeds ? ' (Manual download)' : '');
+    if (hornsTotalEl) {
+      hornsTotalEl.textContent = hornsTotal === 1 ? '1 horn' : hornsTotal + ' horns';
     }
     if (audioPackDlEl) {
       audioPackDlEl.hidden = !summary.audioPackExceeds;
@@ -348,6 +343,12 @@
         if (paintingsBadge) paintingsBadge.textContent = 'Unavailable';
         if (paintingsYoursEl) paintingsYoursEl.textContent = 'Unable to load';
         if (paintingsTotalEl) paintingsTotalEl.textContent = 'Unable to load';
+        if (discsBadge) discsBadge.textContent = 'Unavailable';
+        if (discsYoursEl) discsYoursEl.textContent = 'Unable to load';
+        if (discsTotalEl) discsTotalEl.textContent = 'Unable to load';
+        if (hornsBadge) hornsBadge.textContent = 'Unavailable';
+        if (hornsYoursEl) hornsYoursEl.textContent = 'Unable to load';
+        if (hornsTotalEl) hornsTotalEl.textContent = 'Unable to load';
       }
       return;
     }
