@@ -95,13 +95,12 @@
   border: 1px solid var(--wp--preset--color--accent, #cfcabe);
   border-radius: var(--radius-default, 8px);
   overflow: hidden;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
 @media (hover: hover) {
   .galleria-card:hover {
     border-color: var(--brand-accent, #0a4651);
-    box-shadow: var(--card-shadow, 0 2px 6px rgba(0, 0, 0, 0.05));
   }
 }
 

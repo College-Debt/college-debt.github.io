@@ -1,6 +1,5 @@
 <div class="pt-container">
   <header class="pt-page-header">
-    <p class="pt-eyebrow">{{ .Params.category | default "Account" }}</p>
     <h1 class="pt-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
     <p class="pt-page-desc" data-pagefind-body>{{ .Description }}</p>
   </header>
@@ -11,10 +10,7 @@
     <div class="pt-card acct-identity-card" id="acct-identity-card">
       <div class="acct-identity-main">
         <span class="site-account-avatar is-signed-in acct-identity-avatar" id="acct-avatar-wrap" aria-hidden="true">
-          <svg class="site-account-avatar-fallback" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="8" r="4"></circle>
-            <path d="M20 21a8 8 0 0 0-16 0"></path>
-          </svg>
+          <i class="fa-solid fa-user site-account-avatar-fallback" aria-hidden="true"></i>
           <img class="site-account-avatar-photo" id="acct-avatar-img" alt="" width="44" height="44" hidden decoding="async">
         </span>
         <div class="acct-identity-text">
@@ -36,7 +32,7 @@
           <h2 class="pr-card-title" id="acct-card-profile-heading">Profile Registration</h2>
           <span class="pr-badge" id="acct-profile-badge">Loading...</span>
         </div>
-        <p class="pr-card-desc">Link one Minecraft: Java Edition username and Xbox Gamertag to manage your whitelist access.</p>
+        <p class="pr-card-desc">Your whitelisted Minecraft Java and Bedrock username.</p>
 
         <dl class="pr-meta-dl">
           <div class="pr-meta-row">
@@ -59,7 +55,7 @@
           <h2 class="pr-card-title" id="acct-card-paintings-heading">Custom Paintings</h2>
           <span class="pr-badge" id="acct-paintings-badge">Loading...</span>
         </div>
-        <p class="pr-card-desc">Upload, crop, and publish custom paintings to the server resource pack, or edit your existing server artwork.</p>
+        <p class="pr-card-desc">Uploaded custom paintings catalog.</p>
 
         <dl class="pr-meta-dl">
           <div class="pr-meta-row">
@@ -82,7 +78,7 @@
           <h2 class="pr-card-title" id="acct-card-discs-heading">Custom Music Discs</h2>
           <span class="pr-badge" id="acct-discs-badge">Loading...</span>
         </div>
-        <p class="pr-card-desc">Trim tracks up to 6 minutes, customize disc center colors, and publish native jukebox songs.</p>
+        <p class="pr-card-desc">Uploaded custom jukebox music discs.</p>
 
         <dl class="pr-meta-dl">
           <div class="pr-meta-row">
@@ -105,7 +101,7 @@
           <h2 class="pr-card-title" id="acct-card-horns-heading">Custom Goat Horns</h2>
           <span class="pr-badge" id="acct-horns-badge">Loading...</span>
         </div>
-        <p class="pr-card-desc">Trim clips up to 10 seconds and publish custom goat horn calls with configurable range.</p>
+        <p class="pr-card-desc">Added custom goat horn sounds.</p>
 
         <dl class="pr-meta-dl">
           <div class="pr-meta-row">

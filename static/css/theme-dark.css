@@ -212,7 +212,6 @@
 
     :root:not([data-theme="light"]) .post-entry-card:hover {
       border-color: var(--brand-teal) !important;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3) !important;
     }
   }
 
@@ -714,7 +713,6 @@
   @media (hover: hover) {
     :root:not([data-theme="light"]) .wiki-content-ref-link:hover {
       border-color: var(--brand-teal) !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
     }
 
     :root:not([data-theme="light"]) .wiki-content-ref-link:hover .wiki-content-ref-arrow {
@@ -1134,7 +1132,6 @@
 
   :root[data-theme="dark"] .post-entry-card:hover {
     border-color: var(--brand-teal) !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3) !important;
   }
 }
 
@@ -1621,7 +1618,6 @@
   @media (hover: hover) {
     :root[data-theme="dark"] .wiki-content-ref-link:hover {
       border-color: var(--brand-teal) !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
     }
 
     :root[data-theme="dark"] .wiki-content-ref-link:hover .wiki-content-ref-arrow {

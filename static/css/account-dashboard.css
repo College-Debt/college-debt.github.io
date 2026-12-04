@@ -11,7 +11,7 @@
 .account-content-pane {
   min-width: 0;
   min-height: 0;
-  padding: 0.75rem 0 3rem;
+  padding: 0.75rem 0 1rem;
 }
 
 .account-content-pane > .pt-container {
@@ -107,6 +107,6 @@
   }
 
   .account-content-pane {
-    padding: 0.5rem 0 2.5rem;
+    padding: 0.5rem 0 1rem;
   }
 }

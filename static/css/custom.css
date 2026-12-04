@@ -561,7 +561,7 @@ footer.site-footer-group {
   border-radius: var(--radius-default, 8px);
   color: inherit;
   box-sizing: border-box;
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
 .post-entry-card:has(.post-entry-main-link:focus-visible) {
@@ -573,7 +573,6 @@ footer.site-footer-group {
 @media (hover: hover) {
   .post-entry-card:hover {
     border-color: var(--brand-accent, #0a4651);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   }
 
   .post-entry-card:hover:not(:has(.post-entry-meta-link:hover)) .post-entry-main-link {
@@ -1731,12 +1730,11 @@ main#main-content:focus,
   text-decoration: none !important;
   cursor: pointer;
   box-sizing: border-box;
-  transition: box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
 @media (hover: hover) {
   .error-404-btn:hover {
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
     border-color: var(--brand-accent, #0a4651);
     color: var(--brand-accent, #0a4651);
   }
@@ -1781,7 +1779,7 @@ main#main-content:focus,
   border: 1px solid var(--wp--preset--color--accent, #cfcabe);
   border-radius: var(--radius-default, 8px);
   text-decoration: none !important;
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: border-color 0.15s ease;
   box-sizing: border-box;
 }
 
@@ -1792,7 +1790,6 @@ main#main-content:focus,
 
 @media (hover: hover) {
   .wiki-pager-card:hover {
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
     border-color: var(--brand-accent, #0a4651);
   }
 }
@@ -2266,6 +2263,11 @@ html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"
   color: var(--brand-accent, #0a4651);
 }
 
+.site-account-avatar-fallback {
+  font-size: 1rem;
+  line-height: 1;
+}
+
 .site-account-avatar-photo {
   display: none;
   width: 100%;
@@ -2376,7 +2378,13 @@ html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"
 
 .site-account-link-icon {
   flex-shrink: 0;
-  display: block;
+  width: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  line-height: 1;
+  text-align: center;
   color: var(--wp--preset--color--contrast-2, #636363);
 }
 

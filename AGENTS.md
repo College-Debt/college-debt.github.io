@@ -95,7 +95,7 @@ college-debt.github.io/
 ## 6. Accessibility & Content Authoring Standards
 
 ### A. Landmarks, Keyboard Focus & Shared Dialog Helper
-- **Single Landmarks**: Every layout wraps primary content in `<main id="main-content" tabindex="-1">`, preceded by `.skip-link` in `baseof.html`, and renders one `<footer>` in `footer.html`.
+- **Single Landmarks**: Every layout wraps primary content in `<main id="main-content" tabindex="-1">`, preceded by `.skip-link` in `baseof.html`, and renders one `<footer>` in `footer.html` on non-sidebar pages (omitted on sidebar layouts: `/wiki/` and `/account/`).
 - **Shared Helper (`window.__cdA11y`)**: Defined in [`static/js/nav.js`](file:///Users/cherryquartzio/Repos/college-debt.github.io/static/js/nav.js) and consumed by `search.js`, `personalize.js`, `account.js`, `lightbox.js`, and `wiki.js` for `trapTab()`, `setBackgroundInert()`, and focus restoration on close.
 - **Dialogs & Live Regions**:
   - `#site-mobile-nav-modal`, `#site-search-modal`, `#site-personalize-modal`, `#site-account-modal`, and `#site-lightbox` all declare `role="dialog"` and `aria-modal="true"`.
