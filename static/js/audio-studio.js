@@ -736,7 +736,7 @@
         playBtn.disabled = !state.audioBuffer;
         var label = state.playing ? 'Pause' : state.paused ? 'Resume' : 'Play';
         playBtn.setAttribute('aria-label', label);
-        playBtn.title = label;
+        playBtn.title = label + ' (K)';
         playBtn.innerHTML = '<i class="fa-solid fa-' + (state.playing ? 'pause' : 'play') + '" aria-hidden="true"></i>';
       }
       if (stepBackBtn) {
@@ -752,7 +752,7 @@
         repeatBtn.disabled = !state.audioBuffer;
         repeatBtn.classList.toggle('is-active', Boolean(state.repeat));
         repeatBtn.setAttribute('aria-pressed', state.repeat ? 'true' : 'false');
-        repeatBtn.title = state.repeat ? 'Repeat: On' : 'Repeat: Off';
+        repeatBtn.title = state.repeat ? 'Repeat: On (R)' : 'Repeat: Off (R)';
       }
     }
 
@@ -1509,6 +1509,46 @@
         toggleRepeat();
       });
     }
+
+    document.addEventListener('keydown', function (e) {
+      if (!state.audioBuffer || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (canvas && canvas.getClientRects().length === 0) return;
+
+      var target = e.target;
+      var tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) {
+        return;
+      }
+      if (target && target.closest && target.closest('.pt-dropdown.is-open, [role="dialog"][aria-hidden="false"]')) {
+        return;
+      }
+
+      var key = (e.key || '').toLowerCase();
+      if (key === 'k') {
+        e.preventDefault();
+        togglePlayPause().catch(function () {});
+      } else if (e.key === ' ' || e.code === 'Space') {
+        if (tag === 'BUTTON' || tag === 'A' || (target && target.getAttribute && target.getAttribute('role') === 'button')) {
+          return;
+        }
+        e.preventDefault();
+        togglePlayPause().catch(function () {});
+      } else if (key === 'j') {
+        e.preventDefault();
+        seekBy(-state.seekStep);
+      } else if (key === 'l') {
+        e.preventDefault();
+        seekBy(state.seekStep);
+      } else if (key === 'r') {
+        e.preventDefault();
+        toggleRepeat();
+      } else if (/^[0-9]$/.test(key)) {
+        e.preventDefault();
+        var digit = parseInt(key, 10);
+        var dur = getTrimDuration();
+        seekTo(state.startSec + (digit / 10) * dur);
+      }
+    });
 
     updateReadout();
     updateSeekPin();

@@ -67,7 +67,7 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 1.25rem;
   margin-top: 1.25rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 @media (max-width: 960px) {
@@ -276,10 +276,10 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
   margin: 0;
 }
 
+.pt-stepper:has(input.au-stepper-input:focus),
 .pt-stepper:has(input.au-stepper-input:focus-visible) {
   border-color: var(--brand-accent, #0a4651);
-  outline: 2px solid var(--brand-accent, #0a4651);
-  outline-offset: 1px;
+  outline: none;
 }
 
 .au-stepper-wide .pt-stepper-val {

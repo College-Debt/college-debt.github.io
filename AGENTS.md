@@ -27,7 +27,7 @@ college-debt.github.io/
 ├── .github/workflows/deploy.yml     # Hugo Extended v0.145.0 build + Pagefind + Pages deploy
 ├── content/
 │   ├── about.md                     # /about/
-│   ├── account/                     # /account/ My College Debt player dashboard, profile registration, and custom paintings
+│   ├── account/                     # /account/ My College Debt player dashboard, profile registration, paintings, music discs, and goat horns
 │   ├── galleria/                    # /galleria/ (type: galleria leaf bundle + album images)
 │   ├── posts/                       # Announcements & changelogs
 │   └── wiki/                        # Live knowledge wiki (/wiki/, 29 content pages + indexes)
@@ -36,7 +36,7 @@ college-debt.github.io/
 │   ├── account/                     # list.html & single.html (My College Debt sidebar dashboard shell)
 │   ├── galleria/single.html         # Photo album layout (4-col 16:9 grid + lightbox integration)
 │   ├── partials/                    # header, footer, account_modal, search_modal, personalize_modal, lightbox_modal, post_list
-│   ├── partials/account/            # sidebar, dashboard, profile_registration, paintings_studio
+│   ├── partials/account/            # sidebar, dashboard, profile_registration, paintings_studio, music_discs_studio, goat_horns_studio
 │   ├── partials/wiki/               # breadcrumbs, cover, icon, pager, sidebar, toc
 │   ├── posts/single.html            # Post layout with prev/next pager
 │   ├── shortcodes/                  # hint, tabs, tab, stepper, step, content-ref, embed
@@ -45,10 +45,10 @@ college-debt.github.io/
 ├── static/
 │   ├── CNAME                        # collegedebt.app
 │   ├── assets/{fonts,images,wiki}/  # Minecraft, Inter, Cardo, Noto Serif fonts + imagery
-│   ├── css/                         # wp-theme.css, custom.css, wiki.css, galleria.css, paintings.css, profile-registration.css, account-dashboard.css, theme-dark.css, theme-personalize.css, all.min.css
-│   ├── js/                          # nav.js, personalize.js, account.js, account-dashboard.js, search.js, lightbox.js, wiki.js, paintings.js, profile-registration.js
+│   ├── css/                         # wp-theme.css, custom.css, wiki.css, galleria.css, paintings.css, audio-studio.css, profile-registration.css, account-dashboard.css, theme-dark.css, theme-personalize.css, all.min.css
+│   ├── js/                          # nav.js, personalize.js, account.js, account-dashboard.js, search.js, lightbox.js, wiki.js, paintings.js, audio-studio.js, music-discs.js, goat-horns.js, profile-registration.js
 │   └── webfonts/                    # Bundled Font Awesome 6 Free webfonts
-├── workers/paintings-api/           # Cloudflare Worker (auth/session/GitHub PR publishing & gallery CRUD)
+├── workers/paintings-api/           # Cloudflare Worker (auth/session/GitHub pack publishing & D1 catalog CRUD)
 ├── hugo.toml
 ├── AGENTS.md
 └── DESIGN.md

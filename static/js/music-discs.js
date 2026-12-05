@@ -167,7 +167,7 @@
 
   if (!els.dropzone) return;
 
-  var randomPresets = generateRandomPresets(8);
+  var randomPresets = generateRandomPresets(9);
 
   var appState = {
     identity: { authenticated: false, email: '', name: '', isAdmin: false },
@@ -288,7 +288,7 @@
 
   if (els.shuffleColorsBtn) {
     els.shuffleColorsBtn.addEventListener('click', function () {
-      randomPresets = generateRandomPresets(8);
+      randomPresets = generateRandomPresets(9);
       renderSwatches();
       selectDiscColor(randomPresets[0], 'preset');
     });

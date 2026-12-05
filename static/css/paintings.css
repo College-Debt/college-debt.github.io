@@ -357,11 +357,6 @@
   color: var(--brand-accent, #0a4651);
 }
 
-.pt-dropdown-option.is-selected {
-  color: var(--brand-accent, #0a4651);
-  font-weight: 500;
-}
-
 .pt-dropdown-option.is-selected .pt-dropdown-option-check {
   opacity: 1;
 }
