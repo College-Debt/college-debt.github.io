@@ -282,6 +282,7 @@
 .pt-dropdown-chevron {
   flex-shrink: 0;
   color: var(--wp--preset--color--contrast-2, #636363);
+  transform: rotate(0deg);
   transition: transform 0.14s ease, color 0.14s ease;
 }
 
@@ -290,7 +291,7 @@
 }
 
 .pt-dropdown.is-open .pt-dropdown-chevron {
-  transform: rotate(180deg);
+  transform: rotate(-180deg);
   color: var(--brand-accent, #0a4651);
 }
 

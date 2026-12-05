@@ -3,9 +3,40 @@
 
   var OGG_WASM_URL = '/vendor/wasm-media-encoders/ogg.wasm';
   var IDENTITY_URL = '/cdn-cgi/access/get-identity';
+  var PACK_CACHE_KEY = 'collegedebt_audio_pack_cache';
+  var PACK_CACHE_TTL_MS = 15 * 60 * 1000;
   var cachedOggEncoderPromise = null;
   var activeDropdownClose = null;
   var dropdownGlobalBound = false;
+
+  function readPackCache() {
+    try {
+      var raw = localStorage.getItem(PACK_CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.ts !== 'number' || !parsed.packStatus) return null;
+      var age = Date.now() - parsed.ts;
+      if (age < 0 || age >= PACK_CACHE_TTL_MS) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writePackCache(data) {
+    if (!data || !data.packStatus) return;
+    try {
+      var existing = readPackCache() || {};
+      localStorage.setItem(
+        PACK_CACHE_KEY,
+        JSON.stringify({
+          packStatus: data.packStatus,
+          limits: data.limits || existing.limits || null,
+          ts: Date.now()
+        })
+      );
+    } catch (e) {}
+  }
 
   function formatBytes(bytes) {
     var n = Number(bytes) || 0;
@@ -289,10 +320,13 @@
       trigger.setAttribute('aria-expanded', 'true');
       menu.hidden = false;
       activeDropdownClose = closeMenu;
-      var selIdx = currentOptions.findIndex(function (o) { return o.value === currentValue; });
-      setActiveIndex(selIdx >= 0 ? selIdx : 0);
       if (focusMenu) {
+        var selIdx = currentOptions.findIndex(function (o) { return o.value === currentValue; });
+        setActiveIndex(selIdx >= 0 ? selIdx : 0);
         menu.focus({ preventScroll: true });
+      } else {
+        activeIndex = -1;
+        optionEls.forEach(function (li) { li.classList.remove('is-active'); });
       }
     }
 
@@ -1064,13 +1098,13 @@
       if (!state.audioBuffer) return;
       var prevStart = state.startSec;
       var total = state.audioBuffer.duration;
-      var s = Math.max(0, Math.min(total - 0.1, Number(nextStart) || 0));
-      var e = Math.max(s + 0.1, Math.min(total, Number(nextEnd) || total));
-      state.startSec = Math.round(s * 10) / 10;
-      state.endSec = Math.round(e * 10) / 10;
+      var s = Math.max(0, Math.min(total - 0.01, Number(nextStart) || 0));
+      var e = Math.max(s + 0.01, Math.min(total, Number(nextEnd) || total));
+      state.startSec = Math.round(s * 100) / 100;
+      state.endSec = Math.round(e * 100) / 100;
 
-      if (startStepper) startStepper.setBounds(0, Math.max(0, state.endSec - 0.1));
-      if (endStepper) endStepper.setBounds(Math.min(total, state.startSec + 0.1), total);
+      if (startStepper) startStepper.setBounds(0, Math.max(0, state.endSec - 0.01));
+      if (endStepper) endStepper.setBounds(Math.min(total, state.startSec + 0.01), total);
 
       syncLiveGain();
 
@@ -1124,12 +1158,12 @@
       state.peaks = null;
       state.peakCount = 0;
       state.startSec = 0;
-      state.endSec = Math.round(Math.min(decoded.duration, state.maxSeconds) * 10) / 10;
+      state.endSec = Math.round(Math.min(decoded.duration, state.maxSeconds) * 100) / 100;
       state.pauseSec = 0;
       state.gainDb = 0;
       if (volumeSlider) volumeSlider.value = '0';
-      if (startStepper) startStepper.setBounds(0, Math.max(0, state.endSec - 0.1));
-      if (endStepper) endStepper.setBounds(0.1, decoded.duration);
+      if (startStepper) startStepper.setBounds(0, Math.max(0, state.endSec - 0.01));
+      if (endStepper) endStepper.setBounds(0.01, decoded.duration);
       updateReadout();
       syncTransportButtons();
       drawWaveform();
@@ -1281,8 +1315,8 @@
         min: 0,
         max: 3600,
         step: state.trimStep,
-        inputStep: 0.1,
-        decimals: 1,
+        inputStep: 0.01,
+        decimals: 2,
         value: 0,
         editable: true,
         fullWidth: true,
@@ -1298,11 +1332,11 @@
 
     if (endMount) {
       endStepper = createStepper({
-        min: 0.1,
+        min: 0.01,
         max: 3600,
         step: state.trimStep,
-        inputStep: 0.1,
-        decimals: 1,
+        inputStep: 0.01,
+        decimals: 2,
         value: 0,
         editable: true,
         fullWidth: true,
@@ -1391,8 +1425,8 @@
         } else {
           state.dragging = Math.abs(px - startPx) < Math.abs(px - endPx) ? 'start' : 'end';
           var sec = secFromPointer(e);
-          if (state.dragging === 'start') setTrimRange(Math.min(sec, state.endSec - 0.2), state.endSec);
-          else setTrimRange(state.startSec, Math.max(sec, state.startSec + 0.2));
+          if (state.dragging === 'start') setTrimRange(Math.min(sec, state.endSec - 0.05), state.endSec);
+          else setTrimRange(state.startSec, Math.max(sec, state.startSec + 0.05));
         }
         canvas.setPointerCapture(e.pointerId);
       });
@@ -1417,9 +1451,9 @@
         if (state.dragging === 'playhead') {
           seekTo(sec);
         } else if (state.dragging === 'start') {
-          setTrimRange(Math.min(sec, state.endSec - 0.2), state.endSec);
+          setTrimRange(Math.min(sec, state.endSec - 0.05), state.endSec);
         } else {
-          setTrimRange(state.startSec, Math.max(sec, state.startSec + 0.2));
+          setTrimRange(state.startSec, Math.max(sec, state.startSec + 0.05));
         }
       });
 
@@ -1579,6 +1613,8 @@
     formatDuration: formatDuration,
     showBanner: showBanner,
     renderPackBanner: renderPackBanner,
+    readPackCache: readPackCache,
+    writePackCache: writePackCache,
     checkIdentity: checkIdentity,
     initTabs: initTabs,
     createDropdown: createDropdown,

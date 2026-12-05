@@ -923,10 +923,13 @@
       trigger.setAttribute('aria-expanded', 'true');
       menu.hidden = false;
       activeDropdownClose = closeMenu;
-      var selIdx = currentOptions.findIndex(function (o) { return o.value === currentValue; });
-      setActiveIndex(selIdx >= 0 ? selIdx : 0);
       if (focusMenu) {
+        var selIdx = currentOptions.findIndex(function (o) { return o.value === currentValue; });
+        setActiveIndex(selIdx >= 0 ? selIdx : 0);
         menu.focus({ preventScroll: true });
+      } else {
+        activeIndex = -1;
+        optionEls.forEach(function (li) { li.classList.remove('is-active'); });
       }
     }
 

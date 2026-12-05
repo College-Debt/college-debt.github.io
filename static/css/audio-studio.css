@@ -340,7 +340,7 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
 .au-disc-section {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.9rem;
 }
 
 .au-disc-visual-box {
@@ -370,7 +370,7 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
   align-items: center;
   gap: 0.55rem;
   padding: 4px;
-  margin: -4px;
+  margin: 0.15rem -4px;
 }
 
 .au-swatch-btn,

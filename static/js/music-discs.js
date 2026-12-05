@@ -398,7 +398,7 @@
     }
   });
 
-  function applyLimitsAndPack(data) {
+  function applyLimitsAndPack(data, opts) {
     if (data && data.limits) {
       appState.limits = data.limits;
       editor.setLimits({
@@ -416,6 +416,9 @@
     }
     if (data && data.packStatus) {
       studio.renderPackBanner(els.packBanner, data.packStatus);
+      if (!opts || !opts.skipCacheWrite) {
+        studio.writePackCache(data);
+      }
     }
   }
 
@@ -838,9 +841,21 @@
     });
   }
 
+  var cachedPack = studio.readPackCache();
+  if (cachedPack) {
+    applyLimitsAndPack(cachedPack, { skipCacheWrite: true });
+  }
+
   (async function init() {
-    appState.identity = await studio.checkIdentity(els.sessionCallout, '/account/music-discs/');
-    if (appState.identity.authenticated) {
+    var tasks = [studio.checkIdentity(els.sessionCallout, '/account/music-discs/')];
+    var authHint = '';
+    try { authHint = sessionStorage.getItem('collegedebt_auth_hint') || ''; } catch (e) {}
+    if (authHint !== '0') {
+      tasks.push(loadDiscs(false));
+    }
+    var results = await Promise.all(tasks);
+    appState.identity = results[0];
+    if (appState.identity.authenticated && authHint === '0') {
       await loadDiscs(false);
     }
   })();
