@@ -1,6 +1,5 @@
 <div class="pt-container">
   <header class="pt-page-header">
-    <p class="pt-eyebrow">{{ .Params.category | default "Custom Content" }}</p>
     <h1 class="pt-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
     <p class="pt-page-desc" data-pagefind-body>{{ .Description }}</p>
   </header>
@@ -55,12 +54,18 @@
       <div class="au-studio-layout" id="md-editor-layout" hidden>
         <div class="pt-card au-panel-card">
           <h2 class="au-section-title">Trim &amp; Audio Adjustments</h2>
+          <div class="au-seek-rail" id="md-seek-rail" aria-label="Seek audio position">
+            <div class="au-seek-pin" id="md-seek-pin" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          </div>
           <div class="au-waveform-wrap">
             <canvas id="md-waveform-canvas" class="au-waveform-canvas" aria-label="Audio waveform trimmer"></canvas>
           </div>
           <div class="au-trim-readout" id="md-trim-readout"></div>
 
           <div class="au-transport-row">
+            <button type="button" class="pt-btn au-transport-btn" id="md-step-back-btn" aria-label="Step back to start" title="Step back to start" disabled>
+              <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
+            </button>
             <button type="button" class="pt-btn au-transport-btn" id="md-rewind-btn" aria-label="Rewind 5 seconds" title="Rewind 5 seconds" disabled>
               <i class="fa-solid fa-backward" aria-hidden="true"></i>
             </button>
@@ -70,8 +75,8 @@
             <button type="button" class="pt-btn au-transport-btn" id="md-forward-btn" aria-label="Fast forward 5 seconds" title="Fast forward 5 seconds" disabled>
               <i class="fa-solid fa-forward" aria-hidden="true"></i>
             </button>
-            <button type="button" class="pt-btn au-transport-btn" id="md-stop-btn" aria-label="Stop" title="Stop" disabled>
-              <i class="fa-solid fa-stop" aria-hidden="true"></i>
+            <button type="button" class="pt-btn au-transport-btn" id="md-repeat-btn" aria-label="Repeat selection" title="Repeat selection" aria-pressed="false" disabled>
+              <i class="fa-solid fa-repeat" aria-hidden="true"></i>
             </button>
           </div>
 
@@ -88,11 +93,11 @@
 
           <div class="au-controls-stack">
             <div class="au-field">
-              <label for="md-volume-slider">Volume Adjustment</label>
-              <div class="au-slider-row">
-                <input type="range" id="md-volume-slider" min="-12" max="12" step="0.5" value="0">
+              <div class="au-label-row">
+                <label for="md-volume-slider">Volume Adjustment</label>
                 <span class="au-slider-val" id="md-volume-val">0.0 dB</span>
               </div>
+              <input type="range" id="md-volume-slider" class="au-full-slider" min="-12" max="12" step="0.5" value="0">
             </div>
             <div class="au-checks-row">
               <label class="au-check-label">

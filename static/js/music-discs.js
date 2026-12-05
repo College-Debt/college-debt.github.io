@@ -277,6 +277,8 @@
 
   var editor = studio.createEditor({
     canvas: document.getElementById('md-waveform-canvas'),
+    seekRail: document.getElementById('md-seek-rail'),
+    seekPin: document.getElementById('md-seek-pin'),
     startMount: document.getElementById('md-start-mount'),
     endMount: document.getElementById('md-end-mount'),
     startInputId: 'md-start-sec',
@@ -290,10 +292,11 @@
     normalizeCheck: document.getElementById('md-normalize-check'),
     fadeCheck: document.getElementById('md-fade-check'),
     monoCheck: document.getElementById('md-mono-check'),
-    playBtn: document.getElementById('md-play-btn'),
-    stopBtn: document.getElementById('md-stop-btn'),
+    stepBackBtn: document.getElementById('md-step-back-btn'),
     rewindBtn: document.getElementById('md-rewind-btn'),
+    playBtn: document.getElementById('md-play-btn'),
     forwardBtn: document.getElementById('md-forward-btn'),
+    repeatBtn: document.getElementById('md-repeat-btn'),
     readoutEl: document.getElementById('md-trim-readout'),
     maxSeconds: appState.limits.discMaxSeconds,
     maxBytes: appState.limits.discMaxBytes,

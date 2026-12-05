@@ -19,12 +19,13 @@
   }
 
   function formatDuration(sec) {
-    var total = Math.max(0, Number(sec) || 0);
-    var mins = Math.floor(total / 60);
-    var rem = total - mins * 60;
-    var whole = Math.floor(rem);
-    var tenths = Math.floor((rem - whole) * 10);
-    return mins + ':' + (whole < 10 ? '0' : '') + whole + '.' + tenths;
+    var totalMs = Math.max(0, Math.round((Number(sec) || 0) * 1000));
+    var mins = Math.floor(totalMs / 60000);
+    var remMs = totalMs - mins * 60000;
+    var whole = Math.floor(remMs / 1000);
+    var ms = remMs - whole * 1000;
+    var msStr = ms < 10 ? '00' + ms : ms < 100 ? '0' + ms : String(ms);
+    return mins + ':' + (whole < 10 ? '0' : '') + whole + '.' + msStr;
   }
 
   function showBanner(el, kind, text) {
@@ -604,6 +605,8 @@
 
   function createEditor(opts) {
     var canvas = opts.canvas;
+    var seekRail = opts.seekRail;
+    var seekPin = opts.seekPin;
     var startMount = opts.startMount;
     var endMount = opts.endMount;
     var volumeSlider = opts.volumeSlider;
@@ -611,14 +614,13 @@
     var normalizeCheck = opts.normalizeCheck;
     var fadeCheck = opts.fadeCheck;
     var monoCheck = opts.monoCheck;
-    var playBtn = opts.playBtn;
-    var stopBtn = opts.stopBtn;
+    var stepBackBtn = opts.stepBackBtn;
     var rewindBtn = opts.rewindBtn;
+    var playBtn = opts.playBtn;
     var forwardBtn = opts.forwardBtn;
+    var repeatBtn = opts.repeatBtn;
     var readoutEl = opts.readoutEl;
     var onChange = typeof opts.onChange === 'function' ? opts.onChange : function () {};
-
-    var PIN_RAIL_H = 18;
 
     var state = {
       maxSeconds: Number(opts.maxSeconds) || 360,
@@ -642,6 +644,7 @@
       mono: true,
       playing: false,
       paused: false,
+      repeat: false,
       pauseSec: 0,
       playGeneration: 0,
       audioCtx: null,
@@ -735,8 +738,8 @@
         playBtn.title = label;
         playBtn.innerHTML = '<i class="fa-solid fa-' + (state.playing ? 'pause' : 'play') + '" aria-hidden="true"></i>';
       }
-      if (stopBtn) {
-        stopBtn.disabled = !state.audioBuffer || (!state.playing && !state.paused);
+      if (stepBackBtn) {
+        stepBackBtn.disabled = !state.audioBuffer;
       }
       if (rewindBtn) {
         rewindBtn.disabled = !state.audioBuffer;
@@ -744,6 +747,59 @@
       if (forwardBtn) {
         forwardBtn.disabled = !state.audioBuffer;
       }
+      if (repeatBtn) {
+        repeatBtn.disabled = !state.audioBuffer;
+        repeatBtn.classList.toggle('is-active', Boolean(state.repeat));
+        repeatBtn.setAttribute('aria-pressed', state.repeat ? 'true' : 'false');
+        repeatBtn.title = state.repeat ? 'Repeat: On' : 'Repeat: Off';
+      }
+    }
+
+    function updateSeekPin() {
+      if (seekRail) {
+        seekRail.style.cursor = state.audioBuffer ? 'pointer' : 'default';
+      }
+      if (!seekPin) return;
+      if (!state.audioBuffer) {
+        seekPin.hidden = true;
+        seekPin.setAttribute('aria-valuemin', '0');
+        seekPin.setAttribute('aria-valuemax', '0');
+        seekPin.setAttribute('aria-valuenow', '0');
+        seekPin.setAttribute('aria-valuetext', formatDuration(0));
+        return;
+      }
+      seekPin.hidden = false;
+      var totalDur = state.audioBuffer.duration || 1;
+      var playSec = getAbsolutePlayheadSec();
+      var pct = Math.max(0, Math.min(100, (playSec / totalDur) * 100));
+      var dur = getTrimDuration();
+      var rel = Math.max(0, Math.min(dur, playSec - state.startSec));
+      seekPin.style.left = pct.toFixed(4) + '%';
+      seekPin.setAttribute('aria-valuemin', '0');
+      seekPin.setAttribute('aria-valuemax', dur.toFixed(3));
+      seekPin.setAttribute('aria-valuenow', rel.toFixed(3));
+      seekPin.setAttribute('aria-valuetext', formatDuration(rel));
+    }
+
+    function stepBack() {
+      if (!state.audioBuffer) return;
+      state.pauseSec = state.startSec;
+      if (state.audioEl) {
+        try {
+          state.audioEl.currentTime = state.startSec;
+        } catch (e) {}
+      }
+      if (!state.playing) {
+        state.paused = false;
+      }
+      syncTransportButtons();
+      updateTimeOnly();
+      drawWaveform();
+    }
+
+    function toggleRepeat() {
+      state.repeat = !state.repeat;
+      syncTransportButtons();
     }
 
     function updateTimeOnly() {
@@ -855,10 +911,11 @@
     }
 
     function drawWaveform() {
+      updateSeekPin();
       if (!canvas) return;
       var rect = canvas.getBoundingClientRect();
       var cssW = Math.max(280, Math.round(rect.width || canvas.clientWidth || 600));
-      var cssH = 148;
+      var cssH = 132;
       var dpr = Math.min(3, window.devicePixelRatio || 1);
       var targetW = Math.round(cssW * dpr);
       var targetH = Math.round(cssH * dpr);
@@ -880,15 +937,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
 
-      var waveTop = PIN_RAIL_H;
-      var waveH = cssH - waveTop;
-      var mid = waveTop + waveH / 2;
-
-      // Top seek pin rail
-      ctx.fillStyle = 'rgba(128, 128, 128, 0.08)';
-      ctx.fillRect(0, 0, cssW, waveTop);
-      ctx.fillStyle = 'rgba(128, 128, 128, 0.22)';
-      ctx.fillRect(0, waveTop - 1, cssW, 1);
+      var mid = cssH / 2;
 
       if (!state.audioBuffer || !state.peaks) {
         ctx.fillStyle = 'rgba(128,128,128,0.16)';
@@ -902,8 +951,8 @@
       var gainScale = Math.min(2.2, Math.max(0.25, getVisualWaveformScale()));
 
       ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
-      if (startX > 0) ctx.fillRect(0, waveTop, startX, waveH);
-      if (endX < cssW) ctx.fillRect(endX, waveTop, cssW - endX, waveH);
+      if (startX > 0) ctx.fillRect(0, 0, startX, cssH);
+      if (endX < cssW) ctx.fillRect(endX, 0, cssW - endX, cssH);
 
       ctx.fillStyle = 'rgba(128, 128, 128, 0.18)';
       ctx.fillRect(0, Math.floor(mid), cssW, 1);
@@ -917,37 +966,23 @@
         var x = Math.round(i * slotW);
         var inSelection = x >= startX && x <= endX;
         var amp = Math.min(1, state.peaks[i] * gainScale);
-        var barH = Math.max(2, Math.round(amp * (waveH - 18)));
+        var barH = Math.max(2, Math.round(amp * (cssH - 18)));
         if (barH % 2 !== 0) barH += 1;
         ctx.fillStyle = inSelection ? accent : 'rgba(128, 128, 128, 0.45)';
         ctx.fillRect(x, Math.round(mid - barH / 2), barW, barH);
       }
 
-      // Trim handles (inside waveform area below pin rail)
+      // Trim handles
       ctx.fillStyle = '#d97706';
-      ctx.fillRect(Math.max(0, startX - 1), waveTop, 2, waveH);
-      ctx.fillRect(Math.min(cssW - 2, endX - 1), waveTop, 2, waveH);
+      ctx.fillRect(Math.max(0, startX - 1), 0, 2, cssH);
+      ctx.fillRect(Math.min(cssW - 2, endX - 1), 0, 2, cssH);
 
-      // Playhead red line + top seek pin
+      // Playhead red vertical seekline (external pin sits above in .au-seek-rail)
       var playSec = getAbsolutePlayheadSec();
-      var px = Math.max(6, Math.min(cssW - 6, Math.round((playSec / totalDur) * cssW)));
       var lineX = Math.max(0, Math.min(cssW - 2, Math.round((playSec / totalDur) * cssW) - 1));
 
       ctx.fillStyle = '#dc2626';
-      ctx.fillRect(lineX, 13, 2, cssH - 13);
-
-      ctx.beginPath();
-      ctx.moveTo(px - 6, 2);
-      ctx.lineTo(px + 6, 2);
-      ctx.lineTo(px + 6, 9);
-      ctx.lineTo(px, 15);
-      ctx.lineTo(px - 6, 9);
-      ctx.closePath();
-      ctx.fillStyle = '#dc2626';
-      ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.stroke();
+      ctx.fillRect(lineX, 0, 2, cssH);
     }
 
     function ensurePlaybackGraph() {
@@ -1001,6 +1036,17 @@
       function tick() {
         if (!state.playing || gen !== state.playGeneration || !state.audioEl) return;
         if (state.audioEl.currentTime >= state.endSec - 0.02 || state.audioEl.ended) {
+          if (state.repeat) {
+            state.audioEl.currentTime = state.startSec;
+            state.pauseSec = state.startSec;
+            if (state.audioEl.paused) {
+              state.audioEl.play().catch(function () {});
+            }
+            updateTimeOnly();
+            drawWaveform();
+            state.rafId = requestAnimationFrame(tick);
+            return;
+          }
           stopPlayback();
           return;
         }
@@ -1059,7 +1105,11 @@
       audioEl.src = url;
       audioEl.onended = function () {
         if (state.playing) {
-          stopPlayback();
+          if (state.repeat) {
+            startFromPosition(state.startSec).catch(function () {});
+          } else {
+            stopPlayback();
+          }
         }
       };
 
@@ -1263,6 +1313,55 @@
       endMount.appendChild(endStepper.el);
     }
 
+    if (seekRail) {
+      function secFromRailPointer(e) {
+        var rect = seekRail.getBoundingClientRect();
+        var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / (rect.width || 1)));
+        return ratio * (state.audioBuffer ? state.audioBuffer.duration : 1);
+      }
+
+      seekRail.addEventListener('pointerdown', function (e) {
+        if (!state.audioBuffer) return;
+        state.dragging = 'playhead';
+        seekTo(secFromRailPointer(e));
+        seekRail.setPointerCapture(e.pointerId);
+      });
+
+      seekRail.addEventListener('pointermove', function (e) {
+        if (!state.audioBuffer || state.dragging !== 'playhead') return;
+        seekTo(secFromRailPointer(e));
+      });
+
+      seekRail.addEventListener('pointerup', function () {
+        if (state.dragging === 'playhead') state.dragging = null;
+      });
+
+      seekRail.addEventListener('pointercancel', function () {
+        if (state.dragging === 'playhead') state.dragging = null;
+      });
+    }
+
+    if (seekPin) {
+      seekPin.addEventListener('keydown', function (e) {
+        if (!state.audioBuffer) return;
+        var fineStep = Math.min(1, state.seekStep);
+        var step = e.shiftKey ? state.seekStep : fineStep;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          seekBy(-step);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          seekBy(step);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          seekTo(state.startSec);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          seekTo(Math.max(state.startSec, state.endSec - 0.05));
+        }
+      });
+    }
+
     if (canvas) {
       function secFromPointer(e) {
         var rect = canvas.getBoundingClientRect();
@@ -1274,13 +1373,12 @@
         if (!state.audioBuffer) return;
         var rect = canvas.getBoundingClientRect();
         var px = e.clientX - rect.left;
-        var py = e.clientY - rect.top;
         var total = state.audioBuffer.duration || 1;
         var startPx = (state.startSec / total) * rect.width;
         var endPx = (state.endSec / total) * rect.width;
         var pinPx = (getAbsolutePlayheadSec() / total) * rect.width;
 
-        if (py <= PIN_RAIL_H + 4 || (Math.abs(px - pinPx) <= 10 && Math.abs(px - startPx) > 10 && Math.abs(px - endPx) > 10)) {
+        if (Math.abs(px - pinPx) <= 8 && Math.abs(px - startPx) > 10 && Math.abs(px - endPx) > 10) {
           state.dragging = 'playhead';
           seekTo(secFromPointer(e));
         } else if (Math.abs(px - startPx) <= 14) {
@@ -1300,13 +1398,12 @@
         if (!state.audioBuffer) return;
         var rect = canvas.getBoundingClientRect();
         if (!state.dragging) {
-          var py = e.clientY - rect.top;
           var px = e.clientX - rect.left;
           var total = state.audioBuffer.duration || 1;
           var pinPx = (getAbsolutePlayheadSec() / total) * rect.width;
           var startPx = (state.startSec / total) * rect.width;
           var endPx = (state.endSec / total) * rect.width;
-          if (py <= PIN_RAIL_H + 4 || Math.abs(px - pinPx) <= 10 || Math.abs(px - startPx) <= 10 || Math.abs(px - endPx) <= 10) {
+          if (Math.abs(px - pinPx) <= 8 || Math.abs(px - startPx) <= 10 || Math.abs(px - endPx) <= 10) {
             canvas.style.cursor = 'ew-resize';
           } else {
             canvas.style.cursor = 'pointer';
@@ -1384,14 +1481,9 @@
         state.mono = state.forceMono ? true : Boolean(monoCheck.checked);
       });
     }
-    if (playBtn) {
-      playBtn.addEventListener('click', function () {
-        togglePlayPause().catch(function () {});
-      });
-    }
-    if (stopBtn) {
-      stopBtn.addEventListener('click', function () {
-        stopPlayback();
+    if (stepBackBtn) {
+      stepBackBtn.addEventListener('click', function () {
+        stepBack();
       });
     }
     if (rewindBtn) {
@@ -1399,13 +1491,24 @@
         seekBy(-state.seekStep);
       });
     }
+    if (playBtn) {
+      playBtn.addEventListener('click', function () {
+        togglePlayPause().catch(function () {});
+      });
+    }
     if (forwardBtn) {
       forwardBtn.addEventListener('click', function () {
         seekBy(state.seekStep);
       });
     }
+    if (repeatBtn) {
+      repeatBtn.addEventListener('click', function () {
+        toggleRepeat();
+      });
+    }
 
     updateReadout();
+    updateSeekPin();
     syncTransportButtons();
 
     return {

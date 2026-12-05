@@ -117,6 +117,8 @@
 
   var editor = studio.createEditor({
     canvas: document.getElementById('gh-waveform-canvas'),
+    seekRail: document.getElementById('gh-seek-rail'),
+    seekPin: document.getElementById('gh-seek-pin'),
     startMount: document.getElementById('gh-start-mount'),
     endMount: document.getElementById('gh-end-mount'),
     startInputId: 'gh-start-sec',
@@ -129,10 +131,11 @@
     volumeValEl: document.getElementById('gh-volume-val'),
     normalizeCheck: document.getElementById('gh-normalize-check'),
     fadeCheck: document.getElementById('gh-fade-check'),
-    playBtn: document.getElementById('gh-play-btn'),
-    stopBtn: document.getElementById('gh-stop-btn'),
+    stepBackBtn: document.getElementById('gh-step-back-btn'),
     rewindBtn: document.getElementById('gh-rewind-btn'),
+    playBtn: document.getElementById('gh-play-btn'),
     forwardBtn: document.getElementById('gh-forward-btn'),
+    repeatBtn: document.getElementById('gh-repeat-btn'),
     readoutEl: document.getElementById('gh-trim-readout'),
     maxSeconds: appState.limits.hornMaxSeconds,
     maxBytes: appState.limits.hornMaxBytes,
