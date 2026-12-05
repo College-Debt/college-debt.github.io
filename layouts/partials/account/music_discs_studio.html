@@ -54,11 +54,18 @@
       <div class="au-studio-layout" id="md-editor-layout" hidden>
         <div class="pt-card au-panel-card">
           <h2 class="au-section-title">Trim &amp; Audio Adjustments</h2>
-          <div class="au-seek-rail" id="md-seek-rail" aria-label="Seek audio position">
-            <div class="au-seek-pin" id="md-seek-pin" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-          </div>
-          <div class="au-waveform-wrap">
-            <canvas id="md-waveform-canvas" class="au-waveform-canvas" aria-label="Audio waveform trimmer"></canvas>
+          <div class="au-waveform-stage">
+            <div class="au-seek-rail" id="md-seek-rail" aria-label="Seek audio position">
+              <div class="au-seek-pin" id="md-seek-pin" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></div>
+            </div>
+            <div class="au-waveform-wrap">
+              <canvas id="md-waveform-canvas" class="au-waveform-canvas" aria-label="Audio waveform trimmer"></canvas>
+            </div>
+            <div class="au-seek-line-layer" aria-hidden="true">
+              <div class="au-seek-line-track">
+                <div class="au-seek-line" id="md-seek-line" hidden></div>
+              </div>
+            </div>
           </div>
           <div class="au-trim-readout" id="md-trim-readout"></div>
 

@@ -81,17 +81,22 @@
 }
 
 .au-section-title {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.25rem;
   font-size: 1rem;
   font-weight: 600;
   color: var(--wp--preset--color--contrast, #111111);
 }
 
 /* --- Interactive Waveform Trimmer (HiDPI crisp) & External Seek Pin --- */
+.au-waveform-stage {
+  position: relative;
+}
+
 .au-seek-rail {
   position: relative;
-  height: 18px;
-  margin: 0 1px 2px;
+  height: 15px;
+  margin: 0 1px -1px;
+  z-index: 3;
   cursor: pointer;
   user-select: none;
   touch-action: none;
@@ -102,7 +107,7 @@
   bottom: 0;
   left: 0%;
   width: 14px;
-  height: 16px;
+  height: 15px;
   transform: translateX(-50%);
   background: #dc2626;
   clip-path: polygon(0% 0%, 100% 0%, 100% 56%, 50% 100%, 0% 56%);
@@ -117,12 +122,41 @@
 
 .au-waveform-wrap {
   position: relative;
+  z-index: 1;
   border: 1px solid var(--wp--preset--color--accent, #cfcabe);
   border-radius: var(--radius-default, 8px);
   background: var(--wp--preset--color--base, #f9f9f9);
   overflow: hidden;
   user-select: none;
   touch-action: none;
+}
+
+.au-seek-line-layer {
+  position: absolute;
+  top: 14px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  border-radius: 0 0 var(--radius-default, 8px) var(--radius-default, 8px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.au-seek-line-track {
+  position: relative;
+  height: 100%;
+  margin: 0 1px;
+}
+
+.au-seek-line {
+  position: absolute;
+  top: 0;
+  bottom: 1px;
+  left: 0%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #dc2626;
 }
 
 .au-waveform-canvas {
@@ -137,7 +171,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: 0.55rem;
+  margin-top: 0.25rem;
   font-size: 0.82rem;
   color: var(--wp--preset--color--contrast-2, #636363);
   font-variant-numeric: tabular-nums;

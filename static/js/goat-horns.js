@@ -119,6 +119,7 @@
     canvas: document.getElementById('gh-waveform-canvas'),
     seekRail: document.getElementById('gh-seek-rail'),
     seekPin: document.getElementById('gh-seek-pin'),
+    seekLine: document.getElementById('gh-seek-line'),
     startMount: document.getElementById('gh-start-mount'),
     endMount: document.getElementById('gh-end-mount'),
     startInputId: 'gh-start-sec',

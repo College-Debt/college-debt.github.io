@@ -607,6 +607,7 @@
     var canvas = opts.canvas;
     var seekRail = opts.seekRail;
     var seekPin = opts.seekPin;
+    var seekLine = opts.seekLine;
     var startMount = opts.startMount;
     var endMount = opts.endMount;
     var volumeSlider = opts.volumeSlider;
@@ -759,26 +760,35 @@
       if (seekRail) {
         seekRail.style.cursor = state.audioBuffer ? 'pointer' : 'default';
       }
-      if (!seekPin) return;
       if (!state.audioBuffer) {
-        seekPin.hidden = true;
-        seekPin.setAttribute('aria-valuemin', '0');
-        seekPin.setAttribute('aria-valuemax', '0');
-        seekPin.setAttribute('aria-valuenow', '0');
-        seekPin.setAttribute('aria-valuetext', formatDuration(0));
+        if (seekPin) {
+          seekPin.hidden = true;
+          seekPin.setAttribute('aria-valuemin', '0');
+          seekPin.setAttribute('aria-valuemax', '0');
+          seekPin.setAttribute('aria-valuenow', '0');
+          seekPin.setAttribute('aria-valuetext', formatDuration(0));
+        }
+        if (seekLine) seekLine.hidden = true;
         return;
       }
-      seekPin.hidden = false;
       var totalDur = state.audioBuffer.duration || 1;
       var playSec = getAbsolutePlayheadSec();
       var pct = Math.max(0, Math.min(100, (playSec / totalDur) * 100));
+      var pctStr = pct.toFixed(4) + '%';
       var dur = getTrimDuration();
       var rel = Math.max(0, Math.min(dur, playSec - state.startSec));
-      seekPin.style.left = pct.toFixed(4) + '%';
-      seekPin.setAttribute('aria-valuemin', '0');
-      seekPin.setAttribute('aria-valuemax', dur.toFixed(3));
-      seekPin.setAttribute('aria-valuenow', rel.toFixed(3));
-      seekPin.setAttribute('aria-valuetext', formatDuration(rel));
+      if (seekPin) {
+        seekPin.hidden = false;
+        seekPin.style.left = pctStr;
+        seekPin.setAttribute('aria-valuemin', '0');
+        seekPin.setAttribute('aria-valuemax', dur.toFixed(3));
+        seekPin.setAttribute('aria-valuenow', rel.toFixed(3));
+        seekPin.setAttribute('aria-valuetext', formatDuration(rel));
+      }
+      if (seekLine) {
+        seekLine.hidden = false;
+        seekLine.style.left = pctStr;
+      }
     }
 
     function stepBack() {
@@ -976,13 +986,6 @@
       ctx.fillStyle = '#d97706';
       ctx.fillRect(Math.max(0, startX - 1), 0, 2, cssH);
       ctx.fillRect(Math.min(cssW - 2, endX - 1), 0, 2, cssH);
-
-      // Playhead red vertical seekline (external pin sits above in .au-seek-rail)
-      var playSec = getAbsolutePlayheadSec();
-      var lineX = Math.max(0, Math.min(cssW - 2, Math.round((playSec / totalDur) * cssW) - 1));
-
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(lineX, 0, 2, cssH);
     }
 
     function ensurePlaybackGraph() {

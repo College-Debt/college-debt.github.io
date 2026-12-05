@@ -279,6 +279,7 @@
     canvas: document.getElementById('md-waveform-canvas'),
     seekRail: document.getElementById('md-seek-rail'),
     seekPin: document.getElementById('md-seek-pin'),
+    seekLine: document.getElementById('md-seek-line'),
     startMount: document.getElementById('md-start-mount'),
     endMount: document.getElementById('md-end-mount'),
     startInputId: 'md-start-sec',
