@@ -1,5 +1,6 @@
 <div class="pt-container">
   <header class="pt-page-header">
+    <p class="pt-eyebrow">{{ .Params.category | default "Customization" }}</p>
     <h1 class="pt-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
     <p class="pt-page-desc" data-pagefind-body>{{ .Description }}</p>
   </header>
@@ -114,12 +115,19 @@
               <div id="gh-range-mount"></div>
             </div>
           </div>
-
-          <div class="au-transport-row" style="margin-top:1.1rem;justify-content:space-between;">
-            <span class="au-field-hint">Craft in-game by putting a Goat Horn in a Stonecutter.</span>
-            <button type="submit" class="pt-btn pt-btn-sharp" id="gh-publish-btn">Publish Goat Horn</button>
-          </div>
         </form>
+      </div>
+
+      <div class="pt-publish-card" id="gh-publish-card" hidden>
+        <div class="pt-publish-meta">
+          <div class="pt-publish-summary" id="gh-publish-summary">Ready to publish</div>
+          <p class="pt-publish-note">Your goat horn will be added to the server audio and resource packs, craftable in-game by putting a Goat Horn in a Stonecutter. Edit name, cooldown, or range later in the Server Library.</p>
+        </div>
+        <div class="pt-publish-buttons">
+          <button type="submit" form="gh-publish-form" class="pt-btn pt-btn-sharp" id="gh-publish-btn">
+            <span>Publish Goat Horn</span>
+          </button>
+        </div>
       </div>
 
       <div class="pt-banner" id="gh-studio-banner" role="status" aria-live="polite" hidden></div>

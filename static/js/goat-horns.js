@@ -23,6 +23,8 @@
     dropzoneHint: document.getElementById('gh-dropzone-hint'),
     fileInput: document.getElementById('gh-file-input'),
     editorLayout: document.getElementById('gh-editor-layout'),
+    publishCard: document.getElementById('gh-publish-card'),
+    publishSummary: document.getElementById('gh-publish-summary'),
     publishForm: document.getElementById('gh-publish-form'),
     titleInput: document.getElementById('gh-title-input'),
     cooldownMount: document.getElementById('gh-cooldown-mount'),
@@ -52,6 +54,16 @@
 
   function announce(text) {
     if (els.srStatus) els.srStatus.textContent = text;
+  }
+
+  function updatePublishSummary(info) {
+    if (!els.publishSummary) return;
+    var title = (els.titleInput ? els.titleInput.value : '').trim() || 'Untitled Goat Horn';
+    if (!info || !info.hasAudio) {
+      els.publishSummary.textContent = 'Ready to publish';
+      return;
+    }
+    els.publishSummary.textContent = title + ' (' + studio.formatDuration(info.trimDuration) + ') ready to publish';
   }
 
   var cooldownStepper = null;
@@ -124,11 +136,18 @@
     forceMono: true,
     vbrQuality: 3.0,
     onChange: function (info) {
+      updatePublishSummary(info);
       if (els.publishBtn) {
         els.publishBtn.disabled = !info.hasAudio || info.overLimit || appState.busy;
       }
     }
   });
+
+  if (els.titleInput) {
+    els.titleInput.addEventListener('input', function () {
+      updatePublishSummary(editor.getInfo());
+    });
+  }
 
   studio.initTabs([els.tabStudio, els.tabLibrary], [els.panelStudio, els.panelLibrary], function (idx) {
     if (idx === 0) {
@@ -164,11 +183,13 @@
     studio.showBanner(els.studioBanner, '', 'Decoding audio in your browser...');
     try {
       if (els.editorLayout) els.editorLayout.hidden = false;
+      if (els.publishCard) els.publishCard.hidden = false;
       await editor.loadFile(file);
       var baseName = (file.name || 'custom_horn').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
       if (els.titleInput && !els.titleInput.value.trim()) {
         els.titleInput.value = baseName.slice(0, 64);
       }
+      updatePublishSummary(editor.getInfo());
       studio.showBanner(els.studioBanner, '', '');
       announce('Loaded ' + file.name + ' for editing.');
     } catch (err) {

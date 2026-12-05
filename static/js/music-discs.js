@@ -66,6 +66,13 @@
     return out;
   }
 
+  function isLightHex(hex) {
+    var r = parseInt(hex.slice(1, 3), 16) / 255;
+    var g = parseInt(hex.slice(3, 5), 16) / 255;
+    var b = parseInt(hex.slice(5, 7), 16) / 255;
+    return 0.299 * r + 0.587 * g + 0.114 * b > 0.62;
+  }
+
   function intToHex(colorInt) {
     var clamped = Math.max(0, Math.min(0xffffff, Number(colorInt) || 0xffffff));
     return '#' + clamped.toString(16).padStart(6, '0');
@@ -115,12 +122,15 @@
     dropzoneHint: document.getElementById('md-dropzone-hint'),
     fileInput: document.getElementById('md-file-input'),
     editorLayout: document.getElementById('md-editor-layout'),
+    publishCard: document.getElementById('md-publish-card'),
+    publishSummary: document.getElementById('md-publish-summary'),
     publishForm: document.getElementById('md-publish-form'),
     titleInput: document.getElementById('md-title-input'),
     artistInput: document.getElementById('md-artist-input'),
     comparatorMount: document.getElementById('md-comparator-mount'),
     discPreview: document.getElementById('md-disc-preview'),
     swatchGrid: document.getElementById('md-swatch-grid'),
+    pickerSwatch: document.getElementById('md-picker-swatch'),
     colorPicker: document.getElementById('md-color-picker'),
     colorHex: document.getElementById('md-color-hex'),
     shuffleColorsBtn: document.getElementById('md-shuffle-colors'),
@@ -153,9 +163,21 @@
     if (els.srStatus) els.srStatus.textContent = text;
   }
 
+  function updatePublishSummary(info) {
+    if (!els.publishSummary) return;
+    var title = (els.titleInput ? els.titleInput.value : '').trim() || 'Untitled Disc';
+    if (!info || !info.hasAudio) {
+      els.publishSummary.textContent = 'Ready to publish';
+      return;
+    }
+    els.publishSummary.textContent = title + ' (' + studio.formatDuration(info.trimDuration) + ') ready to publish';
+  }
+
   function renderSwatches() {
     if (!els.swatchGrid) return;
-    els.swatchGrid.innerHTML = '';
+    var existing = els.swatchGrid.querySelectorAll('.au-swatch-btn');
+    existing.forEach(function (node) { node.remove(); });
+
     randomPresets.forEach(function (hex, idx) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -167,7 +189,11 @@
       btn.addEventListener('click', function () {
         setDiscColor(hex);
       });
-      els.swatchGrid.appendChild(btn);
+      if (els.pickerSwatch && els.pickerSwatch.parentNode === els.swatchGrid) {
+        els.swatchGrid.insertBefore(btn, els.pickerSwatch);
+      } else {
+        els.swatchGrid.appendChild(btn);
+      }
     });
   }
 
@@ -177,11 +203,20 @@
     if (els.colorPicker) els.colorPicker.value = normalized;
     if (els.colorHex) els.colorHex.value = normalized;
     drawDiscPreview(els.discPreview, normalized);
+
+    var matchedPreset = false;
     if (els.swatchGrid) {
       var btns = els.swatchGrid.querySelectorAll('.au-swatch-btn');
       btns.forEach(function (btn) {
-        btn.classList.toggle('is-active', btn.dataset.hex === normalized);
+        var active = btn.dataset.hex === normalized;
+        if (active) matchedPreset = true;
+        btn.classList.toggle('is-active', active);
       });
+    }
+    if (els.pickerSwatch) {
+      els.pickerSwatch.style.backgroundColor = normalized;
+      els.pickerSwatch.classList.toggle('is-light-bg', isLightHex(normalized));
+      els.pickerSwatch.classList.toggle('is-active', !matchedPreset);
     }
   }
 
@@ -262,11 +297,18 @@
     forceMono: false,
     vbrQuality: 3.0,
     onChange: function (info) {
+      updatePublishSummary(info);
       if (els.publishBtn) {
         els.publishBtn.disabled = !info.hasAudio || info.overLimit || appState.busy;
       }
     }
   });
+
+  if (els.titleInput) {
+    els.titleInput.addEventListener('input', function () {
+      updatePublishSummary(editor.getInfo());
+    });
+  }
 
   studio.initTabs([els.tabStudio, els.tabLibrary], [els.panelStudio, els.panelLibrary], function (idx) {
     if (idx === 0) {
@@ -302,6 +344,7 @@
     studio.showBanner(els.studioBanner, '', 'Decoding audio in your browser...');
     try {
       if (els.editorLayout) els.editorLayout.hidden = false;
+      if (els.publishCard) els.publishCard.hidden = false;
       await editor.loadFile(file);
       var baseName = (file.name || 'custom_disc').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
       if (els.titleInput && !els.titleInput.value.trim()) {
@@ -310,6 +353,7 @@
       if (els.artistInput && !els.artistInput.value.trim() && appState.identity.name) {
         els.artistInput.value = appState.identity.name.slice(0, 64);
       }
+      updatePublishSummary(editor.getInfo());
       studio.showBanner(els.studioBanner, '', '');
       announce('Loaded ' + file.name + ' for editing.');
     } catch (err) {
@@ -518,7 +562,7 @@
           eArtist.setAttribute('aria-label', 'Edit artist');
 
           var row2 = document.createElement('div');
-          row2.className = 'au-color-row';
+          row2.className = 'au-lib-edit-color-wrap';
           var eCompStepper = studio.createStepper({
             min: 0,
             max: 15,
@@ -528,14 +572,26 @@
             label: 'Comparator output'
           });
 
+          var ePickerLabel = document.createElement('label');
+          ePickerLabel.className = 'au-picker-swatch is-active';
+          var initialHex = intToHex(disc.discColor);
+          ePickerLabel.style.backgroundColor = initialHex;
+          ePickerLabel.classList.toggle('is-light-bg', isLightHex(initialHex));
+          ePickerLabel.innerHTML = '<i class="fa-solid fa-palette au-picker-swatch-icon" aria-hidden="true"></i>';
+
           var eColor = document.createElement('input');
           eColor.type = 'color';
           eColor.className = 'au-color-input';
-          eColor.value = intToHex(disc.discColor);
+          eColor.value = initialHex;
           eColor.setAttribute('aria-label', 'Disc center color');
+          eColor.addEventListener('input', function () {
+            ePickerLabel.style.backgroundColor = eColor.value;
+            ePickerLabel.classList.toggle('is-light-bg', isLightHex(eColor.value));
+          });
+          ePickerLabel.appendChild(eColor);
 
           row2.appendChild(eCompStepper.el);
-          row2.appendChild(eColor);
+          row2.appendChild(ePickerLabel);
 
           var btns = document.createElement('div');
           btns.className = 'au-lib-actions';

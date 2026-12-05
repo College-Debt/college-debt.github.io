@@ -1,6 +1,6 @@
 ---
-title: "Custom Paintings Studio"
-category: "Customization"
+title: "Custom Paintings"
+category: "Custom Content"
 account_view: "paintings"
 aliases:
   - "/paintings/"

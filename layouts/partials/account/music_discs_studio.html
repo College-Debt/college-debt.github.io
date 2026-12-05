@@ -1,5 +1,6 @@
 <div class="pt-container">
   <header class="pt-page-header">
+    <p class="pt-eyebrow">{{ .Params.category | default "Customization" }}</p>
     <h1 class="pt-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
     <p class="pt-page-desc" data-pagefind-body>{{ .Description }}</p>
   </header>
@@ -117,26 +118,36 @@
             </div>
             <div class="au-field">
               <span class="au-field-label">Disc Center Label Color</span>
-              <div class="au-disc-visual-box">
-                <canvas id="md-disc-preview" class="au-disc-canvas" width="64" height="64" aria-label="Custom music disc pixel preview"></canvas>
-                <div>
-                  <div class="au-swatch-grid" id="md-swatch-grid"></div>
-                  <div class="au-color-row">
-                    <label for="md-color-picker" class="sr-only">Custom center label hex color</label>
-                    <input type="color" id="md-color-picker" class="au-color-input" value="#55ff55">
-                    <input type="text" id="md-color-hex" class="pt-input" value="#55ff55" maxlength="7" aria-label="Hex color code" style="max-width:7rem;">
-                    <button type="button" class="pt-btn" id="md-shuffle-colors" title="Generate 8 new preset colors">Shuffle</button>
-                  </div>
+              <div class="au-disc-section">
+                <div class="au-disc-visual-box">
+                  <canvas id="md-disc-preview" class="au-disc-canvas" width="64" height="64" aria-label="Custom music disc pixel preview"></canvas>
+                </div>
+                <div class="au-swatch-grid" id="md-swatch-grid">
+                  <label class="au-picker-swatch" id="md-picker-swatch" title="Pick a custom color">
+                    <i class="fa-solid fa-palette au-picker-swatch-icon" aria-hidden="true"></i>
+                    <input type="color" id="md-color-picker" class="au-color-input" value="#55ff55" aria-label="Pick a custom disc center color">
+                  </label>
+                </div>
+                <div class="au-color-row">
+                  <input type="text" id="md-color-hex" class="pt-input" value="#55ff55" maxlength="7" aria-label="Hex color code" style="max-width:7rem;">
+                  <button type="button" class="pt-btn" id="md-shuffle-colors" title="Generate 8 new preset colors">Shuffle</button>
                 </div>
               </div>
             </div>
           </div>
-
-          <div class="au-transport-row" style="margin-top:1.1rem;justify-content:space-between;">
-            <span class="au-field-hint">Craft in-game by putting any music disc in a Stonecutter.</span>
-            <button type="submit" class="pt-btn pt-btn-sharp" id="md-publish-btn">Publish Music Disc</button>
-          </div>
         </form>
+      </div>
+
+      <div class="pt-publish-card" id="md-publish-card" hidden>
+        <div class="pt-publish-meta">
+          <div class="pt-publish-summary" id="md-publish-summary">Ready to publish</div>
+          <p class="pt-publish-note">Your music disc will be added to the server audio and resource packs, craftable in-game by putting any music disc in a Stonecutter. Edit title, artist, or color later in the Server Library.</p>
+        </div>
+        <div class="pt-publish-buttons">
+          <button type="submit" form="md-publish-form" class="pt-btn pt-btn-sharp" id="md-publish-btn">
+            <span>Publish Music Disc</span>
+          </button>
+        </div>
       </div>
 
       <div class="pt-banner" id="md-studio-banner" role="status" aria-live="polite" hidden></div>

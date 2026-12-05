@@ -475,7 +475,7 @@
     function renderValue(updateText) {
       var formatted = decimals > 0 ? value.toFixed(decimals) : String(value);
       if (editable) {
-        if (updateText !== false) {
+        if (updateText !== false && document.activeElement !== valDisplay) {
           valDisplay.value = formatted;
         }
       } else {
@@ -513,7 +513,16 @@
         }
       });
       valDisplay.addEventListener('change', function () {
-        setValue(parseFloat(valDisplay.value), true, true);
+        var parsed = parseFloat(valDisplay.value);
+        if (Number.isFinite(parsed)) {
+          value = clampAndRound(parsed);
+        }
+        valDisplay.value = decimals > 0 ? value.toFixed(decimals) : String(value);
+        decBtn.disabled = value <= min + 1e-6;
+        incBtn.disabled = value >= max - 1e-6;
+        if (typeof opts.onChange === 'function') {
+          opts.onChange(value);
+        }
       });
     }
 
@@ -614,7 +623,10 @@
       forceMono: Boolean(opts.forceMono),
       vbrQuality: typeof opts.vbrQuality === 'number' ? opts.vbrQuality : 3.0,
       fileName: '',
+      objectUrl: '',
+      audioEl: null,
       audioBuffer: null,
+      fullPeak: 1,
       peaks: null,
       peakCount: 0,
       startSec: 0,
@@ -626,12 +638,12 @@
       playing: false,
       paused: false,
       pauseSec: 0,
-      playStartedAt: 0,
-      playOffsetSec: 0,
-      playNodes: null,
+      playGeneration: 0,
       audioCtx: null,
+      mediaSource: null,
+      gainNode: null,
+      limiterNode: null,
       rafId: null,
-      stopTimerId: null,
       dragging: null
     };
 
@@ -649,7 +661,39 @@
       return state.audioCtx;
     }
 
-    function getNormalizedGainLinear() {
+    function teardownMediaElement() {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      if (state.audioEl) {
+        try {
+          state.audioEl.onended = null;
+          state.audioEl.pause();
+          state.audioEl.removeAttribute('src');
+          state.audioEl.load();
+        } catch (e) {}
+        state.audioEl = null;
+      }
+      if (state.mediaSource) {
+        try { state.mediaSource.disconnect(); } catch (e) {}
+        state.mediaSource = null;
+      }
+      if (state.gainNode) {
+        try { state.gainNode.disconnect(); } catch (e) {}
+        state.gainNode = null;
+      }
+      if (state.limiterNode) {
+        try { state.limiterNode.disconnect(); } catch (e) {}
+        state.limiterNode = null;
+      }
+      if (state.objectUrl) {
+        try { URL.revokeObjectURL(state.objectUrl); } catch (e) {}
+        state.objectUrl = '';
+      }
+    }
+
+    function getPreviewGainLinear() {
       var userGain = Math.pow(10, state.gainDb / 20);
       if (!state.normalize || !state.audioBuffer) return userGain;
       var peak = computeBufferPeak(state.audioBuffer, state.startSec, state.endSec);
@@ -657,28 +701,18 @@
       return (0.891 / peak) * userGain;
     }
 
-    function clearPlaybackNodes() {
-      if (state.rafId) {
-        cancelAnimationFrame(state.rafId);
-        state.rafId = null;
+    // Visual waveform scaling stays constant when trimming Start/End (only responds to Volume / Normalize toggle)
+    function getVisualWaveformScale() {
+      var userGain = Math.pow(10, state.gainDb / 20);
+      if (!state.normalize || !state.audioBuffer) return userGain;
+      var basePeak = state.fullPeak > 0.0001 ? state.fullPeak : 1;
+      return (0.891 / basePeak) * userGain;
+    }
+
+    function syncLiveGain() {
+      if (state.gainNode && state.audioCtx) {
+        state.gainNode.gain.setValueAtTime(getPreviewGainLinear(), state.audioCtx.currentTime);
       }
-      if (state.stopTimerId) {
-        clearTimeout(state.stopTimerId);
-        state.stopTimerId = null;
-      }
-      if (state.playNodes && state.playNodes.source) {
-        var src = state.playNodes.source;
-        try {
-          src.onended = null;
-          src.stop(0);
-          src.disconnect();
-        } catch (e) {}
-        try {
-          state.playNodes.gain.disconnect();
-          state.playNodes.limiter.disconnect();
-        } catch (e) {}
-      }
-      state.playNodes = null;
     }
 
     function syncTransportButtons() {
@@ -694,7 +728,17 @@
     }
 
     function stopPlayback() {
-      clearPlaybackNodes();
+      state.playGeneration++;
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      if (state.audioEl) {
+        try {
+          state.audioEl.pause();
+          state.audioEl.currentTime = state.startSec;
+        } catch (e) {}
+      }
       state.playing = false;
       state.paused = false;
       state.pauseSec = state.startSec;
@@ -703,13 +747,21 @@
     }
 
     function pausePlayback() {
-      if (!state.playing || !state.audioCtx) return;
-      var elapsed = Math.max(0, state.audioCtx.currentTime - state.playStartedAt);
-      var currentPos = Math.min(state.endSec, Math.max(state.startSec, state.playOffsetSec + elapsed));
-      clearPlaybackNodes();
+      if (!state.playing) return;
+      state.playGeneration++;
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      var cur = state.audioEl ? Number(state.audioEl.currentTime) : state.pauseSec;
+      if (state.audioEl) {
+        try {
+          state.audioEl.pause();
+        } catch (e) {}
+      }
       state.playing = false;
       state.paused = true;
-      state.pauseSec = currentPos;
+      state.pauseSec = Math.min(state.endSec, Math.max(state.startSec, cur || state.startSec));
       syncTransportButtons();
       drawWaveform();
     }
@@ -782,15 +834,13 @@
       var totalDur = state.audioBuffer.duration || 1;
       var startX = Math.round((state.startSec / totalDur) * cssW);
       var endX = Math.round((state.endSec / totalDur) * cssW);
-      var gainScale = Math.min(2.2, Math.max(0.25, getNormalizedGainLinear()));
+      var gainScale = Math.min(2.2, Math.max(0.25, getVisualWaveformScale()));
       var mid = cssH / 2;
 
-      // Dim excluded trim regions
       ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
       if (startX > 0) ctx.fillRect(0, 0, startX, cssH);
       if (endX < cssW) ctx.fillRect(endX, 0, cssW - endX, cssH);
 
-      // Subtle center baseline
       ctx.fillStyle = 'rgba(128, 128, 128, 0.18)';
       ctx.fillRect(0, Math.floor(mid), cssW, 1);
 
@@ -809,82 +859,74 @@
         ctx.fillRect(x, Math.round(mid - barH / 2), barW, barH);
       }
 
-      // Crisp 2px Start & End trim handles
       ctx.fillStyle = '#d97706';
       ctx.fillRect(Math.max(0, startX - 1), 0, 2, cssH);
       ctx.fillRect(Math.min(cssW - 2, endX - 1), 0, 2, cssH);
 
-      // Playhead (active or paused)
       var playSec = null;
-      if (state.playing && state.audioCtx) {
-        playSec = state.playOffsetSec + Math.max(0, state.audioCtx.currentTime - state.playStartedAt);
+      if (state.playing && state.audioEl) {
+        playSec = Number(state.audioEl.currentTime);
       } else if (state.paused) {
         playSec = state.pauseSec;
       }
-      if (playSec !== null && playSec >= state.startSec && playSec <= state.endSec) {
-        var px = Math.round((playSec / totalDur) * cssW);
+      if (playSec !== null && Number.isFinite(playSec) && playSec >= state.startSec - 0.05 && playSec <= state.endSec + 0.05) {
+        var px = Math.round((Math.max(state.startSec, Math.min(state.endSec, playSec)) / totalDur) * cssW);
         ctx.fillStyle = '#dc2626';
         ctx.fillRect(Math.max(0, Math.min(cssW - 2, px - 1)), 0, 2, cssH);
       }
     }
 
+    function ensurePlaybackGraph() {
+      if (!state.audioEl) return;
+      var actx = ensureAudioCtx();
+      if (!state.mediaSource) {
+        state.mediaSource = actx.createMediaElementSource(state.audioEl);
+        state.gainNode = actx.createGain();
+        state.limiterNode = actx.createDynamicsCompressor();
+        state.limiterNode.threshold.value = -1.5;
+        state.limiterNode.ratio.value = 12;
+        state.limiterNode.attack.value = 0.002;
+        state.limiterNode.release.value = 0.08;
+
+        state.mediaSource.connect(state.gainNode);
+        state.gainNode.connect(state.limiterNode);
+        state.limiterNode.connect(actx.destination);
+      }
+      syncLiveGain();
+    }
+
     async function startFromPosition(offsetSec) {
-      if (!state.audioBuffer) return;
+      if (!state.audioBuffer || !state.audioEl) return;
+      var gen = ++state.playGeneration;
       var actx = ensureAudioCtx();
       if (actx.state === 'suspended') {
         await actx.resume();
       }
+      if (gen !== state.playGeneration) return;
+
+      ensurePlaybackGraph();
 
       var bufDur = state.audioBuffer.duration;
-      var safeStart = Math.max(0, Math.min(bufDur - 0.02, offsetSec));
-      var safeEnd = Math.max(safeStart + 0.02, Math.min(bufDur, state.endSec));
-      var remaining = Math.max(0.02, safeEnd - safeStart);
-
-      clearPlaybackNodes();
-
-      var source = actx.createBufferSource();
-      source.buffer = state.audioBuffer;
-      var gain = actx.createGain();
-      gain.gain.value = getNormalizedGainLinear();
-
-      var limiter = actx.createDynamicsCompressor();
-      limiter.threshold.value = -1.5;
-      limiter.ratio.value = 12;
-      limiter.attack.value = 0.002;
-      limiter.release.value = 0.08;
-
-      source.connect(gain);
-      gain.connect(limiter);
-      limiter.connect(actx.destination);
-
-      state.playNodes = { source: source, gain: gain, limiter: limiter };
-      var startTime = actx.currentTime;
-      state.playStartedAt = startTime;
-      state.playOffsetSec = safeStart;
+      var safeStart = Math.max(0, Math.min(bufDur - 0.05, offsetSec));
+      state.audioEl.currentTime = safeStart;
       state.playing = true;
       state.paused = false;
       syncTransportButtons();
 
-      source.onended = function () {
-        if (state.playNodes && state.playNodes.source === source) {
+      try {
+        await state.audioEl.play();
+      } catch (err) {
+        if (gen === state.playGeneration) {
           stopPlayback();
         }
-      };
+        return;
+      }
+      if (gen !== state.playGeneration) return;
 
-      // Use 2-arg start(when, offset) + explicit stop(when + remaining) to avoid WebKit/Gecko 3-arg duration bugs
-      source.start(startTime, safeStart);
-      source.stop(startTime + remaining);
-
-      state.stopTimerId = setTimeout(function () {
-        if (state.playNodes && state.playNodes.source === source) {
-          stopPlayback();
-        }
-      }, Math.ceil(remaining * 1000) + 80);
-
+      if (state.rafId) cancelAnimationFrame(state.rafId);
       function tick() {
-        if (!state.playing) return;
-        var elapsed = actx.currentTime - state.playStartedAt;
-        if (state.playOffsetSec + elapsed >= state.endSec + 0.03) {
+        if (!state.playing || gen !== state.playGeneration || !state.audioEl) return;
+        if (state.audioEl.currentTime >= state.endSec - 0.02 || state.audioEl.ended) {
           stopPlayback();
           return;
         }
@@ -906,19 +948,18 @@
       if (startStepper) startStepper.setBounds(0, Math.max(0, state.endSec - 0.1));
       if (endStepper) endStepper.setBounds(Math.min(total, state.startSec + 0.1), total);
 
+      syncLiveGain();
+
       if (state.paused) {
         if (Math.abs(state.startSec - prevStart) > 0.001 || state.pauseSec < state.startSec || state.pauseSec >= state.endSec) {
           state.pauseSec = state.startSec;
         }
-      } else if (state.playing && state.audioCtx) {
-        var cur = state.playOffsetSec + (state.audioCtx.currentTime - state.playStartedAt);
+      } else if (state.playing && state.audioEl) {
+        var cur = Number(state.audioEl.currentTime);
         if (Math.abs(state.startSec - prevStart) > 0.05 || cur < state.startSec) {
-          startFromPosition(state.startSec).catch(function () {});
+          state.audioEl.currentTime = state.startSec;
         } else if (cur >= state.endSec) {
           stopPlayback();
-        } else {
-          // Reschedule stop for updated endSec without interrupting playback
-          startFromPosition(cur).catch(function () {});
         }
       } else {
         state.pauseSec = state.startSec;
@@ -931,11 +972,27 @@
 
     async function loadFile(file) {
       stopPlayback();
+      teardownMediaElement();
+
       var actx = ensureAudioCtx();
       var buf = await file.arrayBuffer();
       var decoded = await actx.decodeAudioData(buf);
+
+      var url = URL.createObjectURL(file);
+      var audioEl = new Audio();
+      audioEl.preload = 'auto';
+      audioEl.src = url;
+      audioEl.onended = function () {
+        if (state.playing) {
+          stopPlayback();
+        }
+      };
+
+      state.objectUrl = url;
+      state.audioEl = audioEl;
       state.fileName = file.name || 'audio';
       state.audioBuffer = decoded;
+      state.fullPeak = computeBufferPeak(decoded, 0, decoded.duration);
       state.peaks = null;
       state.peakCount = 0;
       state.startSec = 0;
@@ -987,7 +1044,7 @@
       src.buffer = state.audioBuffer;
 
       var gain = offline.createGain();
-      var targetGain = getNormalizedGainLinear();
+      var targetGain = getPreviewGainLinear();
       if (state.fadeEdges && dur > 0.05) {
         var fadeSec = Math.min(0.015, dur * 0.1);
         gain.gain.setValueAtTime(0, 0);
@@ -1184,14 +1241,31 @@
       } else {
         window.addEventListener('resize', drawWaveform);
       }
+
+      // Immediately redraw waveform when sitewide accent color or dark/light theme changes
+      if (typeof MutationObserver === 'function') {
+        var themeObs = new MutationObserver(function () {
+          requestAnimationFrame(drawWaveform);
+        });
+        themeObs.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-accent', 'data-theme']
+        });
+      }
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq && typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', function () {
+            requestAnimationFrame(drawWaveform);
+          });
+        }
+      }
     }
 
     if (volumeSlider) {
       volumeSlider.addEventListener('input', function () {
         state.gainDb = parseFloat(volumeSlider.value) || 0;
-        if (state.playNodes && state.audioCtx) {
-          state.playNodes.gain.gain.setValueAtTime(getNormalizedGainLinear(), state.audioCtx.currentTime);
-        }
+        syncLiveGain();
         updateReadout();
         drawWaveform();
       });
@@ -1199,9 +1273,7 @@
     if (normalizeCheck) {
       normalizeCheck.addEventListener('change', function () {
         state.normalize = Boolean(normalizeCheck.checked);
-        if (state.playNodes && state.audioCtx) {
-          state.playNodes.gain.gain.setValueAtTime(getNormalizedGainLinear(), state.audioCtx.currentTime);
-        }
+        syncLiveGain();
         drawWaveform();
       });
     }
