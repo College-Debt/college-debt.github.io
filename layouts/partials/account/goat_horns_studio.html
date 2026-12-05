@@ -1,6 +1,6 @@
 <div class="pt-container">
   <header class="pt-page-header">
-    <p class="pt-eyebrow">{{ .Params.category | default "Customization" }}</p>
+    <p class="pt-eyebrow">{{ .Params.category | default "Custom Content" }}</p>
     <h1 class="pt-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
     <p class="pt-page-desc" data-pagefind-body>{{ .Description }}</p>
   </header>
@@ -10,7 +10,7 @@
   <div class="au-pack-banner" id="gh-pack-banner" data-pagefind-ignore hidden></div>
 
   <div class="pt-app" data-pagefind-ignore>
-    <div class="pt-tablist" role="tablist" aria-label="Custom Goat Horns Workspace">
+    <div class="pt-tablist" role="tablist" aria-label="Goat Horns Workspace">
       <button
         type="button"
         class="pt-tab-btn is-active"
@@ -61,8 +61,18 @@
           <div class="au-trim-readout" id="gh-trim-readout"></div>
 
           <div class="au-transport-row">
-            <button type="button" class="pt-btn pt-btn-primary" id="gh-play-btn" disabled>Play</button>
-            <button type="button" class="pt-btn" id="gh-stop-btn" disabled>Stop</button>
+            <button type="button" class="pt-btn au-transport-btn" id="gh-rewind-btn" aria-label="Rewind 1 second" title="Rewind 1 second" disabled>
+              <i class="fa-solid fa-backward" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="pt-btn pt-btn-primary au-transport-btn" id="gh-play-btn" aria-label="Play" title="Play" disabled>
+              <i class="fa-solid fa-play" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="pt-btn au-transport-btn" id="gh-forward-btn" aria-label="Fast forward 1 second" title="Fast forward 1 second" disabled>
+              <i class="fa-solid fa-forward" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="pt-btn au-transport-btn" id="gh-stop-btn" aria-label="Stop" title="Stop" disabled>
+              <i class="fa-solid fa-stop" aria-hidden="true"></i>
+            </button>
           </div>
 
           <div class="au-trim-inputs">

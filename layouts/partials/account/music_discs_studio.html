@@ -1,6 +1,6 @@
 <div class="pt-container">
   <header class="pt-page-header">
-    <p class="pt-eyebrow">{{ .Params.category | default "Customization" }}</p>
+    <p class="pt-eyebrow">{{ .Params.category | default "Custom Content" }}</p>
     <h1 class="pt-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
     <p class="pt-page-desc" data-pagefind-body>{{ .Description }}</p>
   </header>
@@ -10,7 +10,7 @@
   <div class="au-pack-banner" id="md-pack-banner" data-pagefind-ignore hidden></div>
 
   <div class="pt-app" data-pagefind-ignore>
-    <div class="pt-tablist" role="tablist" aria-label="Custom Music Discs Workspace">
+    <div class="pt-tablist" role="tablist" aria-label="Music Discs Workspace">
       <button
         type="button"
         class="pt-tab-btn is-active"
@@ -61,8 +61,18 @@
           <div class="au-trim-readout" id="md-trim-readout"></div>
 
           <div class="au-transport-row">
-            <button type="button" class="pt-btn pt-btn-primary" id="md-play-btn" disabled>Play</button>
-            <button type="button" class="pt-btn" id="md-stop-btn" disabled>Stop</button>
+            <button type="button" class="pt-btn au-transport-btn" id="md-rewind-btn" aria-label="Rewind 5 seconds" title="Rewind 5 seconds" disabled>
+              <i class="fa-solid fa-backward" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="pt-btn pt-btn-primary au-transport-btn" id="md-play-btn" aria-label="Play" title="Play" disabled>
+              <i class="fa-solid fa-play" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="pt-btn au-transport-btn" id="md-forward-btn" aria-label="Fast forward 5 seconds" title="Fast forward 5 seconds" disabled>
+              <i class="fa-solid fa-forward" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="pt-btn au-transport-btn" id="md-stop-btn" aria-label="Stop" title="Stop" disabled>
+              <i class="fa-solid fa-stop" aria-hidden="true"></i>
+            </button>
           </div>
 
           <div class="au-trim-inputs">
@@ -120,7 +130,7 @@
               <span class="au-field-label">Disc Center Label Color</span>
               <div class="au-disc-section">
                 <div class="au-disc-visual-box">
-                  <canvas id="md-disc-preview" class="au-disc-canvas" width="64" height="64" aria-label="Custom music disc pixel preview"></canvas>
+                  <canvas id="md-disc-preview" class="au-disc-canvas" width="64" height="64" aria-label="Music disc pixel preview"></canvas>
                 </div>
                 <div class="au-swatch-grid" id="md-swatch-grid">
                   <label class="au-picker-swatch" id="md-picker-swatch" title="Pick a custom color">

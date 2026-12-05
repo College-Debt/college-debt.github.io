@@ -124,12 +124,15 @@
     startLabelId: 'gh-start-label',
     endLabelId: 'gh-end-label',
     trimStep: 0.2,
+    seekStep: 1.0,
     volumeSlider: document.getElementById('gh-volume-slider'),
     volumeValEl: document.getElementById('gh-volume-val'),
     normalizeCheck: document.getElementById('gh-normalize-check'),
     fadeCheck: document.getElementById('gh-fade-check'),
     playBtn: document.getElementById('gh-play-btn'),
     stopBtn: document.getElementById('gh-stop-btn'),
+    rewindBtn: document.getElementById('gh-rewind-btn'),
+    forwardBtn: document.getElementById('gh-forward-btn'),
     readoutEl: document.getElementById('gh-trim-readout'),
     maxSeconds: appState.limits.hornMaxSeconds,
     maxBytes: appState.limits.hornMaxBytes,
@@ -186,7 +189,7 @@
       if (els.publishCard) els.publishCard.hidden = false;
       await editor.loadFile(file);
       var baseName = (file.name || 'custom_horn').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-      if (els.titleInput && !els.titleInput.value.trim()) {
+      if (els.titleInput) {
         els.titleInput.value = baseName.slice(0, 64);
       }
       updatePublishSummary(editor.getInfo());

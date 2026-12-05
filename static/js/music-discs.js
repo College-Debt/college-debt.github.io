@@ -284,6 +284,7 @@
     startLabelId: 'md-start-label',
     endLabelId: 'md-end-label',
     trimStep: 1.0,
+    seekStep: 5.0,
     volumeSlider: document.getElementById('md-volume-slider'),
     volumeValEl: document.getElementById('md-volume-val'),
     normalizeCheck: document.getElementById('md-normalize-check'),
@@ -291,6 +292,8 @@
     monoCheck: document.getElementById('md-mono-check'),
     playBtn: document.getElementById('md-play-btn'),
     stopBtn: document.getElementById('md-stop-btn'),
+    rewindBtn: document.getElementById('md-rewind-btn'),
+    forwardBtn: document.getElementById('md-forward-btn'),
     readoutEl: document.getElementById('md-trim-readout'),
     maxSeconds: appState.limits.discMaxSeconds,
     maxBytes: appState.limits.discMaxBytes,
@@ -347,11 +350,11 @@
       if (els.publishCard) els.publishCard.hidden = false;
       await editor.loadFile(file);
       var baseName = (file.name || 'custom_disc').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-      if (els.titleInput && !els.titleInput.value.trim()) {
+      if (els.titleInput) {
         els.titleInput.value = baseName.slice(0, 64);
       }
-      if (els.artistInput && !els.artistInput.value.trim() && appState.identity.name) {
-        els.artistInput.value = appState.identity.name.slice(0, 64);
+      if (els.artistInput) {
+        els.artistInput.value = (appState.identity.name || '').slice(0, 64);
       }
       updatePublishSummary(editor.getInfo());
       studio.showBanner(els.studioBanner, '', '');

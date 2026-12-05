@@ -101,7 +101,7 @@
 .au-waveform-canvas {
   display: block;
   width: 100%;
-  height: 132px;
+  height: 148px;
   cursor: pointer;
 }
 
@@ -129,8 +129,21 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   margin-top: 0.85rem;
+}
+
+.au-transport-btn {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.au-transport-btn i {
+  font-size: 0.92rem;
 }
 
 .au-trim-inputs {

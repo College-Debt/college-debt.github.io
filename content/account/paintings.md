@@ -1,5 +1,5 @@
 ---
-title: "Custom Paintings"
+title: "Paintings"
 category: "Custom Content"
 account_view: "paintings"
 aliases:
