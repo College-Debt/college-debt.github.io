@@ -70,7 +70,29 @@
     var r = parseInt(hex.slice(1, 3), 16) / 255;
     var g = parseInt(hex.slice(3, 5), 16) / 255;
     var b = parseInt(hex.slice(5, 7), 16) / 255;
-    return 0.299 * r + 0.587 * g + 0.114 * b > 0.62;
+    return 0.299 * r + 0.587 * g + 0.114 * b > 0.54;
+  }
+
+  function getSiteAccentHex() {
+    try {
+      var raw = getComputedStyle(document.documentElement).getPropertyValue('--brand-accent').trim();
+      if (/^#[0-9a-f]{6}$/i.test(raw)) return raw.toLowerCase();
+      if (raw) {
+        var probe = document.createElement('canvas');
+        probe.width = 1;
+        probe.height = 1;
+        var ctx = probe.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#0a4651';
+          ctx.fillStyle = raw;
+          ctx.fillRect(0, 0, 1, 1);
+          var px = ctx.getImageData(0, 0, 1, 1).data;
+          var toHex = function (n) { return n.toString(16).padStart(2, '0'); };
+          return '#' + toHex(px[0]) + toHex(px[1]) + toHex(px[2]);
+        }
+      }
+    } catch (e) {}
+    return '#0a4651';
   }
 
   function intToHex(colorInt) {
@@ -152,6 +174,8 @@
     discs: [],
     limits: { discMaxBytes: 10485760, discMaxSeconds: 360, packLimitBytes: 262144000 },
     selectedColor: randomPresets[0],
+    customColor: getSiteAccentHex(),
+    customColorEdited: false,
     comparatorOutput: 15,
     filterMode: 'all',
     editingSlug: null,
@@ -173,6 +197,15 @@
     els.publishSummary.textContent = title + ' (' + studio.formatDuration(info.trimDuration) + ') ready to publish';
   }
 
+  function syncCustomSwatchVisual(hex) {
+    var normalized = normalizeHex(hex, '#0a4651');
+    if (els.colorPicker) els.colorPicker.value = normalized;
+    if (els.pickerSwatch) {
+      els.pickerSwatch.style.backgroundColor = normalized;
+      els.pickerSwatch.classList.toggle('is-light-bg', isLightHex(normalized));
+    }
+  }
+
   function renderSwatches() {
     if (!els.swatchGrid) return;
     var existing = els.swatchGrid.querySelectorAll('.au-swatch-btn');
@@ -187,7 +220,7 @@
       btn.setAttribute('aria-label', 'Preset color ' + (idx + 1) + ' (' + hex + ')');
       btn.dataset.hex = hex;
       btn.addEventListener('click', function () {
-        setDiscColor(hex);
+        selectDiscColor(hex, 'preset');
       });
       if (els.pickerSwatch && els.pickerSwatch.parentNode === els.swatchGrid) {
         els.swatchGrid.insertBefore(btn, els.pickerSwatch);
@@ -197,47 +230,87 @@
     });
   }
 
-  function setDiscColor(hex) {
+  function selectDiscColor(hex, source) {
     var normalized = normalizeHex(hex, appState.selectedColor);
     appState.selectedColor = normalized;
-    if (els.colorPicker) els.colorPicker.value = normalized;
     if (els.colorHex) els.colorHex.value = normalized;
     drawDiscPreview(els.discPreview, normalized);
 
+    var useCustom = source === 'custom';
     var matchedPreset = false;
+
     if (els.swatchGrid) {
       var btns = els.swatchGrid.querySelectorAll('.au-swatch-btn');
       btns.forEach(function (btn) {
-        var active = btn.dataset.hex === normalized;
+        var active = !useCustom && btn.dataset.hex === normalized;
         if (active) matchedPreset = true;
         btn.classList.toggle('is-active', active);
       });
     }
-    if (els.pickerSwatch) {
-      els.pickerSwatch.style.backgroundColor = normalized;
-      els.pickerSwatch.classList.toggle('is-light-bg', isLightHex(normalized));
-      els.pickerSwatch.classList.toggle('is-active', !matchedPreset);
+
+    if (useCustom || (!matchedPreset && source !== 'preset')) {
+      appState.customColor = normalized;
+      appState.customColorEdited = true;
+      syncCustomSwatchVisual(normalized);
+      if (els.pickerSwatch) els.pickerSwatch.classList.add('is-active');
+    } else if (els.pickerSwatch) {
+      els.pickerSwatch.classList.remove('is-active');
     }
   }
 
+  syncCustomSwatchVisual(appState.customColor);
   renderSwatches();
-  setDiscColor(appState.selectedColor);
+  selectDiscColor(appState.selectedColor, 'preset');
+
+  if (typeof MutationObserver === 'function') {
+    var accentObs = new MutationObserver(function () {
+      if (!appState.customColorEdited) {
+        appState.customColor = getSiteAccentHex();
+        syncCustomSwatchVisual(appState.customColor);
+      }
+    });
+    accentObs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-accent', 'data-theme']
+    });
+  }
+  if (window.matchMedia) {
+    var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (darkMq && typeof darkMq.addEventListener === 'function') {
+      darkMq.addEventListener('change', function () {
+        if (!appState.customColorEdited) {
+          appState.customColor = getSiteAccentHex();
+          syncCustomSwatchVisual(appState.customColor);
+        }
+      });
+    }
+  }
 
   if (els.shuffleColorsBtn) {
     els.shuffleColorsBtn.addEventListener('click', function () {
       randomPresets = generateRandomPresets(8);
       renderSwatches();
-      setDiscColor(randomPresets[0]);
+      selectDiscColor(randomPresets[0], 'preset');
     });
   }
   if (els.colorPicker) {
     els.colorPicker.addEventListener('input', function () {
-      setDiscColor(els.colorPicker.value);
+      selectDiscColor(els.colorPicker.value, 'custom');
+    });
+    els.colorPicker.addEventListener('change', function () {
+      selectDiscColor(els.colorPicker.value, 'custom');
     });
   }
   if (els.colorHex) {
     els.colorHex.addEventListener('change', function () {
-      setDiscColor(els.colorHex.value);
+      selectDiscColor(els.colorHex.value, 'hex');
+    });
+    els.colorHex.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        selectDiscColor(els.colorHex.value, 'hex');
+        els.colorHex.blur();
+      }
     });
   }
 
@@ -398,74 +471,82 @@
     });
   }
 
+  async function publishDisc() {
+    if (appState.busy) return;
+    if (!appState.identity.authenticated) {
+      studio.showBanner(els.studioBanner, 'warning', 'Please sign in first before publishing a music disc.');
+      return;
+    }
+
+    var title = (els.titleInput ? els.titleInput.value : '').trim();
+    var artist = (els.artistInput ? els.artistInput.value : '').trim();
+    var comparatorOutput = comparatorStepper ? comparatorStepper.getValue() : appState.comparatorOutput;
+    if (!title) {
+      studio.showBanner(els.studioBanner, 'error', 'Enter a track title before publishing.');
+      return;
+    }
+
+    appState.busy = true;
+    if (els.publishBtn) els.publishBtn.disabled = true;
+    editor.stopPlayback();
+
+    try {
+      var encoded = await editor.exportOggBlob(function (msg) {
+        studio.showBanner(els.studioBanner, '', msg);
+      });
+
+      studio.showBanner(els.studioBanner, '', 'Uploading Ogg Vorbis track to server packs...');
+      var form = new FormData();
+      form.append('audio', new File([encoded.blob], title + '.ogg', { type: 'audio/ogg' }));
+      form.append(
+        'metadata',
+        JSON.stringify({
+          title: title,
+          artist: artist,
+          comparatorOutput: comparatorOutput,
+          discColor: appState.selectedColor,
+          filenameHint: title
+        }),
+      );
+
+      var res = await fetch('/api/music-discs', {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: form
+      });
+      var body = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        throw new Error(body.error || 'Failed to publish music disc.');
+      }
+
+      applyLimitsAndPack(body);
+      if (body.disc) {
+        appState.discs.unshift(body.disc);
+        renderLibrary();
+      }
+      studio.showBanner(
+        els.studioBanner,
+        'success',
+        'Published "' + title + '" (' + studio.formatDuration(encoded.durationSeconds) + '). Both pack releases have been triggered and will apply in-game after the next server restart.',
+      );
+      announce('Published music disc ' + title);
+    } catch (err) {
+      studio.showBanner(els.studioBanner, 'error', err.message || 'Publish failed.');
+    } finally {
+      appState.busy = false;
+      var info = editor.getInfo();
+      if (els.publishBtn) els.publishBtn.disabled = !info.hasAudio || info.overLimit;
+    }
+  }
+
   if (els.publishForm) {
-    els.publishForm.addEventListener('submit', async function (e) {
+    els.publishForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (appState.busy) return;
-      if (!appState.identity.authenticated) {
-        studio.showBanner(els.studioBanner, 'warning', 'Please sign in first before publishing a music disc.');
-        return;
-      }
-
-      var title = (els.titleInput ? els.titleInput.value : '').trim();
-      var artist = (els.artistInput ? els.artistInput.value : '').trim();
-      var comparatorOutput = comparatorStepper ? comparatorStepper.getValue() : appState.comparatorOutput;
-      if (!title) {
-        studio.showBanner(els.studioBanner, 'error', 'Enter a track title before publishing.');
-        return;
-      }
-
-      appState.busy = true;
-      if (els.publishBtn) els.publishBtn.disabled = true;
-      editor.stopPlayback();
-
-      try {
-        var encoded = await editor.exportOggBlob(function (msg) {
-          studio.showBanner(els.studioBanner, '', msg);
-        });
-
-        studio.showBanner(els.studioBanner, '', 'Uploading Ogg Vorbis track to server packs...');
-        var form = new FormData();
-        form.append('audio', new File([encoded.blob], title + '.ogg', { type: 'audio/ogg' }));
-        form.append(
-          'metadata',
-          JSON.stringify({
-            title: title,
-            artist: artist,
-            comparatorOutput: comparatorOutput,
-            discColor: appState.selectedColor,
-            filenameHint: title
-          }),
-        );
-
-        var res = await fetch('/api/music-discs', {
-          method: 'POST',
-          credentials: 'same-origin',
-          body: form
-        });
-        var body = await res.json().catch(function () { return {}; });
-        if (!res.ok) {
-          throw new Error(body.error || 'Failed to publish music disc.');
-        }
-
-        applyLimitsAndPack(body);
-        if (body.disc) {
-          appState.discs.unshift(body.disc);
-          renderLibrary();
-        }
-        studio.showBanner(
-          els.studioBanner,
-          'success',
-          'Published "' + title + '" (' + studio.formatDuration(encoded.durationSeconds) + '). Both pack releases have been triggered and will apply in-game after the next server restart.',
-        );
-        announce('Published music disc ' + title);
-      } catch (err) {
-        studio.showBanner(els.studioBanner, 'error', err.message || 'Publish failed.');
-      } finally {
-        appState.busy = false;
-        var info = editor.getInfo();
-        if (els.publishBtn) els.publishBtn.disabled = !info.hasAudio || info.overLimit;
-      }
+    });
+  }
+  if (els.publishBtn) {
+    els.publishBtn.addEventListener('click', function () {
+      publishDisc().catch(function () {});
     });
   }
 
@@ -584,7 +665,14 @@
           var initialHex = intToHex(disc.discColor);
           ePickerLabel.style.backgroundColor = initialHex;
           ePickerLabel.classList.toggle('is-light-bg', isLightHex(initialHex));
-          ePickerLabel.innerHTML = '<i class="fa-solid fa-palette au-picker-swatch-icon" aria-hidden="true"></i>';
+          ePickerLabel.innerHTML =
+            '<svg class="au-picker-swatch-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>' +
+            '<circle cx="13.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"></circle>' +
+            '<circle cx="17.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"></circle>' +
+            '<circle cx="8.5" cy="7.5" r="1.1" fill="currentColor" stroke="none"></circle>' +
+            '<circle cx="6.5" cy="12.5" r="1.1" fill="currentColor" stroke="none"></circle>' +
+            '</svg>';
 
           var eColor = document.createElement('input');
           eColor.type = 'color';

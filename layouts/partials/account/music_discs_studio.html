@@ -146,8 +146,14 @@
                 </div>
                 <div class="au-swatch-grid" id="md-swatch-grid">
                   <label class="au-picker-swatch" id="md-picker-swatch" title="Pick a custom color">
-                    <i class="fa-solid fa-palette au-picker-swatch-icon" aria-hidden="true"></i>
-                    <input type="color" id="md-color-picker" class="au-color-input" value="#55ff55" aria-label="Pick a custom disc center color">
+                    <svg class="au-picker-swatch-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                      <circle cx="13.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"></circle>
+                      <circle cx="17.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"></circle>
+                      <circle cx="8.5" cy="7.5" r="1.1" fill="currentColor" stroke="none"></circle>
+                      <circle cx="6.5" cy="12.5" r="1.1" fill="currentColor" stroke="none"></circle>
+                    </svg>
+                    <input type="color" id="md-color-picker" class="au-color-input" value="#0a4651" aria-label="Pick a custom disc center color">
                   </label>
                 </div>
                 <div class="au-color-row">
@@ -166,7 +172,7 @@
           <p class="pt-publish-note">Your music disc will be added to the server audio and resource packs, craftable in-game by putting any music disc in a Stonecutter. Edit title, artist, or color later in the Server Library.</p>
         </div>
         <div class="pt-publish-buttons">
-          <button type="submit" form="md-publish-form" class="pt-btn pt-btn-sharp" id="md-publish-btn">
+          <button type="button" class="pt-btn pt-btn-sharp" id="md-publish-btn">
             <span>Publish Music Disc</span>
           </button>
         </div>

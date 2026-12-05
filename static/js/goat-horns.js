@@ -234,73 +234,81 @@
     });
   }
 
+  async function publishHorn() {
+    if (appState.busy) return;
+    if (!appState.identity.authenticated) {
+      studio.showBanner(els.studioBanner, 'warning', 'Please sign in first before publishing a goat horn.');
+      return;
+    }
+
+    var title = (els.titleInput ? els.titleInput.value : '').trim();
+    var useDuration = cooldownStepper ? cooldownStepper.getValue() : appState.useDuration;
+    var range = parseFloat(appState.range);
+    if (!title) {
+      studio.showBanner(els.studioBanner, 'error', 'Enter a horn call name before publishing.');
+      return;
+    }
+
+    appState.busy = true;
+    if (els.publishBtn) els.publishBtn.disabled = true;
+    editor.stopPlayback();
+
+    try {
+      var encoded = await editor.exportOggBlob(function (msg) {
+        studio.showBanner(els.studioBanner, '', msg);
+      });
+
+      studio.showBanner(els.studioBanner, '', 'Uploading Ogg Vorbis clip to server packs...');
+      var form = new FormData();
+      form.append('audio', new File([encoded.blob], title + '.ogg', { type: 'audio/ogg' }));
+      form.append(
+        'metadata',
+        JSON.stringify({
+          title: title,
+          useDuration: useDuration,
+          range: range,
+          filenameHint: title
+        }),
+      );
+
+      var res = await fetch('/api/goat-horns', {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: form
+      });
+      var body = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        throw new Error(body.error || 'Failed to publish goat horn.');
+      }
+
+      applyLimitsAndPack(body);
+      if (body.horn) {
+        appState.horns.unshift(body.horn);
+        renderLibrary();
+      }
+      studio.showBanner(
+        els.studioBanner,
+        'success',
+        'Published "' + title + '" (' + studio.formatDuration(encoded.durationSeconds) + '). Both pack releases have been triggered and will apply in-game after the next server restart.',
+      );
+      announce('Published goat horn ' + title);
+    } catch (err) {
+      studio.showBanner(els.studioBanner, 'error', err.message || 'Publish failed.');
+    } finally {
+      appState.busy = false;
+      var info = editor.getInfo();
+      if (els.publishBtn) els.publishBtn.disabled = !info.hasAudio || info.overLimit;
+    }
+  }
+
   if (els.publishForm) {
-    els.publishForm.addEventListener('submit', async function (e) {
+    els.publishForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (appState.busy) return;
-      if (!appState.identity.authenticated) {
-        studio.showBanner(els.studioBanner, 'warning', 'Please sign in first before publishing a goat horn.');
-        return;
-      }
-
-      var title = (els.titleInput ? els.titleInput.value : '').trim();
-      var useDuration = cooldownStepper ? cooldownStepper.getValue() : appState.useDuration;
-      var range = parseFloat(appState.range);
-      if (!title) {
-        studio.showBanner(els.studioBanner, 'error', 'Enter a horn call name before publishing.');
-        return;
-      }
-
-      appState.busy = true;
-      if (els.publishBtn) els.publishBtn.disabled = true;
-      editor.stopPlayback();
-
-      try {
-        var encoded = await editor.exportOggBlob(function (msg) {
-          studio.showBanner(els.studioBanner, '', msg);
-        });
-
-        studio.showBanner(els.studioBanner, '', 'Uploading Ogg Vorbis clip to server packs...');
-        var form = new FormData();
-        form.append('audio', new File([encoded.blob], title + '.ogg', { type: 'audio/ogg' }));
-        form.append(
-          'metadata',
-          JSON.stringify({
-            title: title,
-            useDuration: useDuration,
-            range: range,
-            filenameHint: title
-          }),
-        );
-
-        var res = await fetch('/api/goat-horns', {
-          method: 'POST',
-          credentials: 'same-origin',
-          body: form
-        });
-        var body = await res.json().catch(function () { return {}; });
-        if (!res.ok) {
-          throw new Error(body.error || 'Failed to publish goat horn.');
-        }
-
-        applyLimitsAndPack(body);
-        if (body.horn) {
-          appState.horns.unshift(body.horn);
-          renderLibrary();
-        }
-        studio.showBanner(
-          els.studioBanner,
-          'success',
-          'Published "' + title + '" (' + studio.formatDuration(encoded.durationSeconds) + '). Both pack releases have been triggered and will apply in-game after the next server restart.',
-        );
-        announce('Published goat horn ' + title);
-      } catch (err) {
-        studio.showBanner(els.studioBanner, 'error', err.message || 'Publish failed.');
-      } finally {
-        appState.busy = false;
-        var info = editor.getInfo();
-        if (els.publishBtn) els.publishBtn.disabled = !info.hasAudio || info.overLimit;
-      }
+    });
+  }
+  if (els.publishBtn) {
+    els.publishBtn.addEventListener('click', function () {
+      publishHorn().catch(function () {});
     });
   }
 

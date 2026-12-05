@@ -196,9 +196,11 @@
 }
 
 .au-transport-btn {
+  width: 40px;
   min-width: 40px;
   height: 40px;
-  padding: 0 0.85rem;
+  padding: 0;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -366,7 +368,7 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   padding: 4px;
   margin: -4px;
 }
@@ -374,17 +376,27 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
 .au-swatch-btn,
 .au-picker-swatch {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0;
+  margin: 0;
   border-radius: 50%;
-  border: 2px solid rgba(128, 128, 128, 0.38);
+  border: 1px solid rgba(0, 0, 0, 0.14);
   cursor: pointer;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  color: #ffffff;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+@media (hover: hover) {
+  .au-swatch-btn:hover,
+  .au-picker-swatch:hover {
+    transform: scale(1.08);
+  }
 }
 
 .au-swatch-btn.is-active,
@@ -395,6 +407,33 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
     0 0 0 4px var(--brand-accent, #0a4651);
 }
 
+:root[data-theme="dark"] .au-swatch-btn,
+:root[data-theme="dark"] .au-picker-swatch {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .au-swatch-btn,
+  :root:not([data-theme="light"]) .au-picker-swatch {
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  :root:not([data-theme="light"]) .au-swatch-btn.is-active,
+  :root:not([data-theme="light"]) .au-picker-swatch.is-active {
+    border-color: transparent;
+    box-shadow:
+      0 0 0 2px #1c1e22,
+      0 0 0 4px var(--brand-accent, #28b4c8);
+  }
+}
+
+:root[data-theme="dark"] .au-swatch-btn.is-active,
+:root[data-theme="dark"] .au-picker-swatch.is-active {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 2px #1c1e22,
+    0 0 0 4px var(--brand-accent, #28b4c8);
+}
+
 .au-swatch-btn:focus-visible,
 .au-picker-swatch:has(input:focus-visible) {
   outline: 2px solid var(--brand-accent, #0a4651);
@@ -402,16 +441,18 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
 }
 
 .au-picker-swatch-icon {
-  font-size: 0.82rem;
+  display: block;
+  width: 16px;
+  height: 16px;
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.55));
   pointer-events: none;
   z-index: 1;
 }
 
 .au-picker-swatch.is-light-bg .au-picker-swatch-icon {
   color: #111111;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+  filter: drop-shadow(0 1px 1.5px rgba(255, 255, 255, 0.6));
 }
 
 html .au-picker-swatch input.au-color-input {
