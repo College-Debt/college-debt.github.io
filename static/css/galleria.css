@@ -100,12 +100,12 @@
 
 @media (hover: hover) {
   .galleria-card:hover {
-    border-color: var(--brand-accent, #0a4651);
+    border-color: var(--brand-accent, #0e7490);
   }
 }
 
 .galleria-card:has(.galleria-card-btn:focus-visible) {
-  outline: 2px solid var(--brand-accent, #0a4651);
+  outline: 2px solid var(--brand-accent, #0e7490);
   outline-offset: 2px;
 }
 

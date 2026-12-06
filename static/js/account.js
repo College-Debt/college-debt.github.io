@@ -171,6 +171,13 @@
   }
 
   function applyAvatarLoaded(loaded) {
+    if (document.documentElement) {
+      if (loaded) {
+        document.documentElement.setAttribute('data-avatar', 'ready');
+      } else {
+        document.documentElement.removeAttribute('data-avatar');
+      }
+    }
     triggerButtons.forEach(function (btn) {
       btn.classList.toggle('has-avatar', loaded);
     });

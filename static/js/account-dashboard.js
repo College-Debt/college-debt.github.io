@@ -185,13 +185,13 @@
   var LEGACY_DASHBOARD_HINT_KEY = 'collegedebt_dashboard_hint';
   var SESSION_HINT_KEY = 'collegedebt_session_hint';
   var AUTH_SNAPSHOT_KEY = 'collegedebt_auth_snapshot';
-  var DASHBOARD_CACHE_TTL_MS = 604800000;
+  var DASHBOARD_CACHE_TTL_MS = 900000;
 
   var offlineBannerEl = document.createElement('div');
   offlineBannerEl.className = 'pt-banner is-warning';
   offlineBannerEl.setAttribute('role', 'status');
   offlineBannerEl.setAttribute('aria-live', 'polite');
-  offlineBannerEl.textContent = 'You are offline — viewing cached account data. Worker actions and downloads are unavailable until reconnected.';
+  offlineBannerEl.textContent = 'You are offline — My College Debt requires an internet connection.';
   offlineBannerEl.hidden = true;
   acctApp.insertBefore(offlineBannerEl, acctApp.firstChild);
 
@@ -207,7 +207,8 @@
 
   function readDashboardHint() {
     try {
-      var raw = localStorage.getItem(DASHBOARD_CACHE_KEY) || sessionStorage.getItem(LEGACY_DASHBOARD_HINT_KEY);
+      try { localStorage.removeItem(DASHBOARD_CACHE_KEY); } catch (e) {}
+      var raw = sessionStorage.getItem(DASHBOARD_CACHE_KEY) || sessionStorage.getItem(LEGACY_DASHBOARD_HINT_KEY);
       if (!raw) return null;
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed.ts !== 'number') return null;
@@ -221,8 +222,9 @@
 
   function writeDashboardHint(summary) {
     try {
-      localStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify(summary));
+      sessionStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify(summary));
       sessionStorage.removeItem(LEGACY_DASHBOARD_HINT_KEY);
+      try { localStorage.removeItem(DASHBOARD_CACHE_KEY); } catch (e) {}
       if (summary && summary.email) {
         sessionStorage.setItem(
           SESSION_HINT_KEY,
@@ -250,6 +252,7 @@
     try {
       localStorage.removeItem(DASHBOARD_CACHE_KEY);
       localStorage.removeItem(AUTH_SNAPSHOT_KEY);
+      sessionStorage.removeItem(DASHBOARD_CACHE_KEY);
       sessionStorage.removeItem(LEGACY_DASHBOARD_HINT_KEY);
       sessionStorage.removeItem(SESSION_HINT_KEY);
     } catch (err) {}

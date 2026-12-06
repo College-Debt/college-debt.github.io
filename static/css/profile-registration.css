@@ -56,9 +56,9 @@
 }
 
 .pr-badge.is-linked {
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
   border-color: transparent;
-  color: var(--brand-accent, #0a4651);
+  color: var(--brand-accent, #0e7490);
 }
 
 .pr-badge.is-blocked {

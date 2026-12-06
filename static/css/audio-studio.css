@@ -54,7 +54,7 @@
   height: 100%;
   width: 0%;
   border-radius: 999px;
-  background: var(--brand-accent, #0a4651);
+  background: var(--brand-accent, #0e7490);
   transition: width 0.2s ease;
 }
 
@@ -116,7 +116,7 @@
 }
 
 .au-seek-pin:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651);
+  outline: 2px solid var(--brand-accent, #0e7490);
   outline-offset: 2px;
 }
 
@@ -209,9 +209,9 @@
 }
 
 .au-transport-btn.is-active {
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.14));
-  border-color: var(--brand-accent, #0a4651);
-  color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.14));
+  border-color: var(--brand-accent, #0e7490);
+  color: var(--brand-accent, #0e7490);
 }
 
 .au-transport-btn i {
@@ -280,7 +280,7 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
 
 .pt-stepper:has(input.au-stepper-input:focus),
 .pt-stepper:has(input.au-stepper-input:focus-visible) {
-  border-color: var(--brand-accent, #0a4651);
+  border-color: var(--brand-accent, #0e7490);
   outline: none;
 }
 
@@ -308,7 +308,7 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
 .au-full-slider {
   width: 100%;
   margin: 0.15rem 0 0;
-  accent-color: var(--brand-accent, #0a4651);
+  accent-color: var(--brand-accent, #0e7490);
 }
 
 .au-slider-val {
@@ -333,7 +333,7 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
 }
 
 .au-check-label input[type="checkbox"] {
-  accent-color: var(--brand-accent, #0a4651);
+  accent-color: var(--brand-accent, #0e7490);
   width: 16px;
   height: 16px;
 }
@@ -406,7 +406,7 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
   border-color: transparent;
   box-shadow:
     0 0 0 2px var(--wp--preset--color--base-2, #ffffff),
-    0 0 0 4px var(--brand-accent, #0a4651);
+    0 0 0 4px var(--brand-accent, #0e7490);
 }
 
 :root[data-theme="dark"] .au-swatch-btn,
@@ -424,7 +424,7 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
     border-color: transparent;
     box-shadow:
       0 0 0 2px #1c1e22,
-      0 0 0 4px var(--brand-accent, #28b4c8);
+      0 0 0 4px var(--brand-accent, #22d3ee);
   }
 }
 
@@ -433,12 +433,12 @@ html .pt-stepper input.au-stepper-input::-webkit-inner-spin-button {
   border-color: transparent;
   box-shadow:
     0 0 0 2px #1c1e22,
-    0 0 0 4px var(--brand-accent, #28b4c8);
+    0 0 0 4px var(--brand-accent, #22d3ee);
 }
 
 .au-swatch-btn:focus-visible,
 .au-picker-swatch:has(input:focus-visible) {
-  outline: 2px solid var(--brand-accent, #0a4651);
+  outline: 2px solid var(--brand-accent, #0e7490);
   outline-offset: 4px;
 }
 

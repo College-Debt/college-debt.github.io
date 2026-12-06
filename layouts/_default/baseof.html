@@ -28,17 +28,26 @@
 				}
 				try {
 					var signedIn = sessionStorage.getItem('collegedebt_auth_hint') === '1';
-					if (!signedIn) {
-						var snapRaw = localStorage.getItem('collegedebt_auth_snapshot');
-						if (snapRaw) {
-							var snap = JSON.parse(snapRaw);
-							if (snap && snap.authenticated && typeof snap.ts === 'number' && (Date.now() - snap.ts) >= 0 && (Date.now() - snap.ts) < 604800000) {
-								signedIn = true;
-							}
+					var snapEmail = '';
+					var snapRaw = localStorage.getItem('collegedebt_auth_snapshot');
+					if (snapRaw) {
+						var snap = JSON.parse(snapRaw);
+						if (snap && snap.authenticated && typeof snap.ts === 'number' && (Date.now() - snap.ts) >= 0 && (Date.now() - snap.ts) < 604800000) {
+							signedIn = true;
+							snapEmail = snap.email || '';
 						}
 					}
 					if (signedIn) {
 						root.setAttribute('data-account', 'signed-in');
+						var avRaw = localStorage.getItem('collegedebt_avatar_cache');
+						if (avRaw) {
+							var av = JSON.parse(avRaw);
+							var avAge = av && typeof av.ts === 'number' ? (Date.now() - av.ts) : -1;
+							if (av && av.status === 'ok' && typeof av.dataUrl === 'string' && av.dataUrl.indexOf('data:image/') === 0 && avAge >= 0 && avAge < 86400000 && (!snapEmail || !av.email || av.email === snapEmail)) {
+								root.setAttribute('data-avatar', 'ready');
+								window.__cdInitialAvatar = av.dataUrl;
+							}
+						}
 					}
 				} catch (err) {}
 			} catch (e) {}

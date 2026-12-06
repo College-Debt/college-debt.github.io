@@ -6,6 +6,7 @@ var PAGES_CACHE = 'cd-pages-' + CACHE_VERSION;
 var MEDIA_CACHE = 'cd-media-' + CACHE_VERSION;
 
 var MAX_MEDIA_ENTRIES = 160;
+var MAX_PAGE_ENTRIES = 80;
 
 var PRECACHE_URLS = [
   '/',
@@ -16,6 +17,7 @@ var PRECACHE_URLS = [
   '/assets/icons/icon-512.png',
   '/assets/icons/oak-sign.svg',
   '/assets/images/collegedebt.svg',
+  '/assets/fonts/MinecraftRegular-Bmg3.otf',
   '/css/wp-theme.css',
   '/css/custom.css',
   '/css/all.min.css',
@@ -107,6 +109,7 @@ function isShellAssetPath(pathname) {
     pathname.indexOf('/assets/fonts/') === 0 ||
     pathname.indexOf('/webfonts/') === 0 ||
     pathname.indexOf('/assets/icons/') === 0 ||
+    pathname === '/assets/images/collegedebt.svg' ||
     pathname === '/manifest.webmanifest'
   );
 }
@@ -180,6 +183,7 @@ function handlePublicPageGet(request, urlObj) {
       var copy = res.clone();
       caches.open(PAGES_CACHE).then(function (cache) {
         cache.put(cacheKey, copy);
+        trimCache(PAGES_CACHE, MAX_PAGE_ENTRIES);
       }).catch(function () {});
     }
     return res;

@@ -77,12 +77,12 @@
 @media (hover: hover) {
   .pt-tab-btn:hover:not(.is-active) {
     color: var(--wp--preset--color--contrast, #111111);
-    background: var(--brand-accent-muted, rgba(10, 70, 81, 0.08));
+    background: var(--brand-accent-muted, rgba(14, 116, 144, 0.08));
   }
 }
 
 .pt-tab-btn.is-active {
-  background: var(--brand-accent, #0a4651);
+  background: var(--brand-accent, #0e7490);
   color: var(--brand-accent-contrast, #ffffff);
   font-weight: 500;
 }
@@ -97,8 +97,8 @@
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 400;
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
-  color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
+  color: var(--brand-accent, #0e7490);
 }
 
 .pt-tab-btn.is-active .pt-tab-badge {
@@ -140,29 +140,29 @@
 
 @media (hover: hover) {
   .pt-btn:not([disabled]):hover {
-    border-color: var(--brand-accent, #0a4651);
-    color: var(--brand-accent, #0a4651);
+    border-color: var(--brand-accent, #0e7490);
+    color: var(--brand-accent, #0e7490);
   }
 }
 
 .pt-btn-primary {
-  background: var(--brand-accent, #0a4651);
-  border-color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent, #0e7490);
+  border-color: var(--brand-accent, #0e7490);
   color: var(--brand-accent-contrast, #ffffff);
   font-weight: 400;
 }
 
 @media (hover: hover) {
   .pt-btn-primary:not([disabled]):hover {
-    background: var(--brand-accent-hover, #0b6878);
-    border-color: var(--brand-accent-hover, #0b6878);
+    background: var(--brand-accent-hover, #0891b2);
+    border-color: var(--brand-accent-hover, #0891b2);
     color: var(--brand-accent-contrast, #ffffff);
   }
 }
 
 /* Sharp Homepage-Matched CTA Button (zero radius + sharp offset block shadow) */
 .pt-btn-sharp {
-  background: var(--brand-accent, #0a4651);
+  background: var(--brand-accent, #0e7490);
   border: none;
   border-radius: 0px !important;
   padding: 0.45rem 1.1rem;
@@ -172,14 +172,14 @@
 }
 
 .pt-btn-sharp:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 3px;
   border-radius: 0px !important;
 }
 
 @media (hover: hover) {
   .pt-btn-sharp:not([disabled]):hover {
-    background: var(--brand-accent-hover, #0b6878);
+    background: var(--brand-accent-hover, #0891b2);
     border-color: transparent;
     color: var(--brand-accent-contrast, #ffffff);
     box-shadow: var(--wp--preset--shadow--sharp, 6px 6px 0px rgba(0, 0, 0, 0.2));
@@ -287,12 +287,12 @@
 }
 
 .pt-dropdown.is-open .pt-dropdown-trigger {
-  border-color: var(--brand-accent, #0a4651) !important;
+  border-color: var(--brand-accent, #0e7490) !important;
 }
 
 .pt-dropdown.is-open .pt-dropdown-chevron {
   transform: rotate(-180deg);
-  color: var(--brand-accent, #0a4651);
+  color: var(--brand-accent, #0e7490);
 }
 
 .pt-dropdown-trigger:focus:not(:focus-visible) {
@@ -305,7 +305,7 @@
 
 .pt-dropdown-trigger:focus-visible {
   outline: none !important;
-  border-color: var(--brand-accent, #0a4651) !important;
+  border-color: var(--brand-accent, #0e7490) !important;
 }
 
 .pt-dropdown-menu {
@@ -358,12 +358,12 @@
 .pt-dropdown-option-check {
   flex-shrink: 0;
   opacity: 0;
-  color: var(--brand-accent, #0a4651);
+  color: var(--brand-accent, #0e7490);
 }
 
 .pt-dropdown-option.is-selected {
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
-  color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
+  color: var(--brand-accent, #0e7490);
   font-weight: 500;
 }
 
@@ -377,8 +377,8 @@
 }
 
 .pt-dropdown-option.is-selected.is-active {
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
-  color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
+  color: var(--brand-accent, #0e7490);
 }
 
 @media (hover: hover) {
@@ -388,8 +388,8 @@
   }
 
   .pt-dropdown-option.is-selected:hover {
-    background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
-    color: var(--brand-accent, #0a4651);
+    background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
+    color: var(--brand-accent, #0e7490);
   }
 }
 
@@ -405,7 +405,7 @@
 .pt-input:focus-visible,
 .pt-select:focus-visible {
   outline: none !important;
-  border-color: var(--brand-accent, #0a4651) !important;
+  border-color: var(--brand-accent, #0e7490) !important;
 }
 
 .pt-select:focus:not(:focus-visible) {
@@ -422,7 +422,7 @@
 .pt-stage-icon-btn:focus-visible,
 .pt-gallery-thumb-btn:focus-visible,
 .pt-stepper-btn:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 2px;
 }
 
@@ -452,17 +452,17 @@
 
 @media (hover: hover) {
   .pt-dropzone:hover {
-    border-color: var(--brand-accent, #0a4651);
+    border-color: var(--brand-accent, #0e7490);
   }
 }
 
 .pt-dropzone.is-dragover {
-  border-color: var(--brand-accent, #0a4651);
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.08));
+  border-color: var(--brand-accent, #0e7490);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.08));
 }
 
 .pt-dropzone-icon {
-  color: var(--brand-accent, #0a4651);
+  color: var(--brand-accent, #0e7490);
   font-size: 2rem;
   line-height: 1;
   margin-bottom: 0.65rem;
@@ -476,7 +476,7 @@
 }
 
 .pt-dropzone-title span {
-  color: var(--brand-accent, #0a4651);
+  color: var(--brand-accent, #0e7490);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -581,8 +581,8 @@
 
 @media (hover: hover) {
   .pt-stage-icon-btn:hover {
-    border-color: var(--brand-accent, #0a4651);
-    color: var(--brand-accent, #0a4651);
+    border-color: var(--brand-accent, #0e7490);
+    color: var(--brand-accent, #0e7490);
   }
 
   .pt-stage-icon-btn.pt-card-remove:hover {
@@ -654,7 +654,7 @@
 
 .pt-range {
   flex: 1;
-  accent-color: var(--brand-accent, #0a4651);
+  accent-color: var(--brand-accent, #0e7490);
   cursor: pointer;
 }
 
@@ -704,8 +704,8 @@
   font-size: 0.75rem;
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
-  color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
+  color: var(--brand-accent, #0e7490);
 }
 
 .pt-slug-collision {
@@ -775,8 +775,8 @@
 
 @media (hover: hover) {
   .pt-stepper-btn:not([disabled]):hover {
-    background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
-    color: var(--brand-accent, #0a4651);
+    background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
+    color: var(--brand-accent, #0e7490);
   }
 }
 
@@ -828,13 +828,13 @@
 }
 
 .pt-grid-cell.is-selected {
-  background: var(--brand-accent, #0a4651);
-  border-color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent, #0e7490);
+  border-color: var(--brand-accent, #0e7490);
 }
 
 .pt-grid-cell.is-hovered {
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.25));
-  border-color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.25));
+  border-color: var(--brand-accent, #0e7490);
 }
 
 @media (max-width: 520px) {
@@ -884,13 +884,13 @@
 
 @media (hover: hover) {
   .pt-frame-swatch:hover {
-    border-color: var(--brand-accent, #0a4651);
+    border-color: var(--brand-accent, #0e7490);
   }
 }
 
 .pt-frame-swatch.is-selected {
-  border-color: var(--brand-accent, #0a4651);
-  box-shadow: 0 0 0 2px var(--brand-accent-muted, rgba(10, 70, 81, 0.25));
+  border-color: var(--brand-accent, #0e7490);
+  box-shadow: 0 0 0 2px var(--brand-accent-muted, rgba(14, 116, 144, 0.25));
 }
 
 .pt-frame-swatch-preview {
@@ -955,7 +955,7 @@
   padding: 0.9rem 1.1rem;
   border-radius: 8px;
   border: 1px solid var(--wp--preset--color--accent, #cfcabe);
-  border-left: 4px solid var(--brand-accent, #0a4651);
+  border-left: 4px solid var(--brand-accent, #0e7490);
   background: var(--wp--preset--color--base-2, #ffffff);
   color: var(--wp--preset--color--contrast, #111111);
   font-size: 0.9rem;
@@ -980,7 +980,7 @@
 }
 
 .pt-banner a {
-  color: var(--brand-accent, #0a4651);
+  color: var(--brand-accent, #0e7490);
   font-weight: 600;
 }
 
@@ -1036,7 +1036,7 @@
 
 @media (hover: hover) {
   .pt-gallery-thumb-btn:hover {
-    border-color: var(--brand-accent, #0a4651);
+    border-color: var(--brand-accent, #0e7490);
   }
 }
 
@@ -1081,8 +1081,8 @@
   font-weight: 400;
   padding: 0.18rem 0.48rem;
   border-radius: 5px;
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
-  color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
+  color: var(--brand-accent, #0e7490);
 }
 
 .pt-gallery-actions {
@@ -1150,8 +1150,8 @@
     }
 
     :root:not([data-theme="light"]) .pt-dropdown-option.is-selected:hover {
-      background: var(--brand-accent-muted, rgba(40, 180, 200, 0.16));
-      color: var(--brand-accent, #28b4c8);
+      background: var(--brand-accent-muted, rgba(34, 211, 238, 0.16));
+      color: var(--brand-accent, #22d3ee);
     }
   }
 
@@ -1192,8 +1192,8 @@
   }
 
   :root[data-theme="dark"] .pt-dropdown-option.is-selected:hover {
-    background: var(--brand-accent-muted, rgba(40, 180, 200, 0.16));
-    color: var(--brand-accent, #28b4c8);
+    background: var(--brand-accent-muted, rgba(34, 211, 238, 0.16));
+    color: var(--brand-accent, #22d3ee);
   }
 }
 

@@ -159,14 +159,14 @@ header.wp-block-template-part {
 
 .site-search-btn-mobile-nav:focus-visible {
   background: transparent !important;
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
   text-decoration: none !important;
 }
 
 @media (hover: hover) {
   .site-search-btn-mobile-nav:hover {
     background: transparent !important;
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
     text-decoration: none !important;
   }
 }
@@ -191,14 +191,14 @@ header.wp-block-template-part {
 
 .site-mobile-nav-close:focus-visible {
   background: transparent !important;
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
   text-decoration: none !important;
 }
 
 @media (hover: hover) {
   .site-mobile-nav-close:hover {
     background: transparent !important;
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
     text-decoration: none !important;
   }
 }
@@ -237,7 +237,7 @@ header.wp-block-template-part {
 
 .site-mobile-nav-links a.is-current,
 .site-mobile-nav-links a:focus-visible {
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
 }
 
 @media (hover: hover) {
@@ -373,7 +373,7 @@ h1, h2,
 .site-header-nav a:focus-visible,
 .site-header-nav .wp-block-navigation-item a:focus-visible {
   text-decoration: none !important;
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
   opacity: 1 !important;
   transition: none !important;
 }
@@ -459,7 +459,7 @@ figcaption {
 
 .home-callout-box {
   border-radius: 8px !important;
-  background: var(--brand-accent-gradient, linear-gradient(128deg, rgb(10, 70, 81) 0%, rgb(11, 104, 120) 100%)) !important;
+  background: var(--brand-accent-gradient, linear-gradient(128deg, rgb(14, 116, 144) 0%, rgb(8, 145, 178) 100%)) !important;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
   padding: 60px var(--wp--preset--spacing--40) !important;
@@ -582,22 +582,22 @@ footer.site-footer-group {
 }
 
 .post-entry-card:has(.post-entry-main-link:focus-visible) {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 2px;
-  border-color: var(--brand-accent, #0a4651) !important;
+  border-color: var(--brand-accent, #0e7490) !important;
 }
 
 @media (hover: hover) {
   .post-entry-card:hover {
-    border-color: var(--brand-accent, #0a4651);
+    border-color: var(--brand-accent, #0e7490);
   }
 
   .post-entry-card:hover:not(:has(.post-entry-meta-link:hover)) .post-entry-main-link {
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
   }
 
   .post-entry-meta-link:hover {
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
     text-decoration: underline !important;
     text-underline-offset: 3px;
   }
@@ -627,7 +627,7 @@ footer.site-footer-group {
 
 .post-entry-main-link:focus-visible {
   outline: none !important;
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
 }
 
 .post-entry-meta {
@@ -651,8 +651,8 @@ footer.site-footer-group {
 }
 
 .post-entry-meta-link:focus-visible {
-  color: var(--brand-accent, #0a4651) !important;
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -931,7 +931,7 @@ html[data-pwa="standalone"] .site-header-left-group .wp-block-site-logo {
     min-width: 0;
     flex: 1 1 auto;
     gap: 0.75rem;
-    min-height: 28px;
+    min-height: 33px;
   }
 
   html[data-pwa="standalone"] .site-pwa-page-title {
@@ -940,7 +940,9 @@ html[data-pwa="standalone"] .site-header-left-group .wp-block-site-logo {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 1.1875rem;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: normal;
     line-height: 1.25;
     padding-block: 2px;
     color: var(--wp--preset--color--contrast, #111111);
@@ -970,14 +972,14 @@ html[data-pwa="standalone"] .site-header-left-group .wp-block-site-logo {
 .site-search-btn:focus-visible,
 .site-search-btn[aria-expanded="true"],
 html.has-search-open .site-search-btn {
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
   background: transparent !important;
   text-decoration: none !important;
 }
 
 @media (hover: hover) {
   .site-search-btn:hover {
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
     background: transparent !important;
     text-decoration: none !important;
   }
@@ -1018,13 +1020,13 @@ html.has-search-open .site-search-btn {
 
   .site-search-btn:not(.site-search-btn-mobile-nav)[aria-expanded="true"],
   html.has-search-open .site-search-btn:not(.site-search-btn-mobile-nav) {
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
   }
 
   @media (hover: hover) {
     .site-search-btn:not(.site-search-btn-mobile-nav):hover {
       background: transparent !important;
-      color: var(--brand-accent, #0a4651) !important;
+      color: var(--brand-accent, #0e7490) !important;
     }
   }
 
@@ -1140,7 +1142,7 @@ html.has-search-open .site-search-btn {
 }
 
 .site-search-fallback-form:focus-within::before {
-  background-color: var(--brand-accent, #0a4651) !important;
+  background-color: var(--brand-accent, #0e7490) !important;
 }
 
 .site-search-fallback-input {
@@ -1165,7 +1167,7 @@ html.has-search-open .site-search-btn {
 }
 
 .site-search-fallback-input:focus {
-  border-color: var(--brand-accent, #0a4651) !important;
+  border-color: var(--brand-accent, #0e7490) !important;
   outline: none !important;
 }
 
@@ -1228,7 +1230,7 @@ html.has-search-open .site-search-btn {
   width: 18px;
   height: 18px;
   border: 2px solid var(--wp--preset--color--accent, #cfcabe);
-  border-top-color: var(--brand-accent, #0a4651);
+  border-top-color: var(--brand-accent, #0e7490);
   border-radius: 50%;
   animation: site-search-spin 0.6s linear infinite;
 }
@@ -1240,7 +1242,7 @@ html.has-search-open .site-search-btn {
 /* Pagefind UI Component Overrides */
 :root {
   --pagefind-ui-scale: 0.95;
-  --pagefind-ui-primary: var(--brand-accent, #0a4651);
+  --pagefind-ui-primary: var(--brand-accent, #0e7490);
   --pagefind-ui-text: var(--wp--preset--color--contrast, #111111);
   --pagefind-ui-background: var(--wp--preset--color--base-2, #ffffff);
   --pagefind-ui-border: var(--wp--preset--color--accent, #cfcabe);
@@ -1307,7 +1309,7 @@ html.has-search-open .site-search-btn {
 }
 
 #site-search-container .pagefind-ui__search-input:focus {
-  border-color: var(--brand-accent, #0a4651) !important;
+  border-color: var(--brand-accent, #0e7490) !important;
   outline: none !important;
 }
 
@@ -1335,7 +1337,7 @@ html.has-search-open .site-search-btn {
 }
 
 #site-search-container .pagefind-ui__form:focus-within::before {
-  background-color: var(--brand-accent, #0a4651) !important;
+  background-color: var(--brand-accent, #0e7490) !important;
 }
 
 /* Locked Clear X button position aligned to search input center */
@@ -1480,8 +1482,8 @@ html.has-search-open .site-search-btn {
 }
 
 #site-search-container .pagefind-ui__result-excerpt mark {
-  background-color: var(--brand-accent-muted, rgba(10, 70, 81, 0.15)) !important;
-  color: var(--brand-accent, #0a4651) !important;
+  background-color: var(--brand-accent-muted, rgba(14, 116, 144, 0.15)) !important;
+  color: var(--brand-accent, #0e7490) !important;
   border-radius: 2px !important;
   padding: 0 0.15rem !important;
   font-weight: 600 !important;
@@ -1615,8 +1617,8 @@ html.has-search-open .site-search-btn {
 @media (hover: hover) {
   #site-search-container .pagefind-ui__button:hover {
     box-shadow: none !important;
-    border-color: var(--brand-accent, #0a4651) !important;
-    color: var(--brand-accent, #0a4651) !important;
+    border-color: var(--brand-accent, #0e7490) !important;
+    color: var(--brand-accent, #0e7490) !important;
   }
 }
 
@@ -1704,7 +1706,7 @@ html.has-search-open .site-search-btn {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--brand-accent-contrast, #ffffff);
-  background: var(--brand-accent, #0a4651);
+  background: var(--brand-accent, #0e7490);
   border-radius: var(--radius-default, 8px);
   text-decoration: none;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
@@ -1730,7 +1732,7 @@ main#main-content:focus,
 .site-search-fallback-clear:focus-visible,
 #site-search-container .pagefind-ui__search-clear:focus-visible,
 .error-404-btn:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 3px !important;
   border-radius: var(--radius-default, 8px) !important;
 }
@@ -1764,8 +1766,8 @@ main#main-content:focus,
   margin: 0 0 1rem 0;
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
-  color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
+  color: var(--brand-accent, #0e7490);
   font-family: 'Inter', sans-serif;
   font-size: 0.78rem;
   font-weight: 600;
@@ -1821,8 +1823,8 @@ main#main-content:focus,
 
 @media (hover: hover) {
   .error-404-btn:hover {
-    border-color: var(--brand-accent, #0a4651);
-    color: var(--brand-accent, #0a4651);
+    border-color: var(--brand-accent, #0e7490);
+    color: var(--brand-accent, #0e7490);
   }
 }
 
@@ -1870,13 +1872,13 @@ main#main-content:focus,
 }
 
 .wiki-pager-card:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .wiki-pager-card:hover {
-    border-color: var(--brand-accent, #0a4651);
+    border-color: var(--brand-accent, #0e7490);
   }
 }
 
@@ -1910,7 +1912,7 @@ main#main-content:focus,
 
 @media (hover: hover) {
   .wiki-pager-card:hover .wiki-pager-title {
-    color: var(--brand-accent, #0a4651);
+    color: var(--brand-accent, #0e7490);
   }
 }
 
@@ -1987,12 +1989,12 @@ main#main-content:focus,
 
 @media (hover: hover) {
   .site-lightbox-close:hover {
-    color: var(--brand-accent, #0a4651);
+    color: var(--brand-accent, #0e7490);
   }
 }
 
 .site-lightbox-close:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 2px;
   border-radius: var(--radius-default, 8px);
 }
@@ -2128,19 +2130,19 @@ main#main-content:focus,
 }
 
 .site-lightbox-icon-btn[aria-expanded="true"] {
-  color: var(--brand-accent, #0a4651);
+  color: var(--brand-accent, #0e7490);
 }
 
 @media (hover: hover) {
   .site-lightbox-icon-btn:not([disabled]):hover,
   .site-lightbox-pct:hover {
-    color: var(--brand-accent, #0a4651);
+    color: var(--brand-accent, #0e7490);
   }
 }
 
 .site-lightbox-icon-btn:focus-visible,
 .site-lightbox-pct:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 2px;
   border-radius: var(--radius-default, 8px);
 }
@@ -2150,7 +2152,7 @@ main#main-content:focus,
 .entry-content img:focus-visible,
 .wiki-cover-banner:focus-visible,
 .wiki-article-body img:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 3px;
   border-radius: var(--radius-default, 8px);
 }
@@ -2163,7 +2165,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 textarea:focus,
 textarea:focus-visible {
   outline: none !important;
-  border-color: var(--brand-accent, #0a4651) !important;
+  border-color: var(--brand-accent, #0e7490) !important;
 }
 
 /* ==========================================================================
@@ -2208,23 +2210,26 @@ html[data-account="signed-in"] .site-account-icon-profile {
   pointer-events: none;
 }
 
-html[data-account="signed-in"] .site-account-btn.has-avatar {
+html[data-account="signed-in"] .site-account-btn.has-avatar,
+html[data-account="signed-in"][data-avatar="ready"] .site-account-btn {
   width: 28px !important;
   height: 28px !important;
   border-radius: 999px !important;
 }
 
-html[data-account="signed-in"] .site-account-btn.has-avatar .site-account-icon-profile {
+html[data-account="signed-in"] .site-account-btn.has-avatar .site-account-icon-profile,
+html[data-account="signed-in"][data-avatar="ready"] .site-account-btn .site-account-icon-profile {
   display: none;
 }
 
-html[data-account="signed-in"] .site-account-btn.has-avatar .site-account-btn-photo {
+html[data-account="signed-in"] .site-account-btn.has-avatar .site-account-btn-photo,
+html[data-account="signed-in"][data-avatar="ready"] .site-account-btn .site-account-btn-photo {
   display: block;
 }
 
 .site-account-btn:focus-visible,
 .site-account-btn-mobile-nav:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 3px !important;
   border-radius: 4px !important;
 }
@@ -2236,26 +2241,26 @@ html[data-account="signed-in"] .site-account-btn.has-avatar .site-account-btn-ph
 
 .site-account-btn:focus-visible,
 .site-account-btn[aria-expanded="true"] {
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
   background: transparent !important;
   text-decoration: none !important;
 }
 
 html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"] .site-account-btn-photo {
-  box-shadow: 0 0 0 2px var(--brand-accent, #0a4651);
+  box-shadow: 0 0 0 2px var(--brand-accent, #0e7490);
 }
 
 @media (hover: hover) {
   .site-account-btn:hover,
   .site-account-btn-mobile-nav:hover {
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
     background: transparent !important;
     text-decoration: none !important;
   }
 
   html[data-account="signed-in"] .site-account-btn.has-avatar:hover .site-account-btn-photo,
   html[data-account="signed-in"] .site-account-btn-mobile-nav.has-avatar:hover .site-account-btn-photo {
-    box-shadow: 0 0 0 2px var(--brand-accent, #0a4651);
+    box-shadow: 0 0 0 2px var(--brand-accent, #0e7490);
   }
 }
 
@@ -2344,9 +2349,9 @@ html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"
 }
 
 .site-account-avatar.is-signed-in {
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
   border-color: transparent;
-  color: var(--brand-accent, #0a4651);
+  color: var(--brand-accent, #0e7490);
 }
 
 .site-account-avatar-fallback {
@@ -2402,8 +2407,8 @@ html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"
   line-height: 1;
   padding: 0.22rem 0.45rem;
   border-radius: 5px;
-  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
-  color: var(--brand-accent, #0a4651);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
+  color: var(--brand-accent, #0e7490);
 }
 
 .site-account-offline-badge {
@@ -2528,21 +2533,21 @@ html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"
 }
 
 .site-account-btn-primary {
-  background: var(--brand-accent, #0a4651);
+  background: var(--brand-accent, #0e7490);
   color: var(--brand-accent-contrast, #ffffff);
-  border: 1px solid var(--brand-accent, #0a4651);
+  border: 1px solid var(--brand-accent, #0e7490);
 }
 
 @media (hover: hover) {
   .site-account-btn-primary:hover {
-    background: var(--brand-accent-hover, #0b6878);
-    border-color: var(--brand-accent-hover, #0b6878);
+    background: var(--brand-accent-hover, #0891b2);
+    border-color: var(--brand-accent-hover, #0891b2);
   }
 }
 
 .site-account-link-item:focus-visible,
 .site-account-btn-action:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 2px;
 }
 

@@ -3,7 +3,9 @@
 
   var AUTH_SNAPSHOT_KEY = 'collegedebt_auth_snapshot';
   var DASHBOARD_CACHE_KEY = 'collegedebt_dashboard_cache';
-  var LEGACY_HINT_KEYS = ['collegedebt_auth_hint', 'collegedebt_session_hint', 'collegedebt_dashboard_hint'];
+  var AVATAR_CACHE_KEY = 'collegedebt_avatar_cache';
+  var AUDIO_PACK_CACHE_KEY = 'collegedebt_audio_pack_cache';
+  var LEGACY_HINT_KEYS = ['collegedebt_auth_hint', 'collegedebt_session_hint', 'collegedebt_dashboard_hint', 'collegedebt_avatar_hint'];
 
   function postSwMessage(msg) {
     try {
@@ -24,11 +26,16 @@
   }
 
   function clearAuthCaches() {
-    try { localStorage.removeItem(AUTH_SNAPSHOT_KEY); } catch (e) {}
-    try { localStorage.removeItem(DASHBOARD_CACHE_KEY); } catch (e) {}
+    [AUTH_SNAPSHOT_KEY, DASHBOARD_CACHE_KEY, AVATAR_CACHE_KEY, AUDIO_PACK_CACHE_KEY].forEach(function (k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+    try { sessionStorage.removeItem(DASHBOARD_CACHE_KEY); } catch (e) {}
     LEGACY_HINT_KEYS.forEach(function (k) {
       try { sessionStorage.removeItem(k); } catch (e) {}
     });
+    if (document.documentElement) {
+      document.documentElement.removeAttribute('data-avatar');
+    }
     postSwMessage({ type: 'CLEAR_AUTH_CACHE' });
   }
 

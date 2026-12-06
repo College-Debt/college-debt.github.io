@@ -48,10 +48,10 @@
 /* --- Default Brand Accent Tokens (Cyan) --- */
 :root,
 html[data-accent="cyan"] {
-  --brand-accent: #0a4651;
-  --brand-accent-hover: #0b6878;
-  --brand-accent-muted: rgba(10, 70, 81, 0.12);
-  --brand-accent-gradient: linear-gradient(128deg, #0a4651 0%, #0b6878 100%);
+  --brand-accent: #0e7490;
+  --brand-accent-hover: #0891b2;
+  --brand-accent-muted: rgba(14, 116, 144, 0.12);
+  --brand-accent-gradient: linear-gradient(128deg, #0e7490 0%, #0891b2 100%);
   --brand-accent-contrast: #ffffff;
   --brand-teal: var(--brand-accent);
   --brand-teal-hover: var(--brand-accent-hover);
@@ -156,10 +156,10 @@ html[data-accent="jeb"] {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]),
   html:not([data-theme="light"])[data-accent="cyan"] {
-    --brand-accent: #28b4c8;
+    --brand-accent: #22d3ee;
     --brand-accent-hover: #67e8f9;
-    --brand-accent-muted: rgba(40, 180, 200, 0.16);
-    --brand-accent-gradient: linear-gradient(128deg, #0d2c32 0%, #114a54 100%);
+    --brand-accent-muted: rgba(34, 211, 238, 0.16);
+    --brand-accent-gradient: linear-gradient(128deg, #0a3444 0%, #0e5268 100%);
     --brand-accent-contrast: #111111;
   }
 
@@ -259,10 +259,10 @@ html[data-accent="jeb"] {
 
 html[data-theme="dark"],
 html[data-theme="dark"][data-accent="cyan"] {
-  --brand-accent: #28b4c8;
+  --brand-accent: #22d3ee;
   --brand-accent-hover: #67e8f9;
-  --brand-accent-muted: rgba(40, 180, 200, 0.16);
-  --brand-accent-gradient: linear-gradient(128deg, #0d2c32 0%, #114a54 100%);
+  --brand-accent-muted: rgba(34, 211, 238, 0.16);
+  --brand-accent-gradient: linear-gradient(128deg, #0a3444 0%, #0e5268 100%);
   --brand-accent-contrast: #111111;
 }
 
@@ -363,24 +363,24 @@ html[data-theme="dark"][data-accent="jeb"] {
    Sitewide Accent Application (Light & Dark Parity across Home, Posts, About, Footer)
    ========================================================================== */
 ::selection {
-  background-color: var(--brand-accent-muted, rgba(10, 70, 81, 0.15));
+  background-color: var(--brand-accent-muted, rgba(14, 116, 144, 0.15));
 }
 
 :focus-visible {
-  outline-color: var(--brand-accent, #0a4651);
+  outline-color: var(--brand-accent, #0e7490);
 }
 
 /* Prose & article content links (blog posts, /about/, etc.) */
 .entry-content a:where(:not(.wp-element-button)),
 .wp-block-post-content a:where(:not(.wp-element-button)) {
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .entry-content a:where(:not(.wp-element-button)):focus-visible,
 .wp-block-post-content a:where(:not(.wp-element-button)):focus-visible {
-  color: var(--brand-accent-hover, #0b6878) !important;
+  color: var(--brand-accent-hover, #0891b2) !important;
 }
 
 /* Post lists, taxonomy links, post pagination & footer links */
@@ -393,23 +393,23 @@ html[data-theme="dark"][data-accent="jeb"] {
 .post-navigation-row a:focus-visible,
 .site-footer-wrapper a:focus-visible,
 .wp-block-navigation__responsive-container-open:focus-visible {
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
 }
 
 .post-entry-card:has(.post-entry-main-link:focus-visible) {
-  border-color: var(--brand-accent, #0a4651) !important;
+  border-color: var(--brand-accent, #0e7490) !important;
 }
 
 /* Homepage hero callout button focus accent */
 .home-wiki-button:focus-visible {
   background-color: #ffffff !important;
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
 }
 
 @media (hover: hover) {
   .entry-content a:where(:not(.wp-element-button)):hover,
   .wp-block-post-content a:where(:not(.wp-element-button)):hover {
-    color: var(--brand-accent-hover, #0b6878) !important;
+    color: var(--brand-accent-hover, #0891b2) !important;
   }
 
   .wp-block-post-title a:hover,
@@ -421,16 +421,16 @@ html[data-theme="dark"][data-accent="jeb"] {
   .post-navigation-row a:hover,
   .site-footer-wrapper a:hover,
   .wp-block-navigation__responsive-container-open:hover {
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
   }
 
   .post-entry-card:hover {
-    border-color: var(--brand-accent, #0a4651) !important;
+    border-color: var(--brand-accent, #0e7490) !important;
   }
 
   .home-wiki-button:hover {
     background-color: #ffffff !important;
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
   }
 }
 
@@ -438,7 +438,7 @@ html[data-theme="dark"][data-accent="jeb"] {
 .entry-content blockquote,
 .wp-block-post-content blockquote,
 .wp-block-quote {
-  border-left-color: var(--brand-accent, #0a4651);
+  border-left-color: var(--brand-accent, #0e7490);
 }
 
 /* ==========================================================================
@@ -459,6 +459,7 @@ html[data-font="sans"] .has-heading-font-family *:not([class*="fa-"]),
 html[data-font="sans"] .site-header-nav,
 html[data-font="sans"] .site-header-nav *,
 html[data-font="sans"] .site-mobile-nav-links a,
+html[data-font="sans"] .site-pwa-page-title,
 html[data-font="sans"] .wiki-page-title,
 html[data-font="sans"] .wiki-article-body h2,
 html[data-font="sans"] .galleria-page-title,
@@ -485,7 +486,8 @@ html[data-font="sans"] .galleria-body h2 {
 }
 
 html[data-font="sans"] .site-header-nav .wp-block-navigation-item__label,
-html[data-font="sans"] .site-mobile-nav-links a {
+html[data-font="sans"] .site-mobile-nav-links a,
+html[data-font="sans"] .site-pwa-page-title {
   font-size: 17px !important;
   font-weight: 500 !important;
 }
@@ -643,21 +645,21 @@ html[data-font] .fa-brands {
 
 .site-personalize-btn:focus-visible,
 .site-personalize-btn-mobile-nav:focus-visible {
-  outline: 2px solid var(--brand-accent, #0a4651) !important;
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
   outline-offset: 3px !important;
   border-radius: 4px !important;
 }
 
 .site-personalize-btn:focus-visible,
 .site-personalize-btn[aria-expanded="true"] {
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
   background: transparent !important;
   text-decoration: none !important;
 }
 
 @media (hover: hover) {
   .site-personalize-btn:hover {
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
     background: transparent !important;
     text-decoration: none !important;
   }
@@ -690,14 +692,14 @@ html[data-font] .fa-brands {
 
 .site-personalize-btn-mobile-nav:focus-visible {
   background: transparent !important;
-  color: var(--brand-accent, #0a4651) !important;
+  color: var(--brand-accent, #0e7490) !important;
   text-decoration: none !important;
 }
 
 @media (hover: hover) {
   .site-personalize-btn-mobile-nav:hover {
     background: transparent !important;
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
     text-decoration: none !important;
   }
 }
@@ -722,13 +724,13 @@ html[data-font] .fa-brands {
 
   .site-personalize-btn:not(.site-personalize-btn-mobile-nav)[aria-expanded="true"] {
     background: transparent !important;
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--brand-accent, #0e7490) !important;
   }
 
   @media (hover: hover) {
     .site-personalize-btn:not(.site-personalize-btn-mobile-nav):hover {
       background: transparent !important;
-      color: var(--brand-accent, #0a4651) !important;
+      color: var(--brand-accent, #0e7490) !important;
     }
   }
 
@@ -876,7 +878,7 @@ html[data-font] .fa-brands {
 }
 
 .site-theme-option[aria-checked="true"] .site-theme-circle {
-  box-shadow: 0 0 0 2px var(--wp--preset--color--base-2, #ffffff), 0 0 0 4px var(--brand-accent, #0a4651);
+  box-shadow: 0 0 0 2px var(--wp--preset--color--base-2, #ffffff), 0 0 0 4px var(--brand-accent, #0e7490);
 }
 
 .site-theme-option-text {
@@ -944,7 +946,7 @@ html[data-font] .fa-brands {
 .site-accent-swatch[data-accent-value="yellow"]     { background-color: #eab308; color: #111111; }
 .site-accent-swatch[data-accent-value="lime"]       { background-color: #5e8a00; }
 .site-accent-swatch[data-accent-value="green"]      { background-color: #3c6114; }
-.site-accent-swatch[data-accent-value="cyan"]       { background-color: #0a4651; }
+.site-accent-swatch[data-accent-value="cyan"]       { background-color: #06b6d4; }
 .site-accent-swatch[data-accent-value="light-blue"] { background-color: #0ea5e9; }
 .site-accent-swatch[data-accent-value="blue"]       { background-color: #2b3fa3; }
 .site-accent-swatch[data-accent-value="purple"]     { background-color: #742da3; }
@@ -959,7 +961,7 @@ html[data-font] .fa-brands {
   position: absolute;
   inset: 1px;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, #e0554c, #f9801d, #facc15, #80c71f, #28b4c8, #5865f2, #a855f7, #f472b6, #e0554c);
+  background: conic-gradient(from 0deg, #e0554c, #f9801d, #facc15, #80c71f, #22d3ee, #5865f2, #a855f7, #f472b6, #e0554c);
   pointer-events: none;
 }
 .site-accent-jeb-ring {
@@ -984,7 +986,7 @@ html[data-font] .fa-brands {
 .site-accent-swatch[data-accent-value="yellow"][aria-checked="true"]     { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2, #ffffff), 0 0 0 4px #ca8a04; }
 .site-accent-swatch[data-accent-value="lime"][aria-checked="true"]       { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2, #ffffff), 0 0 0 4px #5e8a00; }
 .site-accent-swatch[data-accent-value="green"][aria-checked="true"]      { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2, #ffffff), 0 0 0 4px #3c6114; }
-.site-accent-swatch[data-accent-value="cyan"][aria-checked="true"]       { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2, #ffffff), 0 0 0 4px #0a4651; }
+.site-accent-swatch[data-accent-value="cyan"][aria-checked="true"]       { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2, #ffffff), 0 0 0 4px #0e7490; }
 .site-accent-swatch[data-accent-value="light-blue"][aria-checked="true"] { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2, #ffffff), 0 0 0 4px #0284c7; }
 .site-accent-swatch[data-accent-value="blue"][aria-checked="true"]       { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2, #ffffff), 0 0 0 4px #2b3fa3; }
 .site-accent-swatch[data-accent-value="purple"][aria-checked="true"]     { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2, #ffffff), 0 0 0 4px #742da3; }
@@ -1036,7 +1038,7 @@ html[data-font] .fa-brands {
 }
 
 .site-font-option[aria-checked="true"] .site-font-specimen {
-  color: var(--brand-accent, #0a4651);
+  color: var(--brand-accent, #0e7490);
 }
 
 /* Lock each specimen tile strictly to its own preview font regardless of active data-font */
@@ -1114,7 +1116,7 @@ html[data-font] .fa-brands {
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="yellow"]     { background-color: #facc15; color: #111111; }
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="lime"]       { background-color: #80c71f; color: #111111; }
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="green"]      { background-color: #5e7c16; }
-  :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="cyan"]       { background-color: #28b4c8; color: #111111; }
+  :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="cyan"]       { background-color: #22d3ee; color: #111111; }
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="light-blue"] { background-color: #38bdf8; color: #111111; }
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="blue"]       { background-color: #5865f2; }
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="purple"]     { background-color: #a855f7; }
@@ -1126,7 +1128,7 @@ html[data-font] .fa-brands {
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="yellow"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #facc15; }
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="lime"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #80c71f; }
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="green"][aria-checked="true"]      { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #5e7c16; }
-  :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="cyan"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #28b4c8; }
+  :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="cyan"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #22d3ee; }
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="light-blue"][aria-checked="true"] { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #38bdf8; }
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="blue"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #5865f2; }
   :root:not([data-theme="light"]) .site-accent-swatch[data-accent-value="purple"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #a855f7; }
@@ -1159,7 +1161,7 @@ html[data-font] .fa-brands {
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="yellow"]     { background-color: #facc15; color: #111111; }
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="lime"]       { background-color: #80c71f; color: #111111; }
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="green"]      { background-color: #5e7c16; }
-:root[data-theme="dark"] .site-accent-swatch[data-accent-value="cyan"]       { background-color: #28b4c8; color: #111111; }
+:root[data-theme="dark"] .site-accent-swatch[data-accent-value="cyan"]       { background-color: #22d3ee; color: #111111; }
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="light-blue"] { background-color: #38bdf8; color: #111111; }
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="blue"]       { background-color: #5865f2; }
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="purple"]     { background-color: #a855f7; }
@@ -1171,7 +1173,7 @@ html[data-font] .fa-brands {
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="yellow"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #facc15; }
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="lime"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #80c71f; }
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="green"][aria-checked="true"]      { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #5e7c16; }
-:root[data-theme="dark"] .site-accent-swatch[data-accent-value="cyan"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #28b4c8; }
+:root[data-theme="dark"] .site-accent-swatch[data-accent-value="cyan"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #22d3ee; }
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="light-blue"][aria-checked="true"] { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #38bdf8; }
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="blue"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #5865f2; }
 :root[data-theme="dark"] .site-accent-swatch[data-accent-value="purple"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #a855f7; }
