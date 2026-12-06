@@ -882,6 +882,75 @@ button:active {
   }
 }
 
+.site-pwa-page-title {
+  display: none;
+}
+
+html[data-pwa="standalone"] .site-header-left-group .wp-block-site-logo {
+  display: none !important;
+}
+
+@media (min-width: 601px) {
+  html[data-pwa="standalone"] body:not(.is-wiki-page) .site-header-left-group {
+    display: none !important;
+  }
+
+  html[data-pwa="standalone"] .site-header-nav-wrapper {
+    flex: 1 1 auto !important;
+    justify-content: space-between !important;
+    min-width: 0;
+  }
+
+  html[data-pwa="standalone"] .site-header-row .site-header-nav {
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+    justify-content: flex-start !important;
+  }
+
+  html[data-pwa="standalone"] .site-header-row .site-header-nav .wp-block-navigation__container {
+    justify-content: flex-start !important;
+  }
+}
+
+@media (min-width: 821px) {
+  html[data-pwa="standalone"] .site-header-left-group {
+    display: none !important;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 820px) {
+  html[data-pwa="standalone"] body.is-wiki-page .site-header-left-group {
+    gap: 0 !important;
+    margin-right: var(--wp--preset--spacing--20, 1.25rem);
+  }
+}
+
+@media (max-width: 600px) {
+  html[data-pwa="standalone"] .site-header-left-group {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 0.75rem;
+    min-height: 28px;
+  }
+
+  html[data-pwa="standalone"] .site-pwa-page-title {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1.1875rem;
+    line-height: 1.25;
+    padding-block: 2px;
+    color: var(--wp--preset--color--contrast, #111111);
+  }
+
+  html[data-pwa="standalone"] .site-header-nav-wrapper {
+    flex-shrink: 0;
+  }
+}
+
 .site-search-btn {
   display: inline-flex;
   align-items: center;

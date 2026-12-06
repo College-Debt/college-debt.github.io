@@ -365,9 +365,14 @@ document.addEventListener("DOMContentLoaded", function () {
         var parser = new DOMParser();
         var doc = parser.parseFromString(html, "text/html");
 
-        // 1. Update Document Title
+        // 1. Update Document Title & Mobile PWA Page Label
         if (doc.title) {
           document.title = doc.title;
+        }
+        var newPwaTitle = doc.querySelector(".site-pwa-page-title");
+        var curPwaTitle = document.querySelector(".site-pwa-page-title");
+        if (newPwaTitle && curPwaTitle) {
+          curPwaTitle.textContent = newPwaTitle.textContent;
         }
 
         // 2. Replace Center Column (.wiki-content-wrapper)

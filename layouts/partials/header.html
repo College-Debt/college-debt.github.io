@@ -3,6 +3,14 @@
 {{- $isWiki := or (eq .Section "wiki") (eq .Type "wiki") (hasPrefix $rel "/wiki/") -}}
 {{- $isGalleria := or (eq .Type "galleria") (hasPrefix $rel "/galleria/") -}}
 {{- $isAbout := or (eq $rel "/about/") (hasPrefix $rel "/about") -}}
+{{- $pwaPageLabel := .Title -}}
+{{- if $isHome -}}
+  {{- $pwaPageLabel = "Home" -}}
+{{- else if eq $rel "/wiki/" -}}
+  {{- $pwaPageLabel = "Wiki" -}}
+{{- else if eq .Kind "404" -}}
+  {{- $pwaPageLabel = "Page Not Found" -}}
+{{- end -}}
 <div class="wp-block-group is-layout-flow wp-block-group-is-layout-flow site-header-wrapper" data-pagefind-ignore>
   <header class="wp-block-template-part">
     <div
@@ -31,6 +39,7 @@
           <div class="wp-block-site-logo"><a href="/" class="custom-logo-link" rel="home"><img width="180" height="38"
                 src="/assets/images/collegedebt.svg" class="custom-logo"
                 alt="College Debt SMP" decoding="async"></a></div>
+          <span class="site-pwa-page-title has-minecraft-font-family">{{ $pwaPageLabel }}</span>
         </div>
 
         <div

@@ -49,6 +49,7 @@ college-debt.github.io/
 │   ├── css/                         # wp-theme.css, custom.css, wiki.css, galleria.css, paintings.css, audio-studio.css, profile-registration.css, account-dashboard.css, theme-dark.css, theme-personalize.css, all.min.css
 │   ├── js/                          # pwa.js, nav.js, personalize.js, account.js, account-dashboard.js, search.js, lightbox.js, wiki.js, paintings.js, audio-studio.js, music-discs.js, goat-horns.js, profile-registration.js
 │   ├── assets/icons/                # Nearest-neighbor crisp Oak Sign PWA PNG/SVG icons
+│   ├── assets/splash/               # iOS/iPadOS PWA apple-touch-startup-image wordmark PNGs (light/dark)
 │   ├── manifest.webmanifest         # PWA Web App Manifest
 │   ├── sw.js                        # Service Worker (cache version stamped in CI deploy.yml)
 │   └── webfonts/                    # Bundled Font Awesome 6 Free webfonts
