@@ -274,11 +274,6 @@ header.wp-block-template-part {
     height: auto !important;
   }
 
-  .site-header-group {
-    padding-top: 10px !important;
-    padding-bottom: 10px !important;
-  }
-
   .site-mobile-nav-header {
     min-height: 0 !important;
     padding: 10px 1.25rem !important;
@@ -523,18 +518,32 @@ figcaption {
   box-shadow: var(--wp--preset--shadow--sharp) !important;
 }
 
-.offline-retry-btn,
-.offline-retry-btn:hover,
-.offline-retry-btn:focus,
-.offline-retry-btn:focus-visible,
-.offline-retry-btn:active {
+.home-wiki-button.offline-retry-btn,
+.home-wiki-button.offline-retry-btn:hover,
+.home-wiki-button.offline-retry-btn:focus,
+.home-wiki-button.offline-retry-btn:focus-visible,
+.home-wiki-button.offline-retry-btn:active {
   font-family: inherit;
   font-size: var(--wp--preset--font-size--medium, 1.05rem);
   text-decoration: none;
   cursor: pointer;
+  background-color: var(--brand-accent, #0e7490) !important;
+  color: var(--brand-accent-contrast, #ffffff) !important;
   transition: none !important;
   animation: none !important;
   transform: none !important;
+}
+
+.home-wiki-button.offline-retry-btn:focus-visible {
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .home-wiki-button.offline-retry-btn:hover {
+    background-color: var(--brand-accent-hover, #0891b2) !important;
+    color: var(--brand-accent-contrast, #ffffff) !important;
+  }
 }
 
 .home-posts-section {
@@ -866,6 +875,14 @@ button:active {
 /* ==========================================================================
    Header Navigation Layout, Search Button & Trigger
    ========================================================================== */
+.site-header-row {
+  min-height: 33px;
+}
+
+.site-header-left-group {
+  min-height: 33px;
+}
+
 .site-header-nav-wrapper {
   display: flex !important;
   align-items: center !important;
@@ -949,14 +966,12 @@ button:active {
   .site-header-row {
     flex-wrap: nowrap !important;
     gap: 0.75rem !important;
-    min-height: 33px;
   }
 
   .site-header-left-group {
     min-width: 0 !important;
     flex: 1 1 0% !important;
     gap: 0.75rem;
-    min-height: 33px;
     overflow: hidden;
   }
 

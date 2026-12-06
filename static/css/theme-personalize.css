@@ -404,7 +404,7 @@ html[data-theme="dark"][data-accent="jeb"] {
 }
 
 /* Homepage hero callout button focus accent */
-.home-wiki-button:focus-visible {
+.home-wiki-button:not(.offline-retry-btn):focus-visible {
   background-color: #ffffff !important;
   color: var(--brand-accent, #0e7490) !important;
 }
@@ -434,7 +434,7 @@ html[data-theme="dark"][data-accent="jeb"] {
     border-color: var(--brand-accent, #0e7490) !important;
   }
 
-  .home-wiki-button:hover {
+  .home-wiki-button:not(.offline-retry-btn):hover {
     background-color: #ffffff !important;
     color: var(--brand-accent, #0e7490) !important;
   }

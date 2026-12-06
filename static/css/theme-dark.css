@@ -207,14 +207,19 @@
     color: #ffffff !important;
   }
 
-  :root:not([data-theme="light"]) .home-wiki-button {
+  :root:not([data-theme="light"]) .home-wiki-button:not(.offline-retry-btn) {
     background-color: #ffffff !important;
     color: #111111 !important;
     box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.6) !important;
   }
 
+  :root:not([data-theme="light"]) .home-wiki-button.offline-retry-btn,
+  :root:not([data-theme="light"]) .home-wiki-button.offline-retry-btn:hover {
+    box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.6) !important;
+  }
+
   @media (hover: hover) {
-    :root:not([data-theme="light"]) .home-wiki-button:hover {
+    :root:not([data-theme="light"]) .home-wiki-button:not(.offline-retry-btn):hover {
       background-color: #f0efed !important;
     }
 
@@ -1151,14 +1156,19 @@ body.has-wiki-sidebar-open :root[data-theme="dark"] .wiki-mobile-sidebar-toggle,
   color: #ffffff !important;
 }
 
-:root[data-theme="dark"] .home-wiki-button {
+:root[data-theme="dark"] .home-wiki-button:not(.offline-retry-btn) {
   background-color: #ffffff !important;
   color: #111111 !important;
   box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.6) !important;
 }
 
+:root[data-theme="dark"] .home-wiki-button.offline-retry-btn,
+:root[data-theme="dark"] .home-wiki-button.offline-retry-btn:hover {
+  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.6) !important;
+}
+
 @media (hover: hover) {
-  :root[data-theme="dark"] .home-wiki-button:hover {
+  :root[data-theme="dark"] .home-wiki-button:not(.offline-retry-btn):hover {
     background-color: #f0efed !important;
   }
 
