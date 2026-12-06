@@ -100,6 +100,70 @@ export interface GalleryGoatHorn {
   updatedAt: string;
 }
 
+export type StatusCode = 0 | 1 | 2 | 3;
+
+export interface StatusTag {
+  name: string;
+  value: string;
+}
+
+export interface StatusHeartbeat {
+  status: StatusCode;
+  time: string;
+  msg: string;
+  ping: number | null;
+}
+
+export interface StatusMonitor {
+  id: number;
+  name: string;
+  type: string;
+  status: StatusCode;
+  pingMs: number | null;
+  uptime24h: number | null;
+  tags: StatusTag[];
+  heartbeats: StatusHeartbeat[];
+}
+
+export interface StatusGroup {
+  id: number;
+  name: string;
+  weight: number;
+  monitors: StatusMonitor[];
+}
+
+export interface StatusIncident {
+  id: number;
+  title: string;
+  content: string;
+  style: string;
+  createdDate: string;
+}
+
+export interface StatusMaintenance {
+  id: number;
+  title: string;
+  description: string;
+  strategy: string;
+  active: boolean;
+  status: string;
+}
+
+export interface StatusPageResponse {
+  generatedAt: string;
+  telemetryReachable: boolean;
+  stale: boolean;
+  sourceUrl: string;
+  config: {
+    slug: string;
+    title: string;
+    description: string;
+  };
+  incidents: StatusIncident[];
+  maintenanceList: StatusMaintenance[];
+  groups: StatusGroup[];
+}
+
 export class HttpError extends Error {
   readonly status: number;
 
@@ -125,5 +189,7 @@ declare global {
     AUDIO_DISC_MAX_SECONDS?: string;
     AUDIO_HORN_MAX_SECONDS?: string;
     AUDIO_PACK_LIMIT_BYTES?: string;
+    KUMA_BASE_URL?: string;
+    KUMA_STATUS_SLUG?: string;
   }
 }

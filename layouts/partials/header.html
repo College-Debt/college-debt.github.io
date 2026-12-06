@@ -2,6 +2,7 @@
 {{- $isHome := .IsHome -}}
 {{- $isWiki := or (eq .Section "wiki") (eq .Type "wiki") (hasPrefix $rel "/wiki/") -}}
 {{- $isGalleria := or (eq .Type "galleria") (hasPrefix $rel "/galleria/") -}}
+{{- $isStatus := or (eq .Type "status") (hasPrefix $rel "/status/") -}}
 {{- $isAbout := or (eq $rel "/about/") (hasPrefix $rel "/about") -}}
 {{- $pwaPageLabel := .Title -}}
 {{- if $isHome -}}
@@ -76,7 +77,7 @@
                             class="wp-block-navigation-item__label">Galleria</span></a></li>
                       <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
                         class=" wp-block-navigation-item is-style-default wp-block-navigation-link"><a
-                          class="wp-block-navigation-item__content" href="https://status.collegedebt.app/"><span
+                          class="wp-block-navigation-item__content{{ if $isStatus }} is-current{{ end }}"{{ if $isStatus }} aria-current="page"{{ end }} href="/status/"><span
                             class="wp-block-navigation-item__label">Status</span></a></li>
                       <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
                         class=" wp-block-navigation-item wp-block-navigation-link"><a
@@ -169,7 +170,7 @@
         <li><a{{ if $isHome }} class="is-current" aria-current="page"{{ end }} href="/">Home</a></li>
         <li><a{{ if $isWiki }} class="is-current" aria-current="page"{{ end }} href="/wiki/">Wiki</a></li>
         <li><a{{ if $isGalleria }} class="is-current" aria-current="page"{{ end }} href="/galleria/">Galleria</a></li>
-        <li><a href="https://status.collegedebt.app/">Status</a></li>
+        <li><a{{ if $isStatus }} class="is-current" aria-current="page"{{ end }} href="/status/">Status</a></li>
         <li><a{{ if $isAbout }} class="is-current" aria-current="page"{{ end }} href="/about/">About</a></li>
       </ul>
     </nav>

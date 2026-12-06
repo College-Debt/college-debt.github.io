@@ -1,0 +1,506 @@
+/* ==========================================================================
+   College Debt SMP — Service Status (/status/)
+   Uses Twenty Twenty-Four + Onyx dark tokens, 12 dye accents, 4 font presets,
+   and DESIGN.md card / button / badge parameters.
+   ========================================================================== */
+
+.status-main [hidden] {
+  display: none !important;
+}
+
+.status-main {
+  min-height: calc(100vh - 83px);
+  margin-top: 0 !important;
+  margin-block-start: 0 !important;
+  box-sizing: border-box;
+}
+
+.status-container {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3.5rem;
+  box-sizing: border-box;
+}
+
+/* --- Page Header & Toolbar --- */
+.status-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.status-page-heading {
+  min-width: 0;
+}
+
+.status-page-title {
+  margin: 0;
+  font-size: var(--h1-font-size, var(--wp--preset--font-size--x-large, 2.15rem));
+  line-height: 1.15;
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.status-page-desc {
+  margin: 0.5rem 0 0;
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.status-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.status-updated-label {
+  font-size: 0.85rem;
+  color: var(--wp--preset--color--contrast-2, #636363);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Standard 40px Button (Matches .pt-btn / DESIGN.md) --- */
+.status-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  background: var(--wp--preset--color--base-2, #ffffff);
+  border: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  border-radius: var(--radius-default, 8px);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--wp--preset--color--contrast, #111111);
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .status-btn:hover:not(:disabled) {
+    border-color: var(--brand-accent, #0e7490);
+    color: var(--brand-accent, #0e7490);
+    box-shadow: none;
+  }
+}
+
+.status-btn:focus-visible {
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
+  outline-offset: 2px;
+}
+
+.status-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* --- Banners & Notices --- */
+.status-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.status-notices:empty {
+  display: none;
+}
+
+.status-banner {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-default, 8px);
+  border: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  background: var(--wp--preset--color--base-2, #ffffff);
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.status-banner-title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.15rem;
+}
+
+.status-banner.is-warning {
+  border-color: #d97706;
+  background: rgba(217, 119, 6, 0.1);
+}
+
+.status-banner.is-error {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.status-banner.is-info {
+  border-color: var(--brand-accent, #0e7490);
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.1));
+}
+
+/* --- Cards & Overall Summary --- */
+.status-card {
+  background: var(--wp--preset--color--base-2, #ffffff);
+  border: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  border-radius: var(--radius-default, 8px);
+  padding: 1.1rem 1.25rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.status-overall-card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.75rem;
+}
+
+.status-overall-main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.status-dot.is-up { background: #16a34a; }
+.status-dot.is-maint { background: #d97706; }
+.status-dot.is-down { background: #dc2626; }
+.status-dot.is-pending { background: var(--wp--preset--color--contrast-2, #636363); }
+
+.status-overall-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.status-overall-title {
+  margin: 0;
+  font-family: var(--wp--preset--font-family--body, 'Inter', sans-serif) !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  font-smooth: auto !important;
+  text-rendering: optimizeLegibility !important;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.status-overall-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.status-classic-link {
+  font-size: 0.86rem;
+  color: var(--brand-accent, #0e7490);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .status-classic-link:hover {
+    color: var(--brand-accent-hover, #0891b2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.status-classic-link:focus-visible {
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* --- Groups & Monitor Grid --- */
+.status-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.status-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.status-group-title {
+  margin: 0;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  .status-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Monitor Card --- */
+.status-monitor-card {
+  gap: 0.75rem;
+}
+
+.status-monitor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.status-monitor-name {
+  margin: 0;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  background: var(--wp--preset--color--base, #f0efed);
+  border: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.status-badge.is-up {
+  background: rgba(22, 163, 74, 0.12);
+  border-color: transparent;
+  color: #15803d;
+}
+
+.status-badge.is-maint {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: transparent;
+  color: #b45309;
+}
+
+.status-badge.is-down {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: transparent;
+  color: #b91c1c;
+}
+
+/* --- Tags & Metrics --- */
+.status-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.52rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  line-height: 1.3;
+  background: var(--wp--preset--color--base, #f0efed);
+  border: 1px solid var(--wp--preset--color--accent, #cfcabe);
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+.status-tag-value {
+  color: var(--wp--preset--color--contrast, #111111);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-tag.is-accent {
+  background: var(--brand-accent-muted, rgba(14, 116, 144, 0.12));
+  border-color: transparent;
+  color: var(--brand-accent, #0e7490);
+}
+
+.status-tag.is-accent .status-tag-value {
+  color: var(--brand-accent, #0e7490);
+  font-weight: 600;
+}
+
+.status-tag.is-maint {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: transparent;
+  color: #b45309;
+}
+
+.status-tag.is-maint .status-tag-value {
+  color: #b45309;
+  font-weight: 600;
+}
+
+/* --- Heartbeat Bar & Readout --- */
+.status-hb-wrap {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.status-hb-bar {
+  display: grid;
+  grid-template-columns: repeat(50, minmax(0, 1fr));
+  gap: 3px;
+  align-items: stretch;
+  height: 24px;
+}
+
+.status-tick {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--wp--preset--color--accent, #cfcabe);
+}
+
+button.status-tick {
+  cursor: pointer;
+}
+
+.status-tick.is-empty {
+  opacity: 0.4;
+}
+
+.status-tick.is-up { background: #16a34a; }
+.status-tick.is-maint { background: #d97706; }
+.status-tick.is-down { background: #dc2626; }
+.status-tick.is-pending { background: var(--wp--preset--color--contrast-2, #636363); }
+
+@media (hover: hover) {
+  button.status-tick:hover {
+    filter: brightness(1.12);
+  }
+}
+
+button.status-tick:focus-visible {
+  outline: 2px solid var(--brand-accent, #0e7490) !important;
+  outline-offset: 1px;
+}
+
+.status-hb-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--wp--preset--color--contrast-2, #636363);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-hb-detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-hb-summary {
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.status-loading-card {
+  font-size: 0.92rem;
+  color: var(--wp--preset--color--contrast-2, #636363);
+}
+
+/* --- Font Presets Parity for Summary Title --- */
+html[data-font="serif"] .status-overall-title {
+  font-family: 'Noto Serif', Georgia, 'Times New Roman', serif !important;
+}
+
+html[data-font="mojangles"] .status-overall-title,
+html[data-font="mojangles"] .status-monitor-name {
+  font-family: 'Minecraft', monospace !important;
+  -webkit-font-smoothing: none !important;
+  -moz-osx-font-smoothing: unset !important;
+  font-smooth: never !important;
+  text-rendering: geometricPrecision !important;
+}
+
+/* --- Onyx Dark Mode Overrides --- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .status-badge.is-up { color: #4ade80; }
+  :root:not([data-theme="light"]) .status-badge.is-maint,
+  :root:not([data-theme="light"]) .status-tag.is-maint,
+  :root:not([data-theme="light"]) .status-tag.is-maint .status-tag-value { color: #fbbf24; }
+  :root:not([data-theme="light"]) .status-badge.is-down { color: #f87171; }
+  :root:not([data-theme="light"]) .status-dot.is-up,
+  :root:not([data-theme="light"]) .status-tick.is-up { background: #22c55e; }
+  :root:not([data-theme="light"]) .status-dot.is-maint,
+  :root:not([data-theme="light"]) .status-tick.is-maint { background: #f59e0b; }
+  :root:not([data-theme="light"]) .status-dot.is-down,
+  :root:not([data-theme="light"]) .status-tick.is-down { background: #ef4444; }
+}
+
+:root[data-theme="dark"] .status-badge.is-up { color: #4ade80; }
+:root[data-theme="dark"] .status-badge.is-maint,
+:root[data-theme="dark"] .status-tag.is-maint,
+:root[data-theme="dark"] .status-tag.is-maint .status-tag-value { color: #fbbf24; }
+:root[data-theme="dark"] .status-badge.is-down { color: #f87171; }
+:root[data-theme="dark"] .status-dot.is-up,
+:root[data-theme="dark"] .status-tick.is-up { background: #22c55e; }
+:root[data-theme="dark"] .status-dot.is-maint,
+:root[data-theme="dark"] .status-tick.is-maint { background: #f59e0b; }
+:root[data-theme="dark"] .status-dot.is-down,
+:root[data-theme="dark"] .status-tick.is-down { background: #ef4444; }
+
+@media (max-width: 600px) {
+  .status-container {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .status-hb-bar {
+    gap: 2px;
+    height: 22px;
+  }
+}

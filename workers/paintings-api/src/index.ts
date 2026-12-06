@@ -32,6 +32,7 @@ import {
   updateAdminAccount,
   upsertMemberProfile,
 } from "./registration";
+import { handleStatusRequest } from "./status";
 import { HttpError, PublishItemInput } from "./types";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -229,6 +230,10 @@ export default {
 
       if (pathname === "/api/whitelist.json" && request.method === "GET") {
         return await serveWhitelistJson(request, env);
+      }
+
+      if (pathname === "/api/status" && request.method === "GET") {
+        return await handleStatusRequest(env, ctx);
       }
 
       if (pathname === "/api/profile" && request.method === "GET") {

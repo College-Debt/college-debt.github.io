@@ -14,7 +14,7 @@ The public site and this wiki at [collegedebt.app](https://collegedebt.app) are 
 
 Member-only features—like the [Custom Paintings Studio](/account/paintings/)—sign you in with your College Debt Microsoft 365 account via Cloudflare Zero Trust Access. Dynamic requests from the studio are handled by a Cloudflare Worker API, which validates uploaded artwork and updates the shared server resource pack repository without needing a separate backend server running 24/7.
 
-Live uptime and player counts are published on the [status page](https://status.collegedebt.app).
+Live uptime and player counts are published on the [status page](/status/).
 
 ## Servers & nodes
 

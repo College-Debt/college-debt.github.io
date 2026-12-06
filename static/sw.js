@@ -11,6 +11,7 @@ var MAX_PAGE_ENTRIES = 80;
 var PRECACHE_URLS = [
   '/',
   '/wiki/',
+  '/status/',
   '/offline/',
   '/manifest.webmanifest',
   '/assets/icons/icon-192.png',
@@ -23,6 +24,7 @@ var PRECACHE_URLS = [
   '/css/all.min.css',
   '/css/wiki.css',
   '/css/galleria.css',
+  '/css/status.css',
   '/css/theme-dark.css',
   '/css/theme-personalize.css',
   '/js/pwa.js',
@@ -32,6 +34,7 @@ var PRECACHE_URLS = [
   '/js/search.js',
   '/js/lightbox.js',
   '/js/wiki.js',
+  '/js/status.js',
   '/webfonts/fa-solid-900.woff2',
   '/webfonts/fa-brands-400.woff2'
 ];

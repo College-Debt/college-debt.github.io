@@ -1,0 +1,36 @@
+{{ define "main" }}
+<main id="main-content" tabindex="-1" class="status-main">
+  <div class="sr-only" id="status-live-announcer" aria-live="polite" aria-atomic="true"></div>
+  <div class="status-container">
+    <header class="status-page-header">
+      <div class="status-page-heading">
+        <h1 class="status-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
+        <p class="status-page-desc" id="status-page-desc" data-pagefind-body>{{ .Description }}</p>
+      </div>
+      <div class="status-toolbar" data-pagefind-ignore>
+        <span class="status-updated-label" id="status-updated-label">Checking telemetry...</span>
+        <button type="button" class="status-btn" id="status-refresh-btn">Refresh</button>
+      </div>
+    </header>
+
+    <div class="status-notices" id="status-notices" data-pagefind-ignore></div>
+
+    <section class="status-card status-overall-card" id="status-overall-card" aria-labelledby="status-overall-title" data-pagefind-ignore>
+      <div class="status-overall-main">
+        <span class="status-dot is-pending" id="status-overall-dot" aria-hidden="true"></span>
+        <div class="status-overall-copy">
+          <h2 class="status-overall-title" id="status-overall-title">Checking Service Status...</h2>
+          <p class="status-overall-sub" id="status-overall-sub">Connecting to College Debt SMP telemetry.</p>
+        </div>
+      </div>
+      <div class="status-overall-actions">
+        <a href="https://status.collegedebt.app/status/collegedebt" target="_blank" rel="noopener noreferrer" class="status-classic-link">Open classic view &#8599;</a>
+      </div>
+    </section>
+
+    <div class="status-groups" id="status-groups" data-pagefind-ignore>
+      <div class="status-card status-loading-card">Loading monitors from Uptime Kuma...</div>
+    </div>
+  </div>
+</main>
+{{ end }}
