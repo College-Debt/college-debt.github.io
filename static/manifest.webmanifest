@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "College Debt SMP",
+  "name": "College Debt App",
   "short_name": "College Debt",
-  "description": "The College Debt SMP community portal, live knowledge wiki, and member dashboard.",
+  "description": "The College Debt community portal, live knowledge wiki, and member dashboard.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",

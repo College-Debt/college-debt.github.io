@@ -178,6 +178,50 @@
 </div>
 <script>
   (function () {
+    window.__cdSyncHeaderNav = function () {
+      var row = document.querySelector('.site-header-row');
+      var leftEl = row && row.querySelector('.site-header-left-group');
+      var wrapperEl = row && row.querySelector('.site-header-nav-wrapper');
+      var navEl = row && row.querySelector('.site-header-nav');
+      var linksEl = navEl && navEl.querySelector('.wp-block-navigation__container');
+      var actionsEl = wrapperEl && wrapperEl.querySelector('.site-header-actions');
+      if (!row || !leftEl || !navEl || !actionsEl) return;
+
+      if (window.innerWidth <= 600 || document.documentElement.getAttribute('data-pwa') === 'standalone') {
+        row.classList.remove('is-nav-tight');
+        return;
+      }
+
+      var rowRect = row.getBoundingClientRect();
+      var rowCs = window.getComputedStyle(row);
+      var leftContentStart = rowRect.left + (parseFloat(rowCs.paddingLeft) || 0);
+      var sidebarToggle = leftEl.querySelector('.wiki-mobile-sidebar-toggle');
+      var logoW = 180;
+      var expectedLeftW = logoW;
+      if (sidebarToggle && window.getComputedStyle(sidebarToggle).display !== 'none') {
+        var toggleW = sidebarToggle.getBoundingClientRect().width || 24;
+        var leftGap = parseFloat(window.getComputedStyle(leftEl).gap) || 24;
+        expectedLeftW = toggleW + leftGap + logoW;
+      }
+
+      var actionsRect = actionsEl.getBoundingClientRect();
+      var navWidth = Math.ceil((linksEl || navEl).getBoundingClientRect().width);
+      if (!navWidth) return;
+
+      var minGap = 24;
+      var centerX = rowRect.left + rowRect.width / 2;
+      var centeredLeft = centerX - navWidth / 2;
+      var centeredRight = centerX + navWidth / 2;
+
+      var fitsCenter =
+        centeredLeft >= leftContentStart + expectedLeftW + minGap &&
+        centeredRight <= actionsRect.left - minGap;
+
+      row.classList.toggle('is-nav-tight', !fitsCenter);
+    };
+    try {
+      window.__cdSyncHeaderNav();
+    } catch (e) {}
     try {
       var dataUrl = typeof window.__cdInitialAvatar === 'string' ? window.__cdInitialAvatar : '';
       if (!dataUrl && document.documentElement.getAttribute('data-account') === 'signed-in') {

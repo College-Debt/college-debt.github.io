@@ -79,35 +79,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function syncHeaderNavLayout() {
-        var row = document.querySelector('.site-header-row');
-        var leftEl = row && row.querySelector('.site-header-left-group');
-        var wrapperEl = row && row.querySelector('.site-header-nav-wrapper');
-        var navEl = row && row.querySelector('.site-header-nav');
-        var linksEl = navEl && navEl.querySelector('.wp-block-navigation__container');
-        var actionsEl = wrapperEl && wrapperEl.querySelector('.site-header-actions');
-        if (!row || !leftEl || !navEl || !actionsEl) return;
-
-        if (window.innerWidth <= 600 || document.documentElement.getAttribute('data-pwa') === 'standalone') {
-            row.classList.remove('is-nav-tight');
-            return;
+        if (typeof window.__cdSyncHeaderNav === 'function') {
+            window.__cdSyncHeaderNav();
         }
-
-        var rowRect = row.getBoundingClientRect();
-        var leftRect = leftEl.getBoundingClientRect();
-        var actionsRect = actionsEl.getBoundingClientRect();
-        var navWidth = Math.ceil((linksEl || navEl).getBoundingClientRect().width);
-        if (!navWidth) return;
-
-        var minGap = 24;
-        var centerX = rowRect.left + rowRect.width / 2;
-        var centeredLeft = centerX - navWidth / 2;
-        var centeredRight = centerX + navWidth / 2;
-
-        var fitsCenter =
-            centeredLeft >= leftRect.right + minGap &&
-            centeredRight <= actionsRect.left - minGap;
-
-        row.classList.toggle('is-nav-tight', !fitsCenter);
     }
 
     function syncHeaderAll() {
