@@ -95,7 +95,7 @@
 	<meta name="msapplication-TileImage" content="/assets/icons/icon-512.png">
 </head>
 
-{{- $hideFooter := or $hasSidebar (eq .Type "offline") -}}
+{{- $hideFooter := or $hasSidebar (eq .Type "offline") (eq .Type "status") -}}
 <body class="home blog wp-custom-logo wp-embed-responsive{{ if $hasSidebar }} is-wiki-page{{ end }}">
 	<div class="wp-site-blocks">
 		<a href="#main-content" class="skip-link">Skip to main content</a>

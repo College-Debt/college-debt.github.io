@@ -1,6 +1,6 @@
 ---
 title: "Status"
-description: "Live server status, uptime history, and scheduled maintenance for College Debt SMP."
+description: "Service monitoring for College Debt online servers."
 url: "/status/"
 type: "status"
 layout: "single"

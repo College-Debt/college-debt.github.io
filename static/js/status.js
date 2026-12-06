@@ -54,13 +54,13 @@
     if (!iso) return 'Telemetry unavailable';
     var ms = Date.parse(iso);
     if (!Number.isFinite(ms)) return 'Updated recently';
-    var diffSec = Math.max(0, Math.round((Date.now() - ms) / 1000));
-    if (diffSec < 10) return 'Updated just now';
+    var diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
     if (diffSec < 60) return 'Updated ' + diffSec + 's ago';
     var mins = Math.floor(diffSec / 60);
-    if (mins < 60) return 'Updated ' + mins + 'm ago';
+    var remSec = diffSec % 60;
+    if (mins < 60) return 'Updated ' + mins + 'm ' + remSec + 's ago';
     var hrs = Math.floor(mins / 60);
-    return 'Updated ' + hrs + 'h ago';
+    return 'Updated ' + hrs + 'h ' + (mins % 60) + 'm ago';
   }
 
   function formatUptime(uptime24h) {
@@ -424,15 +424,19 @@
   }
 
   window.setInterval(function () {
+    if (document.hidden) return;
     updateRelativeLabel();
-    if (!document.hidden && Date.now() - lastAttemptMs >= POLL_INTERVAL_MS) {
+    if (Date.now() - lastAttemptMs >= POLL_INTERVAL_MS) {
       fetchStatus(false);
     }
-  }, 15000);
+  }, 1000);
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && Date.now() - lastAttemptMs >= POLL_INTERVAL_MS) {
-      fetchStatus(false);
+    if (!document.hidden) {
+      updateRelativeLabel();
+      if (Date.now() - lastAttemptMs >= POLL_INTERVAL_MS) {
+        fetchStatus(false);
+      }
     }
   });
 
