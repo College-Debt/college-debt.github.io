@@ -1,3 +1,8 @@
+{{- $rel := .RelPermalink -}}
+{{- $isHome := .IsHome -}}
+{{- $isWiki := or (eq .Section "wiki") (eq .Type "wiki") (hasPrefix $rel "/wiki/") -}}
+{{- $isGalleria := or (eq .Type "galleria") (hasPrefix $rel "/galleria/") -}}
+{{- $isAbout := or (eq $rel "/about/") (hasPrefix $rel "/about") -}}
 <div class="wp-block-group is-layout-flow wp-block-group-is-layout-flow site-header-wrapper" data-pagefind-ignore>
   <header class="wp-block-template-part">
     <div
@@ -50,15 +55,15 @@
                       class="wp-block-navigation__container is-responsive items-justified-right wp-block-navigation has-minecraft-font-family">
                       <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
                         class=" wp-block-navigation-item wp-block-navigation-link"><a
-                          class="wp-block-navigation-item__content" href="/"><span
+                          class="wp-block-navigation-item__content{{ if $isHome }} is-current{{ end }}"{{ if $isHome }} aria-current="page"{{ end }} href="/"><span
                             class="wp-block-navigation-item__label">Home</span></a></li>
                       <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
                         class=" wp-block-navigation-item is-style-default wp-block-navigation-link"><a
-                          class="wp-block-navigation-item__content" href="/wiki/"><span
+                          class="wp-block-navigation-item__content{{ if $isWiki }} is-current{{ end }}"{{ if $isWiki }} aria-current="page"{{ end }} href="/wiki/"><span
                             class="wp-block-navigation-item__label">Wiki</span></a></li>
                       <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
                         class=" wp-block-navigation-item is-style-default wp-block-navigation-link"><a
-                          class="wp-block-navigation-item__content" href="/galleria/"><span
+                          class="wp-block-navigation-item__content{{ if $isGalleria }} is-current{{ end }}"{{ if $isGalleria }} aria-current="page"{{ end }} href="/galleria/"><span
                             class="wp-block-navigation-item__label">Galleria</span></a></li>
                       <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
                         class=" wp-block-navigation-item is-style-default wp-block-navigation-link"><a
@@ -66,7 +71,7 @@
                             class="wp-block-navigation-item__label">Status</span></a></li>
                       <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
                         class=" wp-block-navigation-item wp-block-navigation-link"><a
-                          class="wp-block-navigation-item__content" href="/about/"><span
+                          class="wp-block-navigation-item__content{{ if $isAbout }} is-current{{ end }}"{{ if $isAbout }} aria-current="page"{{ end }} href="/about/"><span
                             class="wp-block-navigation-item__label">About</span></a></li>
                     </ul>
                   </div>
@@ -152,11 +157,11 @@
   <div class="site-mobile-nav-center">
     <nav aria-label="Mobile Navigation">
       <ul class="site-mobile-nav-links has-minecraft-font-family">
-        <li><a href="/">Home</a></li>
-        <li><a href="/wiki/">Wiki</a></li>
-        <li><a href="/galleria/">Galleria</a></li>
+        <li><a{{ if $isHome }} class="is-current" aria-current="page"{{ end }} href="/">Home</a></li>
+        <li><a{{ if $isWiki }} class="is-current" aria-current="page"{{ end }} href="/wiki/">Wiki</a></li>
+        <li><a{{ if $isGalleria }} class="is-current" aria-current="page"{{ end }} href="/galleria/">Galleria</a></li>
         <li><a href="https://status.collegedebt.app/">Status</a></li>
-        <li><a href="/about/">About</a></li>
+        <li><a{{ if $isAbout }} class="is-current" aria-current="page"{{ end }} href="/about/">About</a></li>
       </ul>
     </nav>
   </div>

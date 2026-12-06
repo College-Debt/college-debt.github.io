@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f0efed",
-  "theme_color": "#0a4651",
+  "theme_color": "#f0efed",
   "icons": [
     {
       "src": "/assets/icons/icon-192.png",
@@ -41,19 +41,6 @@
       "short_name": "Wiki",
       "description": "Browse the College Debt SMP knowledge wiki",
       "url": "/wiki/",
-      "icons": [
-        {
-          "src": "/assets/icons/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "My College Debt",
-      "short_name": "Account",
-      "description": "View your player whitelist profile and custom assets",
-      "url": "/account/",
       "icons": [
         {
           "src": "/assets/icons/icon-192.png",

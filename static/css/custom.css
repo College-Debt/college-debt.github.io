@@ -235,13 +235,14 @@ header.wp-block-template-part {
   display: inline-block;
 }
 
+.site-mobile-nav-links a.is-current,
 .site-mobile-nav-links a:focus-visible {
   color: var(--brand-accent, #0a4651) !important;
 }
 
 @media (hover: hover) {
-  .site-mobile-nav-links a:hover {
-    color: var(--brand-accent, #0a4651) !important;
+  .site-mobile-nav-links a:not(.is-current):hover {
+    color: var(--wp--preset--color--contrast-2, #636363) !important;
   }
 }
 
@@ -366,6 +367,9 @@ h1, h2,
   transition: none !important;
 }
 
+.site-header-nav a.is-current,
+.site-header-nav a.is-current .wp-block-navigation-item__label,
+.site-header-nav .wp-block-navigation-item a.is-current,
 .site-header-nav a:focus-visible,
 .site-header-nav .wp-block-navigation-item a:focus-visible {
   text-decoration: none !important;
@@ -375,12 +379,11 @@ h1, h2,
 }
 
 @media (hover: hover) {
-  .site-header-nav a:hover,
-  .site-header-nav .wp-block-navigation-item a:hover,
-  .site-header-nav .wp-block-navigation-item__content:hover,
-  .site-header-nav .wp-block-navigation-item__label:hover {
+  .site-header-nav a:not(.is-current):hover,
+  .site-header-nav a:not(.is-current):hover .wp-block-navigation-item__label,
+  .site-header-nav .wp-block-navigation-item a:not(.is-current):hover {
     text-decoration: none !important;
-    color: var(--brand-accent, #0a4651) !important;
+    color: var(--wp--preset--color--contrast-2, #636363) !important;
     opacity: 1 !important;
     transition: none !important;
   }
@@ -507,6 +510,20 @@ figcaption {
   border-width: 0px !important;
   border-radius: 0px !important;
   box-shadow: var(--wp--preset--shadow--sharp) !important;
+}
+
+.offline-retry-btn,
+.offline-retry-btn:hover,
+.offline-retry-btn:focus,
+.offline-retry-btn:focus-visible,
+.offline-retry-btn:active {
+  font-family: inherit;
+  font-size: var(--wp--preset--font-size--medium, 1.05rem);
+  text-decoration: none;
+  cursor: pointer;
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
 }
 
 .home-posts-section {
@@ -2409,6 +2426,11 @@ html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"
   .site-account-link-item:hover {
     background-color: rgba(0, 0, 0, 0.04);
     color: var(--wp--preset--color--contrast, #111111);
+  }
+
+  .site-account-link-item.cd-offline-disabled:hover {
+    background-color: transparent !important;
+    color: var(--wp--preset--color--contrast, #111111) !important;
   }
 }
 

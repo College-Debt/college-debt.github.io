@@ -152,6 +152,10 @@
     color: var(--wp--preset--color--contrast) !important;
   }
 
+  :root:not([data-theme="light"]) .site-header-nav a.is-current,
+  :root:not([data-theme="light"]) .site-header-nav a.is-current .wp-block-navigation-item__label,
+  :root:not([data-theme="light"]) .site-header-nav .wp-block-navigation-item a.is-current,
+  :root:not([data-theme="light"]) .site-mobile-nav-links a.is-current,
   :root:not([data-theme="light"]) .site-mobile-nav-links a:focus-visible {
     color: var(--brand-teal) !important;
   }
@@ -162,16 +166,19 @@
   }
 
   @media (hover: hover) {
-    :root:not([data-theme="light"]) .site-header-nav a:hover,
-    :root:not([data-theme="light"]) .site-header-nav .wp-block-navigation-item a:hover,
-    :root:not([data-theme="light"]) .site-header-nav .wp-block-navigation-item__content:hover,
-    :root:not([data-theme="light"]) .site-header-nav .wp-block-navigation-item__label:hover,
+    :root:not([data-theme="light"]) .site-header-nav a:not(.is-current):hover,
+    :root:not([data-theme="light"]) .site-header-nav a:not(.is-current):hover .wp-block-navigation-item__label,
+    :root:not([data-theme="light"]) .site-header-nav .wp-block-navigation-item a:not(.is-current):hover,
+    :root:not([data-theme="light"]) .site-mobile-nav-links a:not(.is-current):hover {
+      color: var(--wp--preset--color--contrast-2) !important;
+      background: transparent !important;
+    }
+
     :root:not([data-theme="light"]) .wiki-mobile-sidebar-toggle:hover,
     :root:not([data-theme="light"]) .wp-block-navigation__responsive-container-open:hover,
     :root:not([data-theme="light"]) .site-search-btn:hover,
     :root:not([data-theme="light"]) .site-search-btn-mobile-nav:hover,
     :root:not([data-theme="light"]) .site-mobile-nav-close:hover,
-    :root:not([data-theme="light"]) .site-mobile-nav-links a:hover,
     :root:not([data-theme="light"]) .site-footer-wrapper a:hover {
       color: var(--brand-teal) !important;
       background: transparent !important;
@@ -778,6 +785,11 @@
       background-color: rgba(255, 255, 255, 0.05) !important;
       color: #ffffff !important;
     }
+
+    :root:not([data-theme="light"]) .site-account-link-item.cd-offline-disabled:hover {
+      background-color: transparent !important;
+      color: var(--wp--preset--color--contrast) !important;
+    }
   }
 
   :root:not([data-theme="light"]) .site-search-fallback-form {
@@ -1079,6 +1091,10 @@
   color: var(--wp--preset--color--contrast) !important;
 }
 
+:root[data-theme="dark"] .site-header-nav a.is-current,
+:root[data-theme="dark"] .site-header-nav a.is-current .wp-block-navigation-item__label,
+:root[data-theme="dark"] .site-header-nav .wp-block-navigation-item a.is-current,
+:root[data-theme="dark"] .site-mobile-nav-links a.is-current,
 :root[data-theme="dark"] .site-mobile-nav-links a:focus-visible {
   color: var(--brand-teal) !important;
 }
@@ -1088,16 +1104,19 @@
 }
 
 @media (hover: hover) {
-  :root[data-theme="dark"] .site-header-nav a:hover,
-  :root[data-theme="dark"] .site-header-nav .wp-block-navigation-item a:hover,
-  :root[data-theme="dark"] .site-header-nav .wp-block-navigation-item__content:hover,
-  :root[data-theme="dark"] .site-header-nav .wp-block-navigation-item__label:hover,
+  :root[data-theme="dark"] .site-header-nav a:not(.is-current):hover,
+  :root[data-theme="dark"] .site-header-nav a:not(.is-current):hover .wp-block-navigation-item__label,
+  :root[data-theme="dark"] .site-header-nav .wp-block-navigation-item a:not(.is-current):hover,
+  :root[data-theme="dark"] .site-mobile-nav-links a:not(.is-current):hover {
+    color: var(--wp--preset--color--contrast-2) !important;
+    background: transparent !important;
+  }
+
   :root[data-theme="dark"] .wiki-mobile-sidebar-toggle:hover,
   :root[data-theme="dark"] .wp-block-navigation__responsive-container-open:hover,
   :root[data-theme="dark"] .site-search-btn:hover,
   :root[data-theme="dark"] .site-search-btn-mobile-nav:hover,
   :root[data-theme="dark"] .site-mobile-nav-close:hover,
-  :root[data-theme="dark"] .site-mobile-nav-links a:hover,
   :root[data-theme="dark"] .site-footer-wrapper a:hover {
     color: var(--brand-teal) !important;
     background: transparent !important;
@@ -1687,6 +1706,11 @@
     :root[data-theme="dark"] .site-account-link-item:hover {
       background-color: rgba(255, 255, 255, 0.05) !important;
       color: #ffffff !important;
+    }
+
+    :root[data-theme="dark"] .site-account-link-item.cd-offline-disabled:hover {
+      background-color: transparent !important;
+      color: var(--wp--preset--color--contrast) !important;
     }
   }
 

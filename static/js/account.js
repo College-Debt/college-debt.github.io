@@ -29,6 +29,7 @@
   var signedInView = null;
   var signInLink = null;
   var signOutLink = null;
+  var dashboardLinkEl = null;
   var nameEl = null;
   var emailEl = null;
   var adminBadgeEl = null;
@@ -386,8 +387,21 @@
     if (adminBadgeEl) {
       adminBadgeEl.hidden = authState.isAdmin !== true;
     }
+    var isOffline = Boolean(authState.offline || (window.__cdNet && window.__cdNet.isOffline()));
     if (offlineBadgeEl) {
-      offlineBadgeEl.hidden = !(authState.offline || (window.__cdNet && window.__cdNet.isOffline()));
+      offlineBadgeEl.hidden = !isOffline;
+    }
+    if (dashboardLinkEl) {
+      dashboardLinkEl.classList.toggle('cd-offline-disabled', isOffline);
+      if (isOffline) {
+        dashboardLinkEl.setAttribute('aria-disabled', 'true');
+        dashboardLinkEl.setAttribute('tabindex', '-1');
+        dashboardLinkEl.setAttribute('title', 'My College Debt requires an internet connection.');
+      } else {
+        dashboardLinkEl.removeAttribute('aria-disabled');
+        dashboardLinkEl.removeAttribute('tabindex');
+        dashboardLinkEl.removeAttribute('title');
+      }
     }
 
     syncAvatar();
@@ -636,6 +650,7 @@
     signedInView = document.getElementById('site-account-signed-in');
     signInLink = document.getElementById('site-account-signin-link');
     signOutLink = document.getElementById('site-account-signout-link');
+    dashboardLinkEl = document.getElementById('site-account-dashboard-link');
     nameEl = document.getElementById('site-account-name');
     emailEl = document.getElementById('site-account-email');
     adminBadgeEl = document.getElementById('site-account-admin-badge');
@@ -674,6 +689,14 @@
       signOutLink.addEventListener('click', function () {
         clearAllAuthState();
         clearAvatar();
+      });
+    }
+
+    if (dashboardLinkEl) {
+      dashboardLinkEl.addEventListener('click', function (e) {
+        if (authState.offline || (window.__cdNet && window.__cdNet.isOffline())) {
+          e.preventDefault();
+        }
       });
     }
 

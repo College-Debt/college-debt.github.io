@@ -4,7 +4,6 @@ var CACHE_VERSION = '__CD_PWA_VERSION__';
 var SHELL_CACHE = 'cd-shell-' + CACHE_VERSION;
 var PAGES_CACHE = 'cd-pages-' + CACHE_VERSION;
 var MEDIA_CACHE = 'cd-media-' + CACHE_VERSION;
-var AUTH_CACHE = 'cd-auth-' + CACHE_VERSION;
 
 var MAX_MEDIA_ENTRIES = 160;
 
@@ -21,10 +20,6 @@ var PRECACHE_URLS = [
   '/css/custom.css',
   '/css/all.min.css',
   '/css/wiki.css',
-  '/css/paintings.css',
-  '/css/profile-registration.css',
-  '/css/account-dashboard.css',
-  '/css/audio-studio.css',
   '/css/galleria.css',
   '/css/theme-dark.css',
   '/css/theme-personalize.css',
@@ -32,7 +27,6 @@ var PRECACHE_URLS = [
   '/js/nav.js',
   '/js/personalize.js',
   '/js/account.js',
-  '/js/account-dashboard.js',
   '/js/search.js',
   '/js/lightbox.js',
   '/js/wiki.js',
@@ -55,7 +49,7 @@ self.addEventListener('install', function (event) {
 });
 
 self.addEventListener('activate', function (event) {
-  var expected = [SHELL_CACHE, PAGES_CACHE, MEDIA_CACHE, AUTH_CACHE];
+  var expected = [SHELL_CACHE, PAGES_CACHE, MEDIA_CACHE];
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(
@@ -106,19 +100,6 @@ function isAccountHtmlPath(pathname) {
   );
 }
 
-function isCacheableAuthApi(pathname) {
-  return (
-    pathname === '/api/session' ||
-    pathname === '/api/paintings/session' ||
-    pathname === '/api/account/dashboard' ||
-    pathname === '/api/profile' ||
-    pathname === '/api/profile/admin' ||
-    pathname === '/api/paintings' ||
-    pathname === '/api/music-discs' ||
-    pathname === '/api/goat-horns'
-  );
-}
-
 function isShellAssetPath(pathname) {
   return (
     pathname.indexOf('/css/') === 0 ||
@@ -137,13 +118,6 @@ function isMediaOrSearchPath(pathname) {
     pathname.indexOf('/pagefind/') === 0 ||
     pathname.indexOf('/vendor/') === 0
   );
-}
-
-function isAccessRedirect(res) {
-  if (!res) return false;
-  if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) return true;
-  if (res.redirected && res.url && res.url.indexOf('/cdn-cgi/access') !== -1) return true;
-  return false;
 }
 
 function trimCache(cacheName, maxEntries) {
@@ -184,34 +158,6 @@ function fetchWithTimeout(request, timeoutMs) {
   });
 }
 
-function handleAuthApiGet(request, pathname) {
-  var canonicalUrl = self.location.origin + pathname;
-  return fetch(request).then(function (res) {
-    if (isAccessRedirect(res)) {
-      clearAllAuthCaches();
-      return res;
-    }
-    var ct = (res.headers.get('content-type') || '').toLowerCase();
-    if (res.ok && ct.indexOf('application/json') !== -1) {
-      var copy = res.clone();
-      caches.open(AUTH_CACHE).then(function (cache) {
-        cache.put(canonicalUrl, copy);
-      }).catch(function () {});
-    }
-    return res;
-  }).catch(function () {
-    return caches.open(AUTH_CACHE).then(function (cache) {
-      return cache.match(canonicalUrl).then(function (cached) {
-        if (cached) return cached;
-        return new Response(JSON.stringify({ error: 'You are currently offline.', offline: true }), {
-          status: 503,
-          headers: { 'Content-Type': 'application/json; charset=utf-8' }
-        });
-      });
-    });
-  });
-}
-
 function normalizePageUrl(urlObj) {
   var p = urlObj.pathname;
   if (p !== '/' && p.slice(-1) !== '/') {
@@ -220,28 +166,9 @@ function normalizePageUrl(urlObj) {
   return self.location.origin + p;
 }
 
-function handleAccountPageGet(request, urlObj) {
-  var cacheKey = normalizePageUrl(urlObj);
-  return fetchWithTimeout(request, 3500).then(function (res) {
-    if (isAccessRedirect(res)) {
-      clearAllAuthCaches();
-      return res;
-    }
-    var ct = (res.headers.get('content-type') || '').toLowerCase();
-    if (res.ok && ct.indexOf('text/html') !== -1) {
-      var copy = res.clone();
-      caches.open(AUTH_CACHE).then(function (cache) {
-        cache.put(cacheKey, copy);
-      }).catch(function () {});
-    }
-    return res;
-  }).catch(function () {
-    return caches.open(AUTH_CACHE).then(function (cache) {
-      return cache.match(cacheKey).then(function (cached) {
-        if (cached) return cached;
-        return caches.match('/offline/');
-      });
-    });
+function handleAccountPageGet(request) {
+  return fetch(request).catch(function () {
+    return caches.match('/offline/');
   });
 }
 
@@ -298,28 +225,17 @@ self.addEventListener('fetch', function (event) {
 
   var pathname = url.pathname;
 
-  // Never intercept Cloudflare Access, OAuth login, whitelist feed, or pack zip downloads
+  // Never intercept Cloudflare Access or Worker API traffic (/account/* and /api/* are online-only)
   if (
     pathname.indexOf('/cdn-cgi/') === 0 ||
-    pathname.indexOf('/api/login') === 0 ||
-    pathname === '/api/whitelist.json' ||
-    pathname.indexOf('/api/audio-pack/download') === 0 ||
-    pathname === '/api/session/avatar'
+    pathname.indexOf('/api/') === 0
   ) {
     return;
   }
 
-  // Authenticated GET API JSON
-  if (pathname.indexOf('/api/') === 0) {
-    if (isCacheableAuthApi(pathname)) {
-      event.respondWith(handleAuthApiGet(request, pathname));
-    }
-    return;
-  }
-
-  // Authenticated /account/* HTML shells
+  // My College Debt routes are online-only: attempt live network fetch and show /offline/ on network failure
   if (isAccountHtmlPath(pathname)) {
-    event.respondWith(handleAccountPageGet(request, url));
+    event.respondWith(handleAccountPageGet(request));
     return;
   }
 

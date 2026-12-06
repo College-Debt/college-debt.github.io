@@ -1,14 +1,10 @@
 {{ define "main" }}
 <main id="main-content" tabindex="-1" class="error-404-main" data-pagefind-ignore>
   <div class="error-404-container">
-    <p class="error-404-badge">Offline</p>
-    <h1 class="error-404-title">You&rsquo;re Offline</h1>
-    <p class="error-404-desc">This page hasn&rsquo;t been cached on your device yet. Reconnect to load new pages, or open a section you visited earlier.</p>
+    <h1 class="error-404-title has-minecraft-font-family">You're Offline</h1>
+    <p class="error-404-desc">This page hasn't been cached on your device yet. Reconnect to load new pages, or open a section you visited earlier.</p>
     <div class="error-404-actions">
-      <button type="button" class="error-404-btn" id="cd-offline-retry">Try again</button>
-      <a href="/" class="error-404-btn">Go Home</a>
-      <a href="/wiki/" class="error-404-btn">Open Wiki</a>
-      <a href="/account/" class="error-404-btn" id="cd-offline-account-link" hidden>My College Debt</a>
+      <button type="button" class="wp-block-button__link has-contrast-color has-base-2-background-color has-text-color has-background has-link-color home-wiki-button offline-retry-btn" id="cd-offline-retry">Try again</button>
     </div>
   </div>
 </main>
@@ -20,12 +16,6 @@
         window.location.reload();
       });
     }
-    try {
-      var acctLink = document.getElementById('cd-offline-account-link');
-      if (acctLink && localStorage.getItem('collegedebt_auth_snapshot')) {
-        acctLink.hidden = false;
-      }
-    } catch (e) {}
     window.addEventListener('online', function () {
       window.location.reload();
     });

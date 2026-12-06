@@ -5,6 +5,8 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="robots" content="max-image-preview:large">
+	<meta name="theme-color" content="#f0efed">
+	<meta name="apple-mobile-web-app-status-bar-style" content="default">
 	<script>
 		(function () {
 			try {
@@ -12,9 +14,14 @@
 				var t = localStorage.getItem('collegedebt_theme');
 				var a = localStorage.getItem('collegedebt_accent');
 				var f = localStorage.getItem('collegedebt_font');
-				root.setAttribute('data-theme', (t === 'light' || t === 'dark' || t === 'auto') ? t : 'auto');
+				var theme = (t === 'light' || t === 'dark' || t === 'auto') ? t : 'auto';
+				root.setAttribute('data-theme', theme);
 				root.setAttribute('data-accent', /^(red|orange|yellow|lime|green|cyan|light-blue|blue|purple|pink|gray|jeb)$/.test(a) ? a : 'cyan');
 				root.setAttribute('data-font', /^(default|sans|serif|mojangles)$/.test(f) ? f : 'default');
+				var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+				var isDark = theme === 'dark' || (theme !== 'light' && prefersDark);
+				var tc = document.querySelector('meta[name="theme-color"]');
+				if (tc) tc.setAttribute('content', isDark ? '#111317' : '#f0efed');
 				try {
 					var signedIn = sessionStorage.getItem('collegedebt_auth_hint') === '1';
 					if (!signedIn) {
@@ -71,12 +78,13 @@
 	<meta name="msapplication-TileImage" content="/assets/icons/icon-512.png">
 </head>
 
+{{- $hideFooter := or $hasSidebar (eq .Type "offline") -}}
 <body class="home blog wp-custom-logo wp-embed-responsive{{ if $hasSidebar }} is-wiki-page{{ end }}">
 	<div class="wp-site-blocks">
 		<a href="#main-content" class="skip-link">Skip to main content</a>
 		{{ partial "header.html" . }}
 		{{ block "main" . }}{{ end }}
-		{{- if not $hasSidebar }}
+		{{- if not $hideFooter }}
 		{{ partial "footer.html" . }}
 		{{- end }}
 	</div>
