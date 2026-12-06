@@ -317,6 +317,9 @@
   max-width: min(300px, calc(100vw - 2rem));
   max-height: 240px;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   list-style: none;
   margin: 0;
   padding: 6px;
@@ -358,17 +361,33 @@
   color: var(--brand-accent, #0a4651);
 }
 
+.pt-dropdown-option.is-selected {
+  background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
+  color: var(--brand-accent, #0a4651);
+  font-weight: 500;
+}
+
 .pt-dropdown-option.is-selected .pt-dropdown-option-check {
   opacity: 1;
 }
 
 .pt-dropdown-option.is-active {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--wp--preset--color--contrast, #111111);
+}
+
+.pt-dropdown-option.is-selected.is-active {
   background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
   color: var(--brand-accent, #0a4651);
 }
 
 @media (hover: hover) {
   .pt-dropdown-option:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--wp--preset--color--contrast, #111111);
+  }
+
+  .pt-dropdown-option.is-selected:hover {
     background: var(--brand-accent-muted, rgba(10, 70, 81, 0.12));
     color: var(--brand-accent, #0a4651);
   }
@@ -1121,6 +1140,21 @@
     box-shadow: 0 12px 32px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.55));
   }
 
+  :root:not([data-theme="light"]) .pt-dropdown-option.is-active {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  @media (hover: hover) {
+    :root:not([data-theme="light"]) .pt-dropdown-option:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    :root:not([data-theme="light"]) .pt-dropdown-option.is-selected:hover {
+      background: var(--brand-accent-muted, rgba(40, 180, 200, 0.16));
+      color: var(--brand-accent, #28b4c8);
+    }
+  }
+
   :root:not([data-theme="light"]) .pt-preview-stage {
     background-color: #16181d;
     background-image:
@@ -1146,6 +1180,21 @@
 
 :root[data-theme="dark"] .pt-dropdown-menu {
   box-shadow: 0 12px 32px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.55));
+}
+
+:root[data-theme="dark"] .pt-dropdown-option.is-active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+@media (hover: hover) {
+  :root[data-theme="dark"] .pt-dropdown-option:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  :root[data-theme="dark"] .pt-dropdown-option.is-selected:hover {
+    background: var(--brand-accent-muted, rgba(40, 180, 200, 0.16));
+    color: var(--brand-accent, #28b4c8);
+  }
 }
 
 :root[data-theme="dark"] .pt-preview-stage {

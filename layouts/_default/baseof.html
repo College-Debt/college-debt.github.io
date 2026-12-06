@@ -16,7 +16,17 @@
 				root.setAttribute('data-accent', /^(red|orange|yellow|lime|green|cyan|light-blue|blue|purple|pink|gray|jeb)$/.test(a) ? a : 'cyan');
 				root.setAttribute('data-font', /^(default|sans|serif|mojangles)$/.test(f) ? f : 'default');
 				try {
-					if (sessionStorage.getItem('collegedebt_auth_hint') === '1') {
+					var signedIn = sessionStorage.getItem('collegedebt_auth_hint') === '1';
+					if (!signedIn) {
+						var snapRaw = localStorage.getItem('collegedebt_auth_snapshot');
+						if (snapRaw) {
+							var snap = JSON.parse(snapRaw);
+							if (snap && snap.authenticated && typeof snap.ts === 'number' && (Date.now() - snap.ts) >= 0 && (Date.now() - snap.ts) < 604800000) {
+								signedIn = true;
+							}
+						}
+					}
+					if (signedIn) {
 						root.setAttribute('data-account', 'signed-in');
 					}
 				} catch (err) {}
@@ -50,10 +60,15 @@
 	{{ end }}
 	<link rel="stylesheet" href="/css/theme-dark.css">
 	<link rel="stylesheet" href="/css/theme-personalize.css">
+	<link rel="manifest" href="/manifest.webmanifest">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-title" content="College Debt">
+	<link rel="icon" href="/assets/icons/oak-sign.svg" type="image/svg+xml">
+	<link rel="icon" href="/assets/icons/icon-192.png" type="image/png" sizes="192x192">
 	<link rel="icon" href="/assets/images/cropped-Oak_Sign_JE3-32x32.webp" sizes="32x32">
-	<link rel="icon" href="/assets/images/cropped-Oak_Sign_JE3-192x192.webp" sizes="192x192">
-	<link rel="apple-touch-icon" href="/assets/images/cropped-Oak_Sign_JE3-180x180.webp">
-	<meta name="msapplication-TileImage" content="/assets/images/cropped-Oak_Sign_JE3-270x270.webp">
+	<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" sizes="180x180">
+	<meta name="msapplication-TileImage" content="/assets/icons/icon-512.png">
 </head>
 
 <body class="home blog wp-custom-logo wp-embed-responsive{{ if $hasSidebar }} is-wiki-page{{ end }}">
@@ -69,6 +84,7 @@
 	{{ partial "personalize_modal.html" . }}
 	{{ partial "account_modal.html" . }}
 	{{ partial "lightbox_modal.html" . }}
+	<script src="/js/pwa.js"></script>
 	<script src="/js/nav.js"></script>
 	<script src="/js/personalize.js"></script>
 	<script src="/js/account.js"></script>

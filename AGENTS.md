@@ -27,6 +27,7 @@ college-debt.github.io/
 ├── .github/workflows/deploy.yml     # Hugo Extended v0.145.0 build + Pagefind + Pages deploy
 ├── content/
 │   ├── about.md                     # /about/
+│   ├── offline.md                   # /offline/ PWA offline fallback
 │   ├── account/                     # /account/ My College Debt player dashboard, profile registration, paintings, music discs, and goat horns
 │   ├── galleria/                    # /galleria/ (type: galleria leaf bundle + album images)
 │   ├── posts/                       # Announcements & changelogs
@@ -46,7 +47,10 @@ college-debt.github.io/
 │   ├── CNAME                        # collegedebt.app
 │   ├── assets/{fonts,images,wiki}/  # Minecraft, Inter, Cardo, Noto Serif fonts + imagery
 │   ├── css/                         # wp-theme.css, custom.css, wiki.css, galleria.css, paintings.css, audio-studio.css, profile-registration.css, account-dashboard.css, theme-dark.css, theme-personalize.css, all.min.css
-│   ├── js/                          # nav.js, personalize.js, account.js, account-dashboard.js, search.js, lightbox.js, wiki.js, paintings.js, audio-studio.js, music-discs.js, goat-horns.js, profile-registration.js
+│   ├── js/                          # pwa.js, nav.js, personalize.js, account.js, account-dashboard.js, search.js, lightbox.js, wiki.js, paintings.js, audio-studio.js, music-discs.js, goat-horns.js, profile-registration.js
+│   ├── assets/icons/                # Nearest-neighbor crisp Oak Sign PWA PNG/SVG icons
+│   ├── manifest.webmanifest         # PWA Web App Manifest
+│   ├── sw.js                        # Service Worker (cache version stamped in CI deploy.yml)
 │   └── webfonts/                    # Bundled Font Awesome 6 Free webfonts
 ├── workers/paintings-api/           # Cloudflare Worker (auth/session/GitHub pack publishing & D1 catalog CRUD)
 ├── hugo.toml
@@ -62,8 +66,8 @@ college-debt.github.io/
 - **Identity Provider**: Microsoft Entra ID via Cloudflare Zero Trust Access (`College Debt Website`, app ID `40ac40e2-bc51-480d-9836-d23de1a4229a`, policy `All College Debt`, `168h` / 1-week session duration).
 - **Header Account Popover** ([`layouts/partials/account_modal.html`](file:///Users/cherryquartzio/Repos/college-debt.github.io/layouts/partials/account_modal.html), [`static/js/account.js`](file:///Users/cherryquartzio/Repos/college-debt.github.io/static/js/account.js)):
   - Trigger button sits right of Search (`Key` icon signed out, `Profile` icon signed in; anti-flicker via `sessionStorage['collegedebt_auth_hint']`).
-  - Edge identity check calls `GET /cdn-cgi/access/get-identity` on every page load for display name & email, restores non-sensitive role hint (`sessionStorage['collegedebt_session_hint']`, 15m TTL), and verifies `isAdmin` immediately in the background via `GET /api/session` (`Admin` badge is hidden for regular members).
-  - Signed-out state opens `/api/login?next=<encoded-return-path>`, protected by Cloudflare Access (`redirect: 'manual'` / `302` bounce back to the originating page). Signed-in state links to `/account/` (**My College Debt** player dashboard covering `/account/profile-registration/` and `/account/paintings/`), `https://myaccount.microsoft.com/`, and `/cdn-cgi/access/logout`.
+  - Edge identity check calls `GET /cdn-cgi/access/get-identity` on every page load for display name & email, restores non-sensitive role/session continuity (`sessionStorage['collegedebt_session_hint']` 15m TTL + `localStorage['collegedebt_auth_snapshot']` 168h TTL aligned with Access), and verifies `isAdmin` immediately in the background via `GET /api/session` (`Admin` badge is hidden for regular members). When offline (`navigator.onLine === false` or network failure), authenticated members retain read-only access to cached `/account/*` pages (`cd-auth-*` Service Worker cache + `localStorage['collegedebt_dashboard_cache']`) while all Worker-dependent buttons/forms are disabled cleanly until reconnected; explicit sign-out or live `401`/`403` clears all auth caches and deletes `cd-auth-*`.
+  - Signed-out state opens `/api/login?next=<encoded-return-path>`, protected by Cloudflare Access (`redirect: 'manual'` / `302` bounce back to the originating page). Signed-in state links to `/account/` (**My College Debt** player dashboard covering `/account/profile-registration/` and customization studios), `https://myaccount.microsoft.com/`, and `/cdn-cgi/access/logout`.
 
 ### B. Worker Architecture (`workers/paintings-api`)
 - Routes on `collegedebt.app`: `/api/login*`, `/api/session*` (including `/api/session/avatar` via Microsoft Graph `ProfilePhoto.Read.All`), `/api/account*` (`GET /api/account/dashboard` aggregated D1 bootstrap, backed by `sessionStorage['collegedebt_dashboard_hint']` stale-while-revalidate summary on `/account/`), `/api/paintings*` (backward-compatible aliases `/api/paintings/login` and `/api/paintings/session` are also routed in [`src/index.ts`](file:///Users/cherryquartzio/Repos/college-debt.github.io/workers/paintings-api/src/index.ts)), `/api/profile*` (D1-backed Java/Bedrock self-registration + admin controls), and `/api/whitelist.json` (excluded in Cloudflare Access, protected by `WHITELIST_SYNC_TOKEN` Bearer auth).

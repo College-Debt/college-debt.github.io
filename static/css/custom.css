@@ -2320,6 +2320,23 @@ html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"
   color: var(--brand-accent, #0a4651);
 }
 
+.site-account-offline-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.22rem 0.45rem;
+  border-radius: 5px;
+  background: rgba(180, 83, 9, 0.14);
+  color: #b45309;
+}
+
+.cd-offline-disabled,
+.cd-offline-disabled:hover {
+  opacity: 0.48 !important;
+  filter: grayscale(1) !important;
+  cursor: not-allowed !important;
+}
+
 .site-account-email {
   margin-top: 0.16rem;
   font-size: 0.78rem;

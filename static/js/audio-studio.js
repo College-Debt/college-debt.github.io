@@ -122,6 +122,7 @@
   async function checkIdentity(calloutEl, fallbackReturnPath) {
     var state = {
       authenticated: false,
+      offline: false,
       email: '',
       name: '',
       isAdmin: false
@@ -138,10 +139,15 @@
       }
     } catch (e) {}
 
+    var unauthorized = false;
     try {
       var sessRes = await fetch('/api/session', { credentials: 'same-origin', redirect: 'manual' });
       if (sessRes.type === 'opaqueredirect' || sessRes.status === 401 || sessRes.status === 403) {
         state.authenticated = false;
+        unauthorized = true;
+        if (window.__cdNet && typeof window.__cdNet.clearAllAuth === 'function') {
+          window.__cdNet.clearAllAuth();
+        }
       } else if (sessRes.ok) {
         var sess = await sessRes.json();
         if (sess && sess.authenticated && sess.viewer) {
@@ -152,6 +158,22 @@
         }
       }
     } catch (e) {}
+
+    if (!state.authenticated && !unauthorized) {
+      try {
+        var snapRaw = localStorage.getItem('collegedebt_auth_snapshot');
+        if (snapRaw) {
+          var snap = JSON.parse(snapRaw);
+          if (snap && snap.authenticated && typeof snap.ts === 'number' && (Date.now() - snap.ts) < 604800000) {
+            state.authenticated = true;
+            state.offline = true;
+            state.email = snap.email || state.email;
+            state.name = state.name || snap.name || snap.email || '';
+            state.isAdmin = Boolean(snap.isAdmin);
+          }
+        }
+      } catch (e) {}
+    }
 
     if (calloutEl) {
       if (!state.authenticated) {
@@ -687,7 +709,11 @@
       gainNode: null,
       limiterNode: null,
       rafId: null,
-      dragging: null
+      dragging: null,
+      mediaTitle: '',
+      mediaArtist: '',
+      mediaAlbum: typeof opts.mediaAlbum === 'string' && opts.mediaAlbum ? opts.mediaAlbum : 'College Debt SMP',
+      lastMediaPosSyncMs: 0
     };
 
     var startStepper = null;
@@ -765,6 +791,102 @@
       return Math.max(state.startSec, Math.min(state.endSec, state.pauseSec));
     }
 
+    function syncMediaSessionMetadata() {
+      if (!state.audioBuffer) {
+        setSystemMediaMetadata(null);
+        return;
+      }
+      setSystemMediaMetadata({
+        title: (state.mediaTitle || state.fileName || 'Untitled Track').trim(),
+        artist: (state.mediaArtist || '').trim() || 'College Debt SMP',
+        album: state.mediaAlbum || 'College Debt SMP'
+      });
+    }
+
+    function syncMediaSession(forcePosition) {
+      if (typeof navigator === 'undefined' || !navigator.mediaSession) return;
+      var ms = navigator.mediaSession;
+      if (!state.audioBuffer) {
+        try { ms.playbackState = 'none'; } catch (e) {}
+        if (typeof ms.setPositionState === 'function') {
+          try { ms.setPositionState(); } catch (e) {}
+        }
+        return;
+      }
+      try {
+        ms.playbackState = state.playing ? 'playing' : 'paused';
+      } catch (e) {}
+
+      if (typeof ms.setPositionState !== 'function') return;
+      var nowMs = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+      if (!forcePosition && nowMs - state.lastMediaPosSyncMs < 950) return;
+      state.lastMediaPosSyncMs = nowMs;
+
+      var dur = Math.max(0.01, getTrimDuration());
+      var rel = Math.max(0, Math.min(dur, getAbsolutePlayheadSec() - state.startSec));
+      try {
+        ms.setPositionState({
+          duration: dur,
+          playbackRate: 1,
+          position: rel
+        });
+      } catch (e) {}
+    }
+
+    function bindMediaSessionHandlers() {
+      if (typeof navigator === 'undefined' || !navigator.mediaSession || typeof navigator.mediaSession.setActionHandler !== 'function') {
+        return;
+      }
+      var ms = navigator.mediaSession;
+      function setHandler(action, fn) {
+        try {
+          ms.setActionHandler(action, fn);
+        } catch (e) {}
+      }
+      setHandler('play', function () {
+        if (!state.audioBuffer) return;
+        if (!state.playing) {
+          togglePlayPause().catch(function () {});
+        }
+      });
+      setHandler('pause', function () {
+        if (!state.audioBuffer) return;
+        pausePlayback();
+      });
+      setHandler('stop', function () {
+        if (!state.audioBuffer) return;
+        stopPlayback();
+      });
+      setHandler('previoustrack', function () {
+        if (!state.audioBuffer) return;
+        stepBack();
+      });
+      setHandler('seekbackward', function (details) {
+        if (!state.audioBuffer) return;
+        var offset = details && typeof details.seekOffset === 'number' && details.seekOffset > 0 ? details.seekOffset : state.seekStep;
+        seekBy(-offset);
+      });
+      setHandler('seekforward', function (details) {
+        if (!state.audioBuffer) return;
+        var offset = details && typeof details.seekOffset === 'number' && details.seekOffset > 0 ? details.seekOffset : state.seekStep;
+        seekBy(offset);
+      });
+      setHandler('seekto', function (details) {
+        if (!state.audioBuffer || !details || typeof details.seekTime !== 'number') return;
+        var dur = getTrimDuration();
+        var rel = Math.max(0, Math.min(dur, details.seekTime));
+        seekTo(state.startSec + rel);
+      });
+    }
+
+    function setMetadata(meta) {
+      if (!meta || typeof meta !== 'object') return;
+      if (typeof meta.title === 'string') state.mediaTitle = meta.title;
+      if (typeof meta.artist === 'string') state.mediaArtist = meta.artist;
+      if (typeof meta.album === 'string' && meta.album) state.mediaAlbum = meta.album;
+      syncMediaSessionMetadata();
+    }
+
     function syncTransportButtons() {
       if (playBtn) {
         playBtn.disabled = !state.audioBuffer;
@@ -839,6 +961,7 @@
       syncTransportButtons();
       updateTimeOnly();
       drawWaveform();
+      syncMediaSession(true);
     }
 
     function toggleRepeat() {
@@ -864,18 +987,19 @@
         cancelAnimationFrame(state.rafId);
         state.rafId = null;
       }
+      state.playing = false;
+      state.paused = false;
+      state.pauseSec = state.startSec;
       if (state.audioEl) {
         try {
           state.audioEl.pause();
           state.audioEl.currentTime = state.startSec;
         } catch (e) {}
       }
-      state.playing = false;
-      state.paused = false;
-      state.pauseSec = state.startSec;
       syncTransportButtons();
       updateTimeOnly();
       drawWaveform();
+      syncMediaSession(true);
     }
 
     function pausePlayback() {
@@ -886,17 +1010,18 @@
         state.rafId = null;
       }
       var cur = state.audioEl ? Number(state.audioEl.currentTime) : state.pauseSec;
+      state.playing = false;
+      state.paused = true;
+      state.pauseSec = Math.min(state.endSec, Math.max(state.startSec, cur || state.startSec));
       if (state.audioEl) {
         try {
           state.audioEl.pause();
         } catch (e) {}
       }
-      state.playing = false;
-      state.paused = true;
-      state.pauseSec = Math.min(state.endSec, Math.max(state.startSec, cur || state.startSec));
       syncTransportButtons();
       updateTimeOnly();
       drawWaveform();
+      syncMediaSession(true);
     }
 
     function seekTo(targetSec) {
@@ -915,6 +1040,7 @@
       syncTransportButtons();
       updateTimeOnly();
       drawWaveform();
+      syncMediaSession(true);
     }
 
     function seekBy(deltaSec) {
@@ -933,25 +1059,25 @@
       if (!readoutEl) return;
 
       if (!state.audioBuffer) {
-        readoutEl.innerHTML = '<span>No audio loaded</span><span>Limit: ' + formatDuration(state.maxSeconds) + '</span>';
+        readoutEl.innerHTML = '<span>No audio loaded</span><span>Max length: ' + formatDuration(state.maxSeconds) + '</span>';
         return;
       }
       var dur = getTrimDuration();
       var rel = Math.max(0, Math.min(dur, getAbsolutePlayheadSec() - state.startSec));
       var over = dur > state.maxSeconds + 0.05;
       readoutEl.innerHTML =
-        '<span>Playing: <strong class="au-time-pair">' +
+        '<span><span class="au-time-pair">' +
         formatDuration(rel) +
         ' / ' +
         formatDuration(dur) +
-        '</strong> (Source: ' +
+        '</span> (Source: ' +
         formatDuration(state.audioBuffer.duration) +
         ')</span>' +
         '<span class="' +
         (over ? 'is-over-limit' : '') +
-        '">Max: <strong>' +
+        '">Max length: ' +
         formatDuration(state.maxSeconds) +
-        '</strong></span>';
+        '</span>';
     }
 
     function drawWaveform() {
@@ -1041,34 +1167,7 @@
       syncLiveGain();
     }
 
-    async function startFromPosition(offsetSec) {
-      if (!state.audioBuffer || !state.audioEl) return;
-      var gen = ++state.playGeneration;
-      var actx = ensureAudioCtx();
-      if (actx.state === 'suspended') {
-        await actx.resume();
-      }
-      if (gen !== state.playGeneration) return;
-
-      ensurePlaybackGraph();
-
-      var bufDur = state.audioBuffer.duration;
-      var safeStart = Math.max(0, Math.min(bufDur - 0.05, offsetSec));
-      state.audioEl.currentTime = safeStart;
-      state.playing = true;
-      state.paused = false;
-      syncTransportButtons();
-
-      try {
-        await state.audioEl.play();
-      } catch (err) {
-        if (gen === state.playGeneration) {
-          stopPlayback();
-        }
-        return;
-      }
-      if (gen !== state.playGeneration) return;
-
+    function startTickLoop(gen) {
       if (state.rafId) cancelAnimationFrame(state.rafId);
       function tick() {
         if (!state.playing || gen !== state.playGeneration || !state.audioEl) return;
@@ -1081,6 +1180,7 @@
             }
             updateTimeOnly();
             drawWaveform();
+            syncMediaSession(true);
             state.rafId = requestAnimationFrame(tick);
             return;
           }
@@ -1089,9 +1189,46 @@
         }
         updateTimeOnly();
         drawWaveform();
+        syncMediaSession(false);
         state.rafId = requestAnimationFrame(tick);
       }
       state.rafId = requestAnimationFrame(tick);
+    }
+
+    async function startFromPosition(offsetSec) {
+      if (!state.audioBuffer || !state.audioEl) return;
+      var gen = ++state.playGeneration;
+      var actx = ensureAudioCtx();
+      if (actx.state === 'suspended') {
+        await actx.resume();
+      }
+      if (gen !== state.playGeneration) return;
+
+      ensurePlaybackGraph();
+      resetInlineAudioPlayers(document, null);
+      bindMediaSessionHandlers();
+      syncMediaSessionMetadata();
+
+      var bufDur = state.audioBuffer.duration;
+      var safeStart = Math.max(0, Math.min(bufDur - 0.05, offsetSec));
+      state.audioEl.currentTime = safeStart;
+      state.playing = true;
+      state.paused = false;
+      syncTransportButtons();
+      syncMediaSession(true);
+
+      try {
+        await state.audioEl.play();
+      } catch (err) {
+        if (gen === state.playGeneration) {
+          stopPlayback();
+        }
+        return;
+      }
+      if (gen !== state.playGeneration) return;
+
+      syncMediaSession(true);
+      startTickLoop(gen);
     }
 
     function setTrimRange(nextStart, nextEnd) {
@@ -1125,6 +1262,7 @@
 
       updateReadout();
       drawWaveform();
+      syncMediaSession(true);
       onChange(getInfo());
     }
 
@@ -1149,6 +1287,51 @@
           }
         }
       };
+      audioEl.addEventListener('play', function () {
+        if (!state.audioBuffer || state.playing) return;
+        var gen = ++state.playGeneration;
+        if (state.audioCtx && state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().catch(function () {});
+        }
+        ensurePlaybackGraph();
+        resetInlineAudioPlayers(document, null);
+        bindMediaSessionHandlers();
+        syncMediaSessionMetadata();
+        var cur = Number(audioEl.currentTime);
+        if (!Number.isFinite(cur) || cur < state.startSec || cur >= state.endSec - 0.05) {
+          audioEl.currentTime = state.startSec;
+        }
+        state.playing = true;
+        state.paused = false;
+        syncTransportButtons();
+        updateTimeOnly();
+        drawWaveform();
+        syncMediaSession(true);
+        startTickLoop(gen);
+      });
+      audioEl.addEventListener('pause', function () {
+        if (!state.playing || audioEl.ended) return;
+        pausePlayback();
+      });
+      audioEl.addEventListener('seeked', function () {
+        if (!state.audioBuffer) return;
+        var cur = Number(audioEl.currentTime);
+        var maxPos = Math.max(state.startSec, state.endSec - 0.05);
+        if (!Number.isFinite(cur) || cur < state.startSec - 0.02 || cur > maxPos + 0.02) {
+          var clamped = Math.max(state.startSec, Math.min(maxPos, cur || state.startSec));
+          audioEl.currentTime = clamped;
+          cur = clamped;
+        }
+        if (Math.abs(cur - getAbsolutePlayheadSec()) < 0.08 && !state.dragging) return;
+        state.pauseSec = cur;
+        if (!state.playing) {
+          state.paused = cur > state.startSec + 0.02;
+          syncTransportButtons();
+          updateTimeOnly();
+          drawWaveform();
+        }
+        syncMediaSession(true);
+      });
 
       state.objectUrl = url;
       state.audioEl = audioEl;
@@ -1167,6 +1350,9 @@
       updateReadout();
       syncTransportButtons();
       drawWaveform();
+      bindMediaSessionHandlers();
+      syncMediaSessionMetadata();
+      syncMediaSession(true);
       onChange(getInfo());
     }
 
@@ -1593,9 +1779,26 @@
       stopPlayback: stopPlayback,
       exportOggBlob: exportOggBlob,
       setLimits: setLimits,
+      setMetadata: setMetadata,
       getInfo: getInfo,
       drawWaveform: drawWaveform
     };
+  }
+
+  function setSystemMediaMetadata(meta) {
+    if (typeof navigator === 'undefined' || !navigator.mediaSession) return;
+    if (typeof window.MediaMetadata !== 'function') return;
+    if (!meta) {
+      try { navigator.mediaSession.metadata = null; } catch (e) {}
+      return;
+    }
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: String(meta.title || '').trim() || 'Untitled Track',
+        artist: String(meta.artist || '').trim() || 'College Debt SMP',
+        album: String(meta.album || '').trim() || 'College Debt SMP'
+      });
+    } catch (e) {}
   }
 
   function resetInlineAudioPlayers(container, activeAudio) {
@@ -1620,6 +1823,7 @@
     createDropdown: createDropdown,
     createStepper: createStepper,
     createEditor: createEditor,
+    setSystemMediaMetadata: setSystemMediaMetadata,
     resetInlineAudioPlayers: resetInlineAudioPlayers
   };
 })();

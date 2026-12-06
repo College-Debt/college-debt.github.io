@@ -768,6 +768,11 @@
     color: var(--wp--preset--color--contrast-2) !important;
   }
 
+  :root:not([data-theme="light"]) .site-account-offline-badge {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+  }
+
   @media (hover: hover) {
     :root:not([data-theme="light"]) .site-account-link-item:hover {
       background-color: rgba(255, 255, 255, 0.05) !important;
@@ -1671,6 +1676,11 @@
 
   :root[data-theme="dark"] .site-account-link-icon {
     color: var(--wp--preset--color--contrast-2) !important;
+  }
+
+  :root[data-theme="dark"] .site-account-offline-badge {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
   }
 
   @media (hover: hover) {

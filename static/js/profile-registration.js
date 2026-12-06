@@ -97,13 +97,42 @@
     } catch (err) {}
 
     if (res.status === 401) {
+      if (window.__cdNet && typeof window.__cdNet.clearAllAuth === 'function') {
+        window.__cdNet.clearAllAuth();
+      }
       showSignedOut('Your session has expired or you are not signed in.');
       throw new Error((data && data.error) || 'Authentication required.');
     }
     if (!res.ok) {
-      throw new Error((data && data.error) || 'Request failed (' + res.status + ').');
+      var err = new Error((data && data.error) || 'Request failed (' + res.status + ').');
+      err.offline = res.status === 503 && data && data.offline;
+      throw err;
     }
     return data;
+  }
+
+  function isOffline() {
+    return Boolean(window.__cdNet && window.__cdNet.isOffline());
+  }
+
+  function syncOfflineControls() {
+    var offline = isOffline();
+    if (window.__cdNet) {
+      [javaInput, javaSaveBtn, javaClearBtn, bedrockInput, bedrockSaveBtn, bedrockClearBtn].forEach(function (el) {
+        window.__cdNet.setOfflineDisabled(el, offline, 'Reconnect to update your whitelist profile.');
+      });
+      [adminRefreshBtn, adminAddBtn, adminAddEmail, adminAddJava, adminAddBedrock, adminAddNote].forEach(function (el) {
+        window.__cdNet.setOfflineDisabled(el, offline, 'Reconnect to manage whitelist accounts.');
+      });
+      if (adminAccountsBody) {
+        adminAccountsBody.querySelectorAll('button').forEach(function (btn) {
+          window.__cdNet.setOfflineDisabled(btn, offline, 'Reconnect to edit or remove accounts.');
+        });
+      }
+    }
+    if (offline) {
+      showBanner('warning', 'You are offline — viewing cached account data. Changes are disabled until reconnected.');
+    }
   }
 
   function setBusy(busy) {
@@ -113,6 +142,7 @@
     [javaInput, javaSaveBtn, javaClearBtn, bedrockInput, bedrockSaveBtn, bedrockClearBtn].forEach(function (el) {
       if (el) el.disabled = disabled;
     });
+    syncOfflineControls();
   }
 
   function createPencilIcon() {
@@ -399,6 +429,7 @@
 
       adminAccountsBody.appendChild(tr);
     });
+    syncOfflineControls();
   }
 
   async function loadAdminData() {
@@ -626,5 +657,17 @@
     });
   }
 
+  window.addEventListener('collegedebt:netchange', function (e) {
+    var offline = Boolean(e && e.detail && e.detail.offline);
+    if (!offline) {
+      clearBanner();
+      syncOfflineControls();
+      loadInitialProfile();
+    } else {
+      syncOfflineControls();
+    }
+  });
+
+  syncOfflineControls();
   loadInitialProfile();
 })();

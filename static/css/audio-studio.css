@@ -177,8 +177,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-.au-trim-readout strong {
+.au-trim-readout strong,
+.au-trim-readout .au-time-pair {
   color: var(--wp--preset--color--contrast, #111111);
+  font-weight: 400;
 }
 
 .au-trim-readout .is-over-limit {

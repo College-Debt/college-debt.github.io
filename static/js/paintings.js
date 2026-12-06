@@ -493,7 +493,22 @@
         state.identity.anomalyReason = 'Your login session expired. Please sign back in.';
       }
     } catch (err) {
-      if (!isLocalHost()) {
+      var restored = false;
+      try {
+        var snapRaw = localStorage.getItem('collegedebt_auth_snapshot');
+        if (snapRaw) {
+          var snap = JSON.parse(snapRaw);
+          if (snap && snap.authenticated && typeof snap.ts === 'number' && (Date.now() - snap.ts) < 604800000) {
+            state.identity.authenticated = true;
+            state.identity.email = snap.email || '';
+            state.identity.name = snap.name || '';
+            state.identity.isAdmin = Boolean(snap.isAdmin);
+            state.identity.anomalyReason = '';
+            restored = true;
+          }
+        }
+      } catch (e) {}
+      if (!restored && !isLocalHost()) {
         state.identity.anomalyReason = 'Unable to verify your login session right now. Please refresh the page or check your connection.';
       }
     } finally {
@@ -1473,6 +1488,14 @@
     });
 
     updatePublishSummary();
+    if (window.__cdNet) {
+      var off = window.__cdNet.isOffline();
+      window.__cdNet.setOfflineDisabled(els.publishBtn, off, 'Reconnect to publish paintings.');
+      window.__cdNet.setOfflineDisabled(els.galleryRefresh, off, 'Reconnect to refresh from GitHub.');
+      if (off) {
+        showBanner(els.studioBanner, 'warning', 'You are offline — local crop & PNG download remain available, but publishing is disabled until reconnected.');
+      }
+    }
     restoreFocusById(focusTargetId);
   }
 
@@ -2028,12 +2051,24 @@
         });
         actions.appendChild(delBtn);
 
+        if (window.__cdNet && window.__cdNet.isOffline()) {
+          window.__cdNet.setOfflineDisabled(editBtn, true, 'Reconnect to edit paintings.');
+          window.__cdNet.setOfflineDisabled(delBtn, true, 'Reconnect to delete paintings.');
+        }
+
         card.appendChild(actions);
       }
 
       els.galleryGrid.appendChild(card);
     });
 
+    if (window.__cdNet) {
+      var off = window.__cdNet.isOffline();
+      window.__cdNet.setOfflineDisabled(els.galleryRefresh, off, 'Reconnect to refresh from GitHub.');
+      if (off && els.galleryBanner) {
+        showBanner(els.galleryBanner, 'warning', 'You are offline — showing cached paintings in read-only mode.');
+      }
+    }
     restoreFocusById(focusTargetId);
   }
 
@@ -2047,6 +2082,22 @@
       loadGallery(false, true);
     });
   }
+
+  window.addEventListener('collegedebt:netchange', function (e) {
+    var offline = Boolean(e && e.detail && e.detail.offline);
+    if (!offline) {
+      hideBanner(els.studioBanner);
+      hideBanner(els.galleryBanner);
+      detectSsoIdentity();
+      loadGallery(true);
+    }
+    if (window.__cdNet) {
+      window.__cdNet.setOfflineDisabled(els.publishBtn, offline, 'Reconnect to publish paintings.');
+      window.__cdNet.setOfflineDisabled(els.galleryRefresh, offline, 'Reconnect to refresh from GitHub.');
+    }
+    renderStudio();
+    renderGallery();
+  });
 
   /* --- Initial Boot --- */
   detectSsoIdentity();

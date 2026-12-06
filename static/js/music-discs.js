@@ -374,19 +374,37 @@
     readoutEl: document.getElementById('md-trim-readout'),
     maxSeconds: appState.limits.discMaxSeconds,
     maxBytes: appState.limits.discMaxBytes,
+    mediaAlbum: 'College Debt SMP \u00b7 Music Discs',
     forceMono: false,
     vbrQuality: 3.0,
     onChange: function (info) {
       updatePublishSummary(info);
       if (els.publishBtn) {
         els.publishBtn.disabled = !info.hasAudio || info.overLimit || appState.busy;
+        if (window.__cdNet) {
+          window.__cdNet.setOfflineDisabled(els.publishBtn, window.__cdNet.isOffline(), 'Reconnect to publish music discs.');
+        }
       }
     }
   });
 
+  function syncMediaMeta() {
+    editor.setMetadata({
+      title: els.titleInput ? els.titleInput.value : '',
+      artist: els.artistInput ? els.artistInput.value : '',
+      album: 'College Debt SMP \u00b7 Music Discs'
+    });
+  }
+
   if (els.titleInput) {
     els.titleInput.addEventListener('input', function () {
       updatePublishSummary(editor.getInfo());
+      syncMediaMeta();
+    });
+  }
+  if (els.artistInput) {
+    els.artistInput.addEventListener('input', function () {
+      syncMediaMeta();
     });
   }
 
@@ -436,6 +454,7 @@
       if (els.artistInput) {
         els.artistInput.value = (appState.identity.name || '').slice(0, 64);
       }
+      syncMediaMeta();
       updatePublishSummary(editor.getInfo());
       studio.showBanner(els.studioBanner, '', '');
       announce('Loaded ' + file.name + ' for editing.');
@@ -538,7 +557,12 @@
     } finally {
       appState.busy = false;
       var info = editor.getInfo();
-      if (els.publishBtn) els.publishBtn.disabled = !info.hasAudio || info.overLimit;
+      if (els.publishBtn) {
+        els.publishBtn.disabled = !info.hasAudio || info.overLimit;
+        if (window.__cdNet) {
+          window.__cdNet.setOfflineDisabled(els.publishBtn, window.__cdNet.isOffline(), 'Reconnect to publish music discs.');
+        }
+      }
     }
   }
 
@@ -629,7 +653,13 @@
       audio.preload = 'none';
       audio.src = disc.audioUrl;
       audio.addEventListener('play', function () {
+        editor.stopPlayback();
         studio.resetInlineAudioPlayers(els.libraryGrid, audio);
+        studio.setSystemMediaMetadata({
+          title: disc.title,
+          artist: disc.artist || 'College Debt SMP',
+          album: 'College Debt SMP \u00b7 Music Discs'
+        });
       });
       card.appendChild(audio);
 
@@ -807,6 +837,10 @@
             });
             actions.appendChild(editBtn);
             actions.appendChild(delBtn);
+            if (window.__cdNet && window.__cdNet.isOffline()) {
+              window.__cdNet.setOfflineDisabled(editBtn, true, 'Reconnect to edit music discs.');
+              window.__cdNet.setOfflineDisabled(delBtn, true, 'Reconnect to delete music discs.');
+            }
           }
 
           card.appendChild(actions);
@@ -815,6 +849,21 @@
 
       els.libraryGrid.appendChild(card);
     });
+  }
+
+  function syncOfflineUI() {
+    var offline = Boolean(window.__cdNet && window.__cdNet.isOffline());
+    if (window.__cdNet) {
+      window.__cdNet.setOfflineDisabled(els.publishBtn, offline, 'Reconnect to publish music discs.');
+      window.__cdNet.setOfflineDisabled(els.libraryRefresh, offline, 'Reconnect to refresh from GitHub.');
+    }
+    if (offline) {
+      studio.showBanner(els.studioBanner, 'warning', 'You are offline — local trimming & preview work, but publishing is disabled until reconnected.');
+      studio.showBanner(els.libraryBanner, 'warning', 'You are offline — showing cached music discs in read-only mode.');
+    } else {
+      studio.hideBanner(els.studioBanner);
+      studio.hideBanner(els.libraryBanner);
+    }
   }
 
   async function loadDiscs(refresh) {
@@ -829,8 +878,13 @@
       applyLimitsAndPack(data);
       appState.discs = Array.isArray(data.discs) ? data.discs : [];
       renderLibrary();
+      syncOfflineUI();
     } catch (err) {
-      studio.showBanner(els.libraryBanner, 'error', err.message || 'Failed to load server discs.');
+      if (window.__cdNet && window.__cdNet.isOffline()) {
+        syncOfflineUI();
+      } else {
+        studio.showBanner(els.libraryBanner, 'error', err.message || 'Failed to load server discs.');
+      }
     }
   }
 
@@ -846,10 +900,25 @@
     applyLimitsAndPack(cachedPack, { skipCacheWrite: true });
   }
 
+  window.addEventListener('collegedebt:netchange', function (e) {
+    syncOfflineUI();
+    renderLibrary();
+    if (!(e && e.detail && e.detail.offline)) {
+      loadDiscs(false);
+    }
+  });
+
+  syncOfflineUI();
+
   (async function init() {
     var tasks = [studio.checkIdentity(els.sessionCallout, '/account/music-discs/')];
     var authHint = '';
-    try { authHint = sessionStorage.getItem('collegedebt_auth_hint') || ''; } catch (e) {}
+    try {
+      authHint = sessionStorage.getItem('collegedebt_auth_hint') || '';
+      if (!authHint && localStorage.getItem('collegedebt_auth_snapshot')) {
+        authHint = '1';
+      }
+    } catch (e) {}
     if (authHint !== '0') {
       tasks.push(loadDiscs(false));
     }
@@ -858,5 +927,6 @@
     if (appState.identity.authenticated && authHint === '0') {
       await loadDiscs(false);
     }
+    syncOfflineUI();
   })();
 })();

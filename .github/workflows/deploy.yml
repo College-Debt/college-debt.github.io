@@ -49,6 +49,9 @@ jobs:
             --gc \
             --minify \
             --baseURL "${{ steps.pages.outputs.base_url }}/"
+          if [ -f public/sw.js ]; then
+            sed -i "s/__CD_PWA_VERSION__/${GITHUB_SHA::12}/g" public/sw.js
+          fi
 
       - name: Index with Pagefind
         run: npx -y pagefind --site public

@@ -45,11 +45,20 @@
     };
   }
 
+  function syncThemeColorMeta(state) {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = state.theme === 'dark' || (state.theme !== 'light' && prefersDark);
+    meta.setAttribute('content', isDark ? '#111317' : '#f0efed');
+  }
+
   function applyState(state) {
     var root = document.documentElement;
     root.setAttribute('data-theme', state.theme);
     root.setAttribute('data-accent', state.accent);
     root.setAttribute('data-font', state.font);
+    syncThemeColorMeta(state);
     syncControls(state);
   }
 
@@ -269,6 +278,15 @@
     // Keep anchored properly on viewport changes
     window.addEventListener('resize', positionDialog);
     window.addEventListener('scroll', positionDialog, { passive: true });
+    if (window.matchMedia) {
+      var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (typeof darkMq.addEventListener === 'function') {
+        darkMq.addEventListener('change', function () {
+          syncThemeColorMeta(getState());
+        });
+      }
+    }
+    syncThemeColorMeta(getState());
   }
 
   if (document.readyState === 'loading') {

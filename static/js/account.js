@@ -3,7 +3,9 @@
 
   var AUTH_HINT_KEY = 'collegedebt_auth_hint';
   var SESSION_HINT_KEY = 'collegedebt_session_hint';
+  var AUTH_SNAPSHOT_KEY = 'collegedebt_auth_snapshot';
   var SESSION_HINT_TTL_MS = 900000;
+  var AUTH_SNAPSHOT_TTL_MS = 604800000;
   var AVATAR_CACHE_KEY = 'collegedebt_avatar_cache';
   var LEGACY_AVATAR_HINT_KEY = 'collegedebt_avatar_hint';
   var IDENTITY_URL = '/cdn-cgi/access/get-identity';
@@ -30,6 +32,7 @@
   var nameEl = null;
   var emailEl = null;
   var adminBadgeEl = null;
+  var offlineBadgeEl = null;
 
   var avatarAttemptedEmail = '';
   var avatarLoadedEmail = '';
@@ -37,6 +40,7 @@
   var authState = {
     checked: false,
     authenticated: false,
+    offline: false,
     email: '',
     name: '',
     isAdmin: null,
@@ -87,6 +91,45 @@
     try {
       sessionStorage.removeItem(SESSION_HINT_KEY);
     } catch (e) {}
+  }
+
+  function readAuthSnapshot() {
+    try {
+      var raw = localStorage.getItem(AUTH_SNAPSHOT_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.authenticated || typeof parsed.ts !== 'number') return null;
+      var age = Date.now() - parsed.ts;
+      if (age < 0 || age >= AUTH_SNAPSHOT_TTL_MS) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeAuthSnapshot(email, name, isAdmin) {
+    if (!email && !name) return;
+    try {
+      localStorage.setItem(
+        AUTH_SNAPSHOT_KEY,
+        JSON.stringify({
+          authenticated: true,
+          email: email || '',
+          name: name || '',
+          isAdmin: isAdmin === true,
+          ts: Date.now()
+        })
+      );
+    } catch (e) {}
+  }
+
+  function clearAllAuthState() {
+    writeHint(false);
+    clearSessionHint();
+    try { localStorage.removeItem(AUTH_SNAPSHOT_KEY); } catch (e) {}
+    if (window.__cdNet && typeof window.__cdNet.clearAllAuth === 'function') {
+      window.__cdNet.clearAllAuth();
+    }
   }
 
   function readAvatarCache(email) {
@@ -343,6 +386,9 @@
     if (adminBadgeEl) {
       adminBadgeEl.hidden = authState.isAdmin !== true;
     }
+    if (offlineBadgeEl) {
+      offlineBadgeEl.hidden = !(authState.offline || (window.__cdNet && window.__cdNet.isOffline()));
+    }
 
     syncAvatar();
   }
@@ -387,12 +433,12 @@
       });
       if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) {
         authState.authenticated = false;
+        authState.offline = false;
         authState.email = '';
         authState.name = '';
         authState.isAdmin = false;
         authState.roleLoaded = false;
-        writeHint(false);
-        clearSessionHint();
+        clearAllAuthState();
         syncUI();
         return;
       }
@@ -400,24 +446,30 @@
       if (res.ok && ct.indexOf('application/json') !== -1) {
         var data = await res.json();
         if (data && data.viewer) {
+          authState.offline = Boolean(data.offline) || (window.__cdNet && window.__cdNet.isOffline());
           authState.email = data.viewer.email || authState.email;
           if (data.viewer.name) {
             authState.name = data.viewer.name;
           }
           authState.isAdmin = Boolean(data.viewer.isAdmin);
-          authState.roleLoaded = true;
+          authState.roleLoaded = !authState.offline;
           writeSessionHint(authState.email, authState.isAdmin);
+          if (!authState.offline) {
+            writeAuthSnapshot(authState.email, authState.name, authState.isAdmin);
+          }
           syncUI();
         }
       }
     } catch (e) {
-      // Edge get-identity already populated name/email; keep UI intact on transient failure
+      authState.offline = true;
+      syncUI();
     } finally {
       authState.roleLoading = false;
     }
   }
 
   async function checkEdgeIdentity() {
+    var offlineSnapshot = readAuthSnapshot();
     try {
       var res = await fetch(IDENTITY_URL, {
         credentials: 'same-origin',
@@ -429,38 +481,63 @@
         var data = await res.json();
         if (data && (data.email || data.name)) {
           authState.authenticated = true;
+          authState.offline = false;
           authState.email = String(data.email || '').trim().toLowerCase();
           authState.name = String(data.name || (authState.email ? authState.email.split('@')[0] : '')).trim();
           var hint = readSessionHint(authState.email);
           if (hint && typeof hint.isAdmin === 'boolean') {
             authState.isAdmin = hint.isAdmin;
+          } else if (offlineSnapshot && offlineSnapshot.email === authState.email) {
+            authState.isAdmin = Boolean(offlineSnapshot.isAdmin);
           }
           writeHint(true);
+          writeAuthSnapshot(authState.email, authState.name, authState.isAdmin);
         } else {
           authState.authenticated = false;
+          authState.offline = false;
           authState.email = '';
           authState.name = '';
           authState.isAdmin = null;
           authState.roleLoaded = false;
-          writeHint(false);
-          clearSessionHint();
+          clearAllAuthState();
         }
-      } else {
+      } else if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403 || res.status === 204) {
         authState.authenticated = false;
+        authState.offline = false;
         authState.email = '';
         authState.name = '';
         authState.isAdmin = null;
         authState.roleLoaded = false;
-        writeHint(false);
-        clearSessionHint();
+        clearAllAuthState();
+      } else if (offlineSnapshot) {
+        authState.authenticated = true;
+        authState.offline = true;
+        authState.email = offlineSnapshot.email || '';
+        authState.name = offlineSnapshot.name || offlineSnapshot.email || '';
+        authState.isAdmin = Boolean(offlineSnapshot.isAdmin);
+        writeHint(true);
+      } else {
+        authState.authenticated = false;
+        authState.offline = false;
       }
     } catch (e) {
-      authState.authenticated = false;
-      writeHint(false);
+      if (offlineSnapshot) {
+        authState.authenticated = true;
+        authState.offline = true;
+        authState.email = offlineSnapshot.email || '';
+        authState.name = offlineSnapshot.name || offlineSnapshot.email || '';
+        authState.isAdmin = Boolean(offlineSnapshot.isAdmin);
+        writeHint(true);
+        writeSessionHint(authState.email, authState.isAdmin);
+      } else {
+        authState.authenticated = false;
+        authState.offline = false;
+        writeHint(false);
+      }
     } finally {
       authState.checked = true;
       syncUI();
-      if (authState.authenticated) {
+      if (authState.authenticated && !(window.__cdNet && window.__cdNet.isOffline())) {
         refreshSessionRole();
       }
     }
@@ -562,6 +639,18 @@
     nameEl = document.getElementById('site-account-name');
     emailEl = document.getElementById('site-account-email');
     adminBadgeEl = document.getElementById('site-account-admin-badge');
+    offlineBadgeEl = document.getElementById('site-account-offline-badge');
+
+    var initialSnapshot = readAuthSnapshot();
+    if (initialSnapshot) {
+      authState.authenticated = true;
+      authState.offline = Boolean(window.__cdNet && window.__cdNet.isOffline());
+      authState.email = initialSnapshot.email || '';
+      authState.name = initialSnapshot.name || initialSnapshot.email || '';
+      authState.isAdmin = Boolean(initialSnapshot.isAdmin);
+      writeHint(true);
+      writeSessionHint(authState.email, authState.isAdmin);
+    }
 
     syncUI();
 
@@ -583,8 +672,7 @@
     if (signOutLink) {
       signOutLink.setAttribute('href', LOGOUT_URL);
       signOutLink.addEventListener('click', function () {
-        writeHint(false);
-        clearSessionHint();
+        clearAllAuthState();
         clearAvatar();
       });
     }
@@ -605,15 +693,26 @@
           writeSessionHint(authState.email, authState.isAdmin);
         }
         writeHint(true);
+        writeAuthSnapshot(authState.email, authState.name, authState.isAdmin);
       } else {
+        authState.offline = false;
         authState.email = '';
         authState.name = '';
         authState.isAdmin = false;
         authState.roleLoaded = false;
-        writeHint(false);
-        clearSessionHint();
+        clearAllAuthState();
       }
       syncUI();
+    });
+
+    window.addEventListener('collegedebt:netchange', function (e) {
+      var isNowOffline = Boolean(e && e.detail && e.detail.offline);
+      authState.offline = isNowOffline;
+      syncUI();
+      if (!isNowOffline) {
+        authState.roleLoaded = false;
+        checkEdgeIdentity();
+      }
     });
 
     window.addEventListener('keydown', function (e) {

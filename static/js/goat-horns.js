@@ -140,19 +140,32 @@
     readoutEl: document.getElementById('gh-trim-readout'),
     maxSeconds: appState.limits.hornMaxSeconds,
     maxBytes: appState.limits.hornMaxBytes,
+    mediaAlbum: 'College Debt SMP \u00b7 Goat Horns',
     forceMono: true,
     vbrQuality: 3.0,
     onChange: function (info) {
       updatePublishSummary(info);
       if (els.publishBtn) {
         els.publishBtn.disabled = !info.hasAudio || info.overLimit || appState.busy;
+        if (window.__cdNet) {
+          window.__cdNet.setOfflineDisabled(els.publishBtn, window.__cdNet.isOffline(), 'Reconnect to publish goat horns.');
+        }
       }
     }
   });
 
+  function syncMediaMeta() {
+    editor.setMetadata({
+      title: els.titleInput ? els.titleInput.value : '',
+      artist: appState.identity.name || 'College Debt SMP',
+      album: 'College Debt SMP \u00b7 Goat Horns'
+    });
+  }
+
   if (els.titleInput) {
     els.titleInput.addEventListener('input', function () {
       updatePublishSummary(editor.getInfo());
+      syncMediaMeta();
     });
   }
 
@@ -199,6 +212,7 @@
       if (els.titleInput) {
         els.titleInput.value = baseName.slice(0, 64);
       }
+      syncMediaMeta();
       updatePublishSummary(editor.getInfo());
       studio.showBanner(els.studioBanner, '', '');
       announce('Loaded ' + file.name + ' for editing.');
@@ -300,7 +314,12 @@
     } finally {
       appState.busy = false;
       var info = editor.getInfo();
-      if (els.publishBtn) els.publishBtn.disabled = !info.hasAudio || info.overLimit;
+      if (els.publishBtn) {
+        els.publishBtn.disabled = !info.hasAudio || info.overLimit;
+        if (window.__cdNet) {
+          window.__cdNet.setOfflineDisabled(els.publishBtn, window.__cdNet.isOffline(), 'Reconnect to publish goat horns.');
+        }
+      }
     }
   }
 
@@ -391,7 +410,13 @@
       audio.preload = 'none';
       audio.src = horn.audioUrl;
       audio.addEventListener('play', function () {
+        editor.stopPlayback();
         studio.resetInlineAudioPlayers(els.libraryGrid, audio);
+        studio.setSystemMediaMetadata({
+          title: horn.title,
+          artist: horn.submittedBy || 'College Debt SMP',
+          album: 'College Debt SMP \u00b7 Goat Horns'
+        });
       });
       card.appendChild(audio);
 
@@ -548,6 +573,10 @@
             });
             actions.appendChild(editBtn);
             actions.appendChild(delBtn);
+            if (window.__cdNet && window.__cdNet.isOffline()) {
+              window.__cdNet.setOfflineDisabled(editBtn, true, 'Reconnect to edit goat horns.');
+              window.__cdNet.setOfflineDisabled(delBtn, true, 'Reconnect to delete goat horns.');
+            }
           }
 
           card.appendChild(actions);
@@ -556,6 +585,21 @@
 
       els.libraryGrid.appendChild(card);
     });
+  }
+
+  function syncOfflineUI() {
+    var offline = Boolean(window.__cdNet && window.__cdNet.isOffline());
+    if (window.__cdNet) {
+      window.__cdNet.setOfflineDisabled(els.publishBtn, offline, 'Reconnect to publish goat horns.');
+      window.__cdNet.setOfflineDisabled(els.libraryRefresh, offline, 'Reconnect to refresh from GitHub.');
+    }
+    if (offline) {
+      studio.showBanner(els.studioBanner, 'warning', 'You are offline — local trimming & preview work, but publishing is disabled until reconnected.');
+      studio.showBanner(els.libraryBanner, 'warning', 'You are offline — showing cached goat horns in read-only mode.');
+    } else {
+      studio.hideBanner(els.studioBanner);
+      studio.hideBanner(els.libraryBanner);
+    }
   }
 
   async function loadHorns(refresh) {
@@ -570,8 +614,13 @@
       applyLimitsAndPack(data);
       appState.horns = Array.isArray(data.horns) ? data.horns : [];
       renderLibrary();
+      syncOfflineUI();
     } catch (err) {
-      studio.showBanner(els.libraryBanner, 'error', err.message || 'Failed to load server goat horns.');
+      if (window.__cdNet && window.__cdNet.isOffline()) {
+        syncOfflineUI();
+      } else {
+        studio.showBanner(els.libraryBanner, 'error', err.message || 'Failed to load server goat horns.');
+      }
     }
   }
 
@@ -587,10 +636,25 @@
     applyLimitsAndPack(cachedPack, { skipCacheWrite: true });
   }
 
+  window.addEventListener('collegedebt:netchange', function (e) {
+    syncOfflineUI();
+    renderLibrary();
+    if (!(e && e.detail && e.detail.offline)) {
+      loadHorns(false);
+    }
+  });
+
+  syncOfflineUI();
+
   (async function init() {
     var tasks = [studio.checkIdentity(els.sessionCallout, '/account/goat-horns/')];
     var authHint = '';
-    try { authHint = sessionStorage.getItem('collegedebt_auth_hint') || ''; } catch (e) {}
+    try {
+      authHint = sessionStorage.getItem('collegedebt_auth_hint') || '';
+      if (!authHint && localStorage.getItem('collegedebt_auth_snapshot')) {
+        authHint = '1';
+      }
+    } catch (e) {}
     if (authHint !== '0') {
       tasks.push(loadHorns(false));
     }
@@ -599,5 +663,6 @@
     if (appState.identity.authenticated && authHint === '0') {
       await loadHorns(false);
     }
+    syncOfflineUI();
   })();
 })();
