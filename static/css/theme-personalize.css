@@ -35,6 +35,7 @@
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
+  size-adjust: 97%;
 }
 
 @font-face {
@@ -43,6 +44,7 @@
   font-weight: 400 700;
   font-style: italic;
   font-display: swap;
+  size-adjust: 97%;
 }
 
 /* --- Default Brand Accent Tokens (Cyan) --- */
@@ -491,7 +493,7 @@ html[data-font="sans"] .galleria-body h2 {
 
 html[data-font="sans"] .site-header-nav .wp-block-navigation-item__label,
 html[data-font="sans"] .site-pwa-page-title {
-  font-size: 17px !important;
+  font-size: 18px !important;
   font-weight: 500 !important;
 }
 
@@ -561,7 +563,6 @@ html[data-font="serif"] .home-hero-title {
 
 html[data-font="serif"] .wiki-article-body,
 html[data-font="serif"] .entry-content {
-  font-size: 1.04rem;
   line-height: 1.75;
 }
 

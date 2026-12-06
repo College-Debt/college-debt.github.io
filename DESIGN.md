@@ -51,7 +51,7 @@ Declared in [`static/css/theme-personalize.css`](file:///Users/cherryquartzio/Re
 ## 2. Typography & Spacing
 
 ### A. Font Families
-1. **Minecraft (`'Minecraft', monospace`)** — `/assets/fonts/minecraft/Minecraft.otf` (`400`) & `/assets/fonts/minecraft/Minecraft-Bold.otf` (`700`), bundled from [`IdreesInc/Minecraft-Font`](https://github.com/IdreesInc/Minecraft-Font) (SIL OFL 1.1; see `/assets/fonts/minecraft/LICENSE`).
+1. **Minecraft (`'Minecraft', monospace`)** — `/assets/fonts/minecraft/Minecraft.otf` (`400`) & `/assets/fonts/minecraft/Minecraft-Bold.otf` (`700`), bundled from [`IdreesInc/Minecraft-Font`](https://github.com/IdreesInc/Minecraft-Font) (SIL OFL 1.1; see `/assets/fonts/minecraft/LICENSE`) with `size-adjust: 90%` in `@font-face` (`18 unitsPerEm`, matching the prior `0.700 em` cap height / `0.500 em` x-height and keeping `20px` nav/title pixels aligned to the `18px` grid).
    Used for primary page titles (`h1`, `h2`) and header navigation in `default` mode, and globally in `mojangles` mode. All page `h1` titles share a standardized scale token `--h1-font-size` (`--wp--preset--font-size--x-large`: `clamp(1.85rem, 1.85rem + ((1vw - 0.2rem) * 1.083), 2.5rem)`). Always disable smoothing to keep pixel edges sharp:
    ```css
    font-family: 'Minecraft', monospace !important;
@@ -60,9 +60,9 @@ Declared in [`static/css/theme-personalize.css`](file:///Users/cherryquartzio/Re
    font-smooth: never !important;
    text-rendering: geometricPrecision !important;
    ```
-2. **Inter (`'Inter', sans-serif`)** — `/assets/fonts/inter/Inter-VariableFont_slnt,wght.woff2` (300–900).
+2. **Inter (`'Inter', sans-serif`)** — `/assets/fonts/inter/Inter-VariableFont_slnt,wght.woff2` (300–900) with `size-adjust: 95%` in `@font-face` (`capHeight` `0.691 em`, `xHeight` `0.518 em`, scaled to match Minecraft `90%` and Noto Serif `97%`).
    Body copy, subheadings (`h3`–`h6`), controls, buttons, inputs, tables, search, popovers, and cards.
-3. **Noto Serif (`'Noto Serif', Georgia, serif`)** — `/assets/fonts/noto-serif/`.
+3. **Noto Serif (`'Noto Serif', Georgia, serif`)** — `/assets/fonts/noto-serif/` with `size-adjust: 97%` in `@font-face` (`capHeight` `0.693 em`, `xHeight` `0.520 em`, matching Inter `95%` within `<0.4%`).
    Long-form reading typography for `data-font="serif"`.
 4. **Cardo (`'Cardo', Georgia, serif`)** — `/assets/fonts/cardo/`.
    Used wherever `.has-heading-font-family` is explicitly set.

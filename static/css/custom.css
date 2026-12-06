@@ -300,6 +300,7 @@ body.has-search-open {
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  size-adjust: 90%;
 }
 
 @font-face {
@@ -308,6 +309,7 @@ body.has-search-open {
   font-weight: 700;
   font-style: normal;
   font-display: swap;
+  size-adjust: 90%;
 }
 
 @font-face {

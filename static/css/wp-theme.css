@@ -1891,6 +1891,7 @@ img.wp-smiley,
 			font-style: normal;
 			font-weight: 300 900;
 			font-display: fallback;
+			size-adjust: 95%;
 			src: url('/assets/fonts/inter/Inter-VariableFont_slnt,wght.woff2') format('woff2');
 			font-stretch: normal;
 		}
@@ -1924,6 +1925,7 @@ img.wp-smiley,
 			font-style: normal;
 			font-weight: 400;
 			font-display: fallback;
+			size-adjust: 90%;
 			src: url('/assets/fonts/minecraft/Minecraft.otf') format('opentype');
 		}
 
@@ -1932,6 +1934,7 @@ img.wp-smiley,
 			font-style: normal;
 			font-weight: 700;
 			font-display: fallback;
+			size-adjust: 90%;
 			src: url('/assets/fonts/minecraft/Minecraft-Bold.otf') format('opentype');
 		}
 
