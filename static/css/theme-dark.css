@@ -102,6 +102,12 @@
     color: var(--wp--preset--color--contrast) !important;
   }
 
+  :root:not([data-theme="light"]) .wiki-mobile-sidebar-toggle[aria-expanded="true"],
+  body.has-wiki-sidebar-open :root:not([data-theme="light"]) .wiki-mobile-sidebar-toggle,
+  :root:not([data-theme="light"]) .wp-block-navigation__responsive-container-open[aria-expanded="true"] {
+    color: var(--brand-teal) !important;
+  }
+
   :root:not([data-theme="light"]) .site-search-btn:focus-visible,
   :root:not([data-theme="light"]) .site-search-btn[aria-expanded="true"],
   :root:not([data-theme="light"]).has-search-open .site-search-btn {
@@ -134,7 +140,8 @@
     color: var(--wp--preset--color--contrast) !important;
   }
 
-  :root:not([data-theme="light"]) .site-search-btn-mobile-nav:focus-visible {
+  :root:not([data-theme="light"]) .site-search-btn-mobile-nav:focus-visible,
+  :root:not([data-theme="light"]) .site-search-btn-mobile-nav[aria-expanded="true"] {
     color: var(--brand-teal) !important;
     background: transparent !important;
   }
@@ -169,16 +176,16 @@
     :root:not([data-theme="light"]) .site-header-nav a:not(.is-current):hover,
     :root:not([data-theme="light"]) .site-header-nav a:not(.is-current):hover .wp-block-navigation-item__label,
     :root:not([data-theme="light"]) .site-header-nav .wp-block-navigation-item a:not(.is-current):hover,
-    :root:not([data-theme="light"]) .site-mobile-nav-links a:not(.is-current):hover {
+    :root:not([data-theme="light"]) .site-mobile-nav-links a:not(.is-current):hover,
+    :root:not([data-theme="light"]) .wiki-mobile-sidebar-toggle:not([aria-expanded="true"]):hover,
+    :root:not([data-theme="light"]) .wp-block-navigation__responsive-container-open:not([aria-expanded="true"]):hover,
+    :root:not([data-theme="light"]):not(.has-search-open) .site-search-btn:not([aria-expanded="true"]):hover,
+    :root:not([data-theme="light"]) .site-search-btn-mobile-nav:not([aria-expanded="true"]):hover,
+    :root:not([data-theme="light"]) .site-mobile-nav-close:hover {
       color: var(--wp--preset--color--contrast-2) !important;
       background: transparent !important;
     }
 
-    :root:not([data-theme="light"]) .wiki-mobile-sidebar-toggle:hover,
-    :root:not([data-theme="light"]) .wp-block-navigation__responsive-container-open:hover,
-    :root:not([data-theme="light"]) .site-search-btn:hover,
-    :root:not([data-theme="light"]) .site-search-btn-mobile-nav:hover,
-    :root:not([data-theme="light"]) .site-mobile-nav-close:hover,
     :root:not([data-theme="light"]) .site-footer-wrapper a:hover {
       color: var(--brand-teal) !important;
       background: transparent !important;
@@ -1042,6 +1049,12 @@
   color: var(--wp--preset--color--contrast) !important;
 }
 
+:root[data-theme="dark"] .wiki-mobile-sidebar-toggle[aria-expanded="true"],
+body.has-wiki-sidebar-open :root[data-theme="dark"] .wiki-mobile-sidebar-toggle,
+:root[data-theme="dark"] .wp-block-navigation__responsive-container-open[aria-expanded="true"] {
+  color: var(--brand-teal) !important;
+}
+
 :root[data-theme="dark"] .site-search-btn:focus-visible,
 :root[data-theme="dark"] .site-search-btn[aria-expanded="true"],
 :root[data-theme="dark"].has-search-open .site-search-btn {
@@ -1073,7 +1086,8 @@
   color: var(--wp--preset--color--contrast) !important;
 }
 
-:root[data-theme="dark"] .site-search-btn-mobile-nav:focus-visible {
+:root[data-theme="dark"] .site-search-btn-mobile-nav:focus-visible,
+:root[data-theme="dark"] .site-search-btn-mobile-nav[aria-expanded="true"] {
   color: var(--brand-teal) !important;
   background: transparent !important;
 }
@@ -1107,16 +1121,16 @@
   :root[data-theme="dark"] .site-header-nav a:not(.is-current):hover,
   :root[data-theme="dark"] .site-header-nav a:not(.is-current):hover .wp-block-navigation-item__label,
   :root[data-theme="dark"] .site-header-nav .wp-block-navigation-item a:not(.is-current):hover,
-  :root[data-theme="dark"] .site-mobile-nav-links a:not(.is-current):hover {
+  :root[data-theme="dark"] .site-mobile-nav-links a:not(.is-current):hover,
+  :root[data-theme="dark"] .wiki-mobile-sidebar-toggle:not([aria-expanded="true"]):hover,
+  :root[data-theme="dark"] .wp-block-navigation__responsive-container-open:not([aria-expanded="true"]):hover,
+  :root[data-theme="dark"]:not(.has-search-open) .site-search-btn:not([aria-expanded="true"]):hover,
+  :root[data-theme="dark"] .site-search-btn-mobile-nav:not([aria-expanded="true"]):hover,
+  :root[data-theme="dark"] .site-mobile-nav-close:hover {
     color: var(--wp--preset--color--contrast-2) !important;
     background: transparent !important;
   }
 
-  :root[data-theme="dark"] .wiki-mobile-sidebar-toggle:hover,
-  :root[data-theme="dark"] .wp-block-navigation__responsive-container-open:hover,
-  :root[data-theme="dark"] .site-search-btn:hover,
-  :root[data-theme="dark"] .site-search-btn-mobile-nav:hover,
-  :root[data-theme="dark"] .site-mobile-nav-close:hover,
   :root[data-theme="dark"] .site-footer-wrapper a:hover {
     color: var(--brand-teal) !important;
     background: transparent !important;

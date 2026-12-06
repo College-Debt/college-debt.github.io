@@ -32,9 +32,14 @@
   transition: color 0.15s ease;
 }
 
+.wiki-mobile-sidebar-toggle[aria-expanded="true"],
+body.has-wiki-sidebar-open .wiki-mobile-sidebar-toggle {
+  color: var(--brand-accent, #0e7490);
+}
+
 @media (hover: hover) {
-  .wiki-mobile-sidebar-toggle:hover {
-    color: var(--brand-accent, #0e7490);
+  .wiki-mobile-sidebar-toggle:not([aria-expanded="true"]):hover {
+    color: var(--wp--preset--color--contrast-2, #636363);
   }
 }
 
@@ -101,10 +106,10 @@ body.has-wiki-toc-open {
   width: 100%;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
   padding-top: 1rem;
-  padding-bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   box-sizing: border-box;
 }
 
@@ -1194,7 +1199,7 @@ i.fa-arrows-rotate {
     visibility: hidden;
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.25s;
     margin: 0;
-    padding: 1.25rem 1rem;
+    padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     box-sizing: border-box;
     display: block;
@@ -1276,7 +1281,7 @@ i.fa-arrows-rotate {
     visibility: hidden;
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.25s;
     margin: 0;
-    padding: 1rem 0.75rem;
+    padding: 1rem 0.75rem calc(1rem + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     box-sizing: border-box;
   }

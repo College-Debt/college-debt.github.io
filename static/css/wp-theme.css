@@ -1924,6 +1924,14 @@ img.wp-smiley,
 			font-style: normal;
 			font-weight: 400;
 			font-display: fallback;
-			src: url('/assets/fonts/MinecraftRegular-Bmg3.otf') format('opentype');
+			src: url('/assets/fonts/minecraft/Minecraft.otf') format('opentype');
+		}
+
+		@font-face {
+			font-family: Minecraft;
+			font-style: normal;
+			font-weight: 700;
+			font-display: fallback;
+			src: url('/assets/fonts/minecraft/Minecraft-Bold.otf') format('opentype');
 		}
 

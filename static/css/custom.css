@@ -157,16 +157,17 @@ header.wp-block-template-part {
   box-shadow: none !important;
 }
 
-.site-search-btn-mobile-nav:focus-visible {
+.site-search-btn-mobile-nav:focus-visible,
+.site-search-btn-mobile-nav[aria-expanded="true"] {
   background: transparent !important;
   color: var(--brand-accent, #0e7490) !important;
   text-decoration: none !important;
 }
 
 @media (hover: hover) {
-  .site-search-btn-mobile-nav:hover {
+  .site-search-btn-mobile-nav:not([aria-expanded="true"]):hover {
     background: transparent !important;
-    color: var(--brand-accent, #0e7490) !important;
+    color: var(--wp--preset--color--contrast-2, #636363) !important;
     text-decoration: none !important;
   }
 }
@@ -198,7 +199,7 @@ header.wp-block-template-part {
 @media (hover: hover) {
   .site-mobile-nav-close:hover {
     background: transparent !important;
-    color: var(--brand-accent, #0e7490) !important;
+    color: var(--wp--preset--color--contrast-2, #636363) !important;
     text-decoration: none !important;
   }
 }
@@ -208,7 +209,7 @@ header.wp-block-template-part {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-bottom: 8dvh;
+  padding-bottom: calc(8dvh + env(safe-area-inset-bottom, 0px));
 }
 
 .site-mobile-nav-links {
@@ -295,8 +296,16 @@ body.has-search-open {
 /* Custom Fonts & Heading Overrides */
 @font-face {
   font-family: 'Minecraft';
-  src: url('/assets/fonts/MinecraftRegular-Bmg3.otf') format('opentype');
-  font-weight: normal;
+  src: url('/assets/fonts/minecraft/Minecraft.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Minecraft';
+  src: url('/assets/fonts/minecraft/Minecraft-Bold.otf') format('opentype');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -538,6 +547,11 @@ footer.site-footer-wrapper,
 footer.site-footer-group {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
+}
+
+footer .site-footer-group,
+.site-footer-group {
+  padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 .home-posts-heading {
@@ -806,7 +820,7 @@ footer.site-footer-group {
 
 /* Consistent compact header height site-wide */
 .site-header-group {
-  padding-top: 10px !important;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important;
   padding-bottom: 10px !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -832,8 +846,8 @@ footer.site-footer-group {
   width: 100% !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  padding-left: 1.25rem !important;
-  padding-right: 1.25rem !important;
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px)) !important;
   box-sizing: border-box !important;
 }
 
@@ -1003,8 +1017,8 @@ html.has-search-open .site-search-btn {
 }
 
 @media (hover: hover) {
-  .site-search-btn:hover {
-    color: var(--brand-accent, #0e7490) !important;
+  html:not(.has-search-open) .site-search-btn:not([aria-expanded="true"]):hover {
+    color: var(--wp--preset--color--contrast-2, #636363) !important;
     background: transparent !important;
     text-decoration: none !important;
   }
@@ -1049,9 +1063,9 @@ html.has-search-open .site-search-btn {
   }
 
   @media (hover: hover) {
-    .site-search-btn:not(.site-search-btn-mobile-nav):hover {
+    html:not(.has-search-open) .site-search-btn:not(.site-search-btn-mobile-nav):not([aria-expanded="true"]):hover {
       background: transparent !important;
-      color: var(--brand-accent, #0e7490) !important;
+      color: var(--wp--preset--color--contrast-2, #636363) !important;
     }
   }
 
@@ -2061,7 +2075,7 @@ main#main-content:focus,
 
 .site-lightbox-dock {
   position: fixed;
-  bottom: 1.15rem;
+  bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
@@ -2265,27 +2279,31 @@ html[data-account="signed-in"][data-avatar="ready"] .site-account-btn .site-acco
 }
 
 .site-account-btn:focus-visible,
-.site-account-btn[aria-expanded="true"] {
+.site-account-btn[aria-expanded="true"],
+.site-account-btn-mobile-nav[aria-expanded="true"] {
   color: var(--brand-accent, #0e7490) !important;
   background: transparent !important;
   text-decoration: none !important;
 }
 
-html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"] .site-account-btn-photo {
+html[data-account="signed-in"] .site-account-btn.has-avatar[aria-expanded="true"] .site-account-btn-photo,
+html[data-account="signed-in"][data-avatar="ready"] .site-account-btn[aria-expanded="true"] .site-account-btn-photo,
+html[data-account="signed-in"] .site-account-btn-mobile-nav.has-avatar[aria-expanded="true"] .site-account-btn-photo {
   box-shadow: 0 0 0 2px var(--brand-accent, #0e7490);
 }
 
 @media (hover: hover) {
-  .site-account-btn:hover,
-  .site-account-btn-mobile-nav:hover {
-    color: var(--brand-accent, #0e7490) !important;
+  .site-account-btn:not([aria-expanded="true"]):hover,
+  .site-account-btn-mobile-nav:not([aria-expanded="true"]):hover {
+    color: var(--wp--preset--color--contrast-2, #636363) !important;
     background: transparent !important;
     text-decoration: none !important;
   }
 
-  html[data-account="signed-in"] .site-account-btn.has-avatar:hover .site-account-btn-photo,
-  html[data-account="signed-in"] .site-account-btn-mobile-nav.has-avatar:hover .site-account-btn-photo {
-    box-shadow: 0 0 0 2px var(--brand-accent, #0e7490);
+  html[data-account="signed-in"] .site-account-btn.has-avatar:not([aria-expanded="true"]):hover .site-account-btn-photo,
+  html[data-account="signed-in"][data-avatar="ready"] .site-account-btn:not([aria-expanded="true"]):hover .site-account-btn-photo,
+  html[data-account="signed-in"] .site-account-btn-mobile-nav.has-avatar:not([aria-expanded="true"]):hover .site-account-btn-photo {
+    box-shadow: 0 0 0 2px var(--wp--preset--color--contrast-2, #636363);
   }
 }
 
