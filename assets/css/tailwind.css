@@ -1,0 +1,57 @@
+/* Tailwind CSS v4 entrypoint (processed by Hugo Pipes css.TailwindCSS). */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "./hugo_stats.json";
+@source "./layouts";
+@source "./static/js";
+@source "./content";
+
+@import "./tokens.css";
+@import "./prose.css";
+@import "./components.css";
+@import "./chrome.css";
+@import "./wiki.css";
+@import "./account.css";
+
+/* Dark mode matches explicit data-theme="dark" OR OS dark when data-theme != "light" */
+@custom-variant dark {
+  &:where(html[data-theme="dark"], html[data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not([data-theme="light"]), html:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  /* Surface & Ink tokens mapped to runtime CSS variables (light + Onyx dark) */
+  --color-canvas: var(--wp--preset--color--base);
+  --color-surface: var(--wp--preset--color--base-2);
+  --color-ink: var(--wp--preset--color--contrast);
+  --color-muted: var(--wp--preset--color--contrast-2);
+  --color-rule: var(--wp--preset--color--contrast-3);
+  --color-border: var(--wp--preset--color--accent);
+  --color-parchment: var(--wp--preset--color--accent-2);
+
+  /* 12-Dye Brand Accent tokens (driven by html[data-accent]) */
+  --color-accent: var(--brand-accent);
+  --color-accent-hover: var(--brand-accent-hover);
+  --color-accent-muted: var(--brand-accent-muted);
+  --color-accent-contrast: var(--brand-accent-contrast);
+
+  /* Typography */
+  --font-mc: "Minecraft", monospace;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Noto Serif", Georgia, serif;
+  --font-cardo: "Cardo", Georgia, serif;
+
+  /* Radii & Shadows */
+  --radius-default: 8px;
+  --radius-popover: 12px;
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, var(--shadow-popover-opacity, 0.14));
+}

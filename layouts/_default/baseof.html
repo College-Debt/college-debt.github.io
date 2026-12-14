@@ -53,6 +53,127 @@
 			} catch (e) {}
 		})();
 	</script>
+	{{- if hugo.IsServer }}
+	<script>
+		(function () {
+			if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') return;
+			var devViewer = { email: 'zeroaf@collegedebt.app', name: 'Zeroaf (Local Dev)', isAdmin: true };
+			var devProfile = {
+				isBlocked: false,
+				javaName: 'Zeroaf',
+				javaUuid: '00000000-0000-0000-0000-000000000001',
+				bedrockGamertag: 'ZeroafBedrock',
+				bedrockXuid: '2533274790395904',
+				bedrockFloodgateUuid: '00000000-0000-0000-0009-000000000001'
+			};
+			try {
+				sessionStorage.setItem('collegedebt_auth_hint', '1');
+				sessionStorage.setItem('collegedebt_session_hint', JSON.stringify({ email: devViewer.email, isAdmin: true, ts: Date.now() }));
+				localStorage.setItem('collegedebt_auth_snapshot', JSON.stringify({ authenticated: true, email: devViewer.email, name: devViewer.name, isAdmin: true, ts: Date.now() }));
+				document.documentElement.setAttribute('data-account', 'signed-in');
+			} catch (e) {}
+
+			var jsonResponse = function (data, status) {
+				return new Response(JSON.stringify(data), {
+					status: status || 200,
+					headers: { 'Content-Type': 'application/json' }
+				});
+			};
+			var devPackStatus = {
+				limitBytes: 262144000,
+				releaseZipBytes: 4200000,
+				sourceAudioBytes: 4200000,
+				exceedsServerLimit: false,
+				downloadUrl: '#dev-audio-pack'
+			};
+			var sampleTexA = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="#0e7490"/><rect x="4" y="4" width="24" height="24" fill="#22d3ee" opacity="0.45"/><rect x="10" y="10" width="12" height="12" fill="#facc15"/></svg>');
+			var sampleTexB = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" fill="#2b3fa3"/><rect x="3" y="3" width="10" height="10" fill="#a855f7"/></svg>');
+
+			var origFetch = window.fetch.bind(window);
+			window.fetch = function (input, init) {
+				var rawUrl = (input && typeof input === 'object' && input.url) ? input.url : String(input || '');
+				var parsed;
+				try {
+					parsed = new URL(rawUrl, location.origin);
+				} catch (err) {
+					return origFetch(input, init);
+				}
+				if (parsed.origin !== location.origin) {
+					return origFetch(input, init);
+				}
+				var path = parsed.pathname;
+				if (path === '/cdn-cgi/access/get-identity') {
+					return Promise.resolve(jsonResponse({ name: devViewer.name, email: devViewer.email, sub: 'local-dev-preview' }));
+				}
+				if (path === '/api/session') {
+					return Promise.resolve(jsonResponse({ authenticated: true, viewer: devViewer }));
+				}
+				if (path === '/api/session/avatar') {
+					return Promise.resolve(jsonResponse({ error: 'No avatar in local preview' }, 404));
+				}
+				if (path === '/api/account/dashboard') {
+					return Promise.resolve(jsonResponse({
+						viewer: devViewer,
+						profile: devProfile,
+						paintings: { total: 2, yours: 1 },
+						musicDiscs: { total: 1, yours: 1 },
+						goatHorns: { total: 1, yours: 1 },
+						audioPack: devPackStatus
+					}));
+				}
+				if (path === '/api/profile') {
+					return Promise.resolve(jsonResponse({ viewer: devViewer, profile: devProfile }));
+				}
+				if (path === '/api/profile/admin') {
+					return Promise.resolve(jsonResponse({
+						accounts: [
+							Object.assign({ id: 1, email: devViewer.email, note: 'Local dev inspector' }, devProfile),
+							{
+								id: 2,
+								email: 'cherry@collegedebt.app',
+								note: 'Sample co-admin row',
+								javaName: 'CherryQuartzio',
+								javaUuid: '00000000-0000-0000-0000-000000000002',
+								bedrockGamertag: null,
+								bedrockXuid: null,
+								bedrockFloodgateUuid: null,
+								isBlocked: false
+							}
+						]
+					}));
+				}
+				if (path === '/api/paintings') {
+					return Promise.resolve(jsonResponse({
+						viewer: devViewer,
+						paintings: [
+							{ slug: 'local_sunrise', title: 'Local Sunrise', author: 'Zeroaf', width: 2, height: 2, textureUrl: sampleTexA, submittedBy: devViewer.email, canEdit: true },
+							{ slug: 'obsidian_tile', title: 'Obsidian Tile', author: 'CherryQuartzio', width: 1, height: 1, textureUrl: sampleTexB, submittedBy: 'cherry@collegedebt.app', canEdit: false }
+						]
+					}));
+				}
+				if (path === '/api/music-discs') {
+					return Promise.resolve(jsonResponse({
+						limits: { discMaxSeconds: 360, discMaxBytes: 10485760 },
+						packStatus: devPackStatus,
+						discs: [
+							{ slug: 'local_preview_disc', title: 'Local Preview Disc', artist: 'Zeroaf', durationSeconds: 95, audioBytes: 1240000, comparatorOutput: 7, discColor: 16565031, submittedBy: devViewer.email, canEdit: true, audioUrl: '' }
+						]
+					}));
+				}
+				if (path === '/api/goat-horns') {
+					return Promise.resolve(jsonResponse({
+						limits: { hornMaxSeconds: 10, hornMaxBytes: 524288 },
+						packStatus: devPackStatus,
+						horns: [
+							{ slug: 'local_preview_horn', title: 'Local Preview Horn', useDuration: 7, range: 64, durationSeconds: 3.2, audioBytes: 48000, submittedBy: devViewer.email, canEdit: true, audioUrl: '' }
+						]
+					}));
+				}
+				return origFetch(input, init);
+			};
+		})();
+	</script>
+	{{- end }}
 	<style>
 		img:is([sizes="auto" i], [sizes^="auto," i]) {
 			contain-intrinsic-size: 3000px 1500px
@@ -63,26 +184,11 @@
 	<link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="stylesheet" href="/css/all.min.css">
-	<link rel="stylesheet" href="/css/wp-theme.css">
-	<link rel="stylesheet" href="/css/custom.css">
+	{{- with resources.Get "css/tailwind.css" -}}
+		{{- $tw := . | css.TailwindCSS (dict "minify" hugo.IsProduction) -}}
+	<link rel="stylesheet" href="{{ $tw.RelPermalink }}">
+	{{- end }}
 	{{- $hasSidebar := or (eq .Section "wiki") (eq .Type "wiki") (in .RelPermalink "/wiki/") (eq .Section "account") -}}
-	{{ if $hasSidebar }}
-	<link rel="stylesheet" href="/css/wiki.css">
-	{{ end }}
-	{{ if eq .Section "account" }}
-	<link rel="stylesheet" href="/css/paintings.css">
-	<link rel="stylesheet" href="/css/profile-registration.css">
-	<link rel="stylesheet" href="/css/account-dashboard.css">
-	<link rel="stylesheet" href="/css/audio-studio.css">
-	{{ end }}
-	{{ if eq .Type "galleria" }}
-	<link rel="stylesheet" href="/css/galleria.css">
-	{{ end }}
-	{{ if eq .Type "status" }}
-	<link rel="stylesheet" href="/css/status.css">
-	{{ end }}
-	<link rel="stylesheet" href="/css/theme-dark.css">
-	<link rel="stylesheet" href="/css/theme-personalize.css">
 	<link rel="manifest" href="/manifest.webmanifest">
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-capable" content="yes">

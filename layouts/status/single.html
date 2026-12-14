@@ -1,32 +1,32 @@
 {{ define "main" }}
-<main id="main-content" tabindex="-1" class="status-main">
+<main id="main-content" tabindex="-1" class="min-h-[calc(100vh-83px)] mt-0 box-border [&_[hidden]]:!hidden">
   <div class="sr-only" id="status-live-announcer" aria-live="polite" aria-atomic="true"></div>
-  <div class="status-container">
-    <header class="status-page-header">
-      <div class="status-page-heading">
-        <h1 class="status-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
-        <p class="status-page-desc" id="status-page-desc" data-pagefind-body>{{ .Description }}</p>
+  <div class="mx-auto w-full max-w-[1120px] pt-6 pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] max-[600px]:px-4 max-[600px]:pt-5 max-[600px]:pb-12 box-border">
+    <header class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div class="min-w-0">
+        <h1 class="font-mc-crisp m-0 text-[length:var(--h1-font-size)] leading-[1.15] text-ink" data-pagefind-meta="title">{{ .Title }}</h1>
+        <p class="mt-2 mb-0 max-w-[68ch] text-base leading-[1.55] text-muted" id="status-page-desc" data-pagefind-body>{{ .Description }}</p>
       </div>
-      <div class="status-toolbar" data-pagefind-ignore>
-        <span class="status-updated-label" id="status-updated-label">Checking telemetry...</span>
-        <button type="button" class="status-btn" id="status-refresh-btn">Refresh</button>
+      <div class="flex flex-wrap items-center gap-3" data-pagefind-ignore>
+        <span class="text-[0.85rem] text-muted tabular-nums" id="status-updated-label">Checking telemetry...</span>
+        <button type="button" class="cd-btn shadow-none hover:shadow-none disabled:cursor-not-allowed disabled:opacity-55" id="status-refresh-btn">Refresh</button>
       </div>
     </header>
 
-    <div class="status-notices" id="status-notices" data-pagefind-ignore></div>
+    <div class="mb-5 flex flex-col gap-3 empty:hidden" id="status-notices" data-pagefind-ignore></div>
 
-    <section class="status-card status-overall-card" id="status-overall-card" aria-labelledby="status-overall-title" data-pagefind-ignore>
-      <div class="status-overall-main">
-        <span class="status-dot is-pending" id="status-overall-dot" aria-hidden="true"></span>
-        <div class="status-overall-copy">
-          <h2 class="status-overall-title" id="status-overall-title">Checking Service Status...</h2>
-          <p class="status-overall-sub" id="status-overall-sub">Connecting to College Debt SMP telemetry.</p>
+    <section class="mb-7 flex flex-row flex-wrap items-center justify-between gap-4 rounded-[var(--radius-default)] border border-border bg-surface px-5 py-[1.1rem] box-border" id="status-overall-card" aria-labelledby="status-overall-title" data-pagefind-ignore>
+      <div class="flex min-w-0 items-center gap-[0.85rem]">
+        <span class="status-dot is-pending size-3 shrink-0 rounded-full bg-muted" id="status-overall-dot" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-[0.15rem]">
+          <h2 class="status-overall-title m-0 text-[1.08rem] font-bold leading-[1.25] text-ink" id="status-overall-title">Checking Service Status...</h2>
+          <p class="m-0 text-[0.88rem] leading-[1.45] text-muted" id="status-overall-sub">Connecting to College Debt SMP telemetry.</p>
         </div>
       </div>
     </section>
 
-    <div class="status-groups" id="status-groups" data-pagefind-ignore>
-      <div class="status-card status-loading-card">Loading monitors from Uptime Kuma...</div>
+    <div class="flex flex-col gap-8" id="status-groups" data-pagefind-ignore>
+      <div class="flex flex-col rounded-[var(--radius-default)] border border-border bg-surface px-5 py-[1.1rem] text-[0.92rem] text-muted box-border">Loading monitors from Uptime Kuma...</div>
     </div>
   </div>
 </main>

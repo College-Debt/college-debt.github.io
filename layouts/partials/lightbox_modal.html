@@ -1,49 +1,49 @@
 <div class="site-lightbox" id="site-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image Preview">
-  <div class="site-lightbox-backdrop" id="site-lightbox-backdrop" aria-hidden="true"></div>
-  <button type="button" class="site-lightbox-close" id="site-lightbox-close" aria-label="Close image preview">
+  <div class="fixed inset-0 bg-[var(--backdrop-scrim)] backdrop-blur-md" id="site-lightbox-backdrop" aria-hidden="true"></div>
+  <button type="button" class="fixed top-4 right-5 z-[3] inline-flex size-10 cursor-pointer items-center justify-center border-none bg-transparent p-0 text-ink hover:text-accent focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2" id="site-lightbox-close" aria-label="Close image preview">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <line x1="18" y1="6" x2="6" y2="18"></line>
       <line x1="6" y1="6" x2="18" y2="18"></line>
     </svg>
   </button>
-  <div class="site-lightbox-stage" id="site-lightbox-stage">
-    <img class="site-lightbox-img" id="site-lightbox-img" alt="">
+  <div class="relative z-[1] box-border flex size-full items-center justify-center overflow-hidden p-5 pb-[84px] touch-none" id="site-lightbox-stage">
+    <img class="site-lightbox-img block select-none shadow-[0_12px_36px_rgba(0,0,0,0.22)] touch-none [-webkit-user-drag:none]" id="site-lightbox-img" alt="">
   </div>
-  <div class="site-lightbox-dock">
-    <div class="site-lightbox-info-popover" id="site-lightbox-info-popover" role="region" aria-label="Image description" hidden>
-      <p class="site-lightbox-info-text" id="site-lightbox-info-text"></p>
+  <div class="pointer-events-none fixed bottom-[calc(1.15rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[3] flex max-w-[calc(100vw-2*var(--popover-inset))] -translate-x-1/2 flex-col items-center gap-[10px]">
+    <div class="site-lightbox-info-popover pointer-events-auto box-border w-max max-w-[min(420px,calc(100vw-2*var(--popover-inset)))] rounded-[var(--radius-popover)] border border-border bg-surface px-[0.9rem] py-[0.65rem] shadow-[var(--shadow-popover)]" id="site-lightbox-info-popover" role="region" aria-label="Image description" hidden>
+      <p class="site-lightbox-info-text m-0 text-center text-[0.88rem] leading-[1.45] text-ink [overflow-wrap:anywhere]" id="site-lightbox-info-text"></p>
     </div>
-    <div class="site-lightbox-bar" id="site-lightbox-bar" role="toolbar" aria-label="Image preview controls">
-      <div class="site-lightbox-group">
-        <button type="button" class="site-lightbox-icon-btn" id="site-lightbox-prev" aria-label="Previous image">
+    <div class="relative pointer-events-auto inline-flex items-center gap-2 rounded-[var(--radius-popover)] border border-border bg-surface px-2 py-[0.3rem] shadow-[0_8px_24px_rgba(0,0,0,var(--shadow-popover-opacity,0.14))]" id="site-lightbox-bar" role="toolbar" aria-label="Image preview controls">
+      <div class="inline-flex items-center gap-[0.15rem]">
+        <button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2" id="site-lightbox-prev" aria-label="Previous image">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <button type="button" class="site-lightbox-icon-btn" id="site-lightbox-next" aria-label="Next image">
+        <button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2" id="site-lightbox-next" aria-label="Next image">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </button>
       </div>
-      <span class="site-lightbox-divider" aria-hidden="true"></span>
-      <div class="site-lightbox-group">
-        <button type="button" class="site-lightbox-icon-btn" id="site-lightbox-zoom-out" aria-label="Zoom out">
+      <span class="h-[18px] w-px bg-border" aria-hidden="true"></span>
+      <div class="inline-flex items-center gap-[0.15rem]">
+        <button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2" id="site-lightbox-zoom-out" aria-label="Zoom out">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
         </button>
-        <button type="button" class="site-lightbox-pct" id="site-lightbox-zoom-reset" aria-label="Reset zoom">100%</button>
-        <button type="button" class="site-lightbox-icon-btn" id="site-lightbox-zoom-in" aria-label="Zoom in">
+        <button type="button" class="inline-flex h-8 min-w-[3.1rem] cursor-pointer items-center justify-center border-none bg-transparent px-1 py-0 font-inherit text-[0.84rem] font-medium text-ink tabular-nums hover:text-accent focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2" id="site-lightbox-zoom-reset" aria-label="Reset zoom">100%</button>
+        <button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2" id="site-lightbox-zoom-in" aria-label="Zoom in">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
         </button>
       </div>
-      <span class="site-lightbox-divider" id="site-lightbox-info-divider" aria-hidden="true"></span>
-      <div class="site-lightbox-group" id="site-lightbox-info-group">
-        <button type="button" class="site-lightbox-icon-btn" id="site-lightbox-info" aria-label="Image description" aria-expanded="false" aria-controls="site-lightbox-info-popover">
+      <span class="h-[18px] w-px bg-border" id="site-lightbox-info-divider" aria-hidden="true"></span>
+      <div class="inline-flex items-center gap-[0.15rem]" id="site-lightbox-info-group">
+        <button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent aria-expanded:text-accent focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2" id="site-lightbox-info" aria-label="Image description" aria-expanded="false" aria-controls="site-lightbox-info-popover">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"></circle>
             <line x1="12" y1="16" x2="12" y2="12"></line>

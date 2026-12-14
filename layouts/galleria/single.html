@@ -1,14 +1,14 @@
 {{ define "main" }}
-<main id="main-content" tabindex="-1" class="galleria-main">
-  <div class="galleria-container">
-    <header class="galleria-page-header">
-      <h1 class="galleria-page-title has-minecraft-font-family" data-pagefind-meta="title">{{ .Title }}</h1>
+<main id="main-content" tabindex="-1" class="min-h-[calc(100vh-83px)] mt-0">
+  <div class="mx-auto w-full max-w-[1440px] px-5 pt-6 pb-14 max-[820px]:px-4 max-[820px]:pt-5 max-[820px]:pb-12 box-border">
+    <header class="mb-7">
+      <h1 class="font-mc-crisp m-0 text-[length:var(--h1-font-size)] leading-[1.15] text-ink" data-pagefind-meta="title">{{ .Title }}</h1>
       {{ with .Description }}
-        <p class="galleria-page-desc">{{ . }}</p>
+        <p class="mt-2 mb-0 max-w-[68ch] text-[1.02rem] leading-[1.55] text-muted">{{ . }}</p>
       {{ end }}
     </header>
 
-    <div class="galleria-body" id="galleria-body" data-pagefind-body>
+    <div class="galleria-body text-base leading-[1.7] text-ink" id="galleria-body" data-pagefind-body>
       {{ .Content }}
     </div>
   </div>
@@ -81,15 +81,16 @@
       var label = captionText || alt || 'Album photo';
 
       var figure = document.createElement('figure');
-      figure.className = 'galleria-card';
+      figure.className = 'm-0 flex flex-col overflow-hidden rounded-[var(--radius-default)] border border-border bg-surface transition-[border-color] duration-150 hover:border-accent has-[.galleria-card-btn:focus-visible]:outline-2 has-[.galleria-card-btn:focus-visible]:outline-accent has-[.galleria-card-btn:focus-visible]:outline-offset-2';
 
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'galleria-card-btn';
+      btn.className = 'galleria-card-btn m-0 flex h-full w-full cursor-zoom-in flex-col border-none bg-transparent p-0 text-left font-inherit text-inherit focus-visible:outline-none';
       btn.setAttribute('aria-label', 'Preview image: ' + label);
 
       var media = document.createElement('span');
-      media.className = 'galleria-card-media';
+      media.className = 'block aspect-video w-full overflow-hidden bg-canvas';
+      img.classList.add('block', 'h-full', 'w-full', 'rounded-none', 'object-cover');
       media.appendChild(img);
       btn.appendChild(media);
 
@@ -106,7 +107,7 @@
         if (!items.length) return;
         if (!activeGrid) {
           activeGrid = document.createElement('div');
-          activeGrid.className = 'galleria-grid';
+          activeGrid.className = 'my-4 mb-8 grid grid-cols-4 gap-4 max-[1100px]:grid-cols-3 max-[820px]:grid-cols-2 max-[820px]:gap-[0.85rem] max-[520px]:grid-cols-1 last:mb-0';
           root.insertBefore(activeGrid, el);
         }
         items.forEach(function (item) {

@@ -1,51 +1,51 @@
 <div class="site-account-modal" id="site-account-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Account">
   <div class="site-account-backdrop"></div>
   <div class="site-account-dialog" id="site-account-dialog">
-    <div class="site-account-state" id="site-account-signed-out">
-      <p class="site-account-desc is-compact">For members only, sign in with your College Debt Microsoft account to access My College Debt.</p>
-      <a class="site-account-btn-action site-account-btn-primary" id="site-account-signin-link" href="/api/login?next=%2F">Sign in with Microsoft</a>
+    <div id="site-account-signed-out">
+      <p class="m-0 mb-[0.85rem] text-[0.84rem] leading-[1.48] text-muted">For members only, sign in with your College Debt Microsoft account to access My College Debt.</p>
+      <a class="cd-btn-primary w-full px-[0.9rem] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2" id="site-account-signin-link" href="/api/login?next=%2F">Sign in with Microsoft</a>
     </div>
 
-    <div class="site-account-state" id="site-account-signed-in" hidden>
-      <div class="site-account-head">
-        <span class="site-account-avatar is-signed-in" aria-hidden="true">
-          <i class="fa-solid fa-user site-account-avatar-fallback" aria-hidden="true"></i>
-          <img class="site-account-avatar-photo" alt="" width="38" height="38" hidden decoding="async">
+    <div id="site-account-signed-in" hidden>
+      <div class="flex items-center gap-[0.7rem]">
+        <span class="site-account-avatar is-signed-in inline-flex size-[38px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-muted text-accent" aria-hidden="true">
+          <i class="fa-solid fa-user site-account-avatar-fallback text-base leading-none" aria-hidden="true"></i>
+          <img class="site-account-avatar-photo hidden size-full rounded-full object-cover" alt="" width="38" height="38" hidden decoding="async">
         </span>
-        <div class="site-account-head-text">
-          <div class="site-account-name-row">
-            <span class="site-account-name" id="site-account-name">Signed-in Member</span>
-            <span class="site-account-admin-badge" id="site-account-admin-badge" hidden>Admin</span>
-            <span class="site-account-offline-badge" id="site-account-offline-badge" hidden>Offline</span>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-[0.45rem]">
+            <span class="text-[0.94rem] font-semibold leading-[1.25] text-ink [overflow-wrap:anywhere]" id="site-account-name">Signed-in Member</span>
+            <span class="rounded-[5px] bg-accent-muted px-[0.45rem] py-[0.22rem] text-[0.7rem] font-semibold leading-none text-accent" id="site-account-admin-badge" hidden>Admin</span>
+            <span class="rounded-[5px] bg-[#b45309]/15 px-[0.45rem] py-[0.22rem] text-[0.7rem] font-semibold leading-none text-[#b45309] dark:bg-[#f59e0b]/16 dark:text-[#fbbf24]" id="site-account-offline-badge" hidden>Offline</span>
           </div>
-          <div class="site-account-email" id="site-account-email"></div>
+          <div class="mt-[0.16rem] text-[0.78rem] text-muted [overflow-wrap:anywhere]" id="site-account-email"></div>
         </div>
       </div>
 
-      <div class="site-account-divider"></div>
+      <div class="my-[var(--popover-inset)] h-px bg-border opacity-65"></div>
 
-      <div class="site-account-links">
-        <a class="site-account-link-item" id="site-account-dashboard-link" href="/account/">
-          <span class="site-account-link-main">
-            <i class="fa-solid fa-wrench site-account-link-icon" aria-hidden="true"></i>
+      <div class="flex flex-col gap-[0.2rem]">
+        <a class="site-account-link-item flex items-center justify-between gap-[0.65rem] rounded-[6px] border-none bg-transparent px-[0.65rem] py-[0.42rem] text-[0.92rem] font-normal leading-[1.35] text-ink no-underline transition-colors duration-150 hover:bg-black/4 dark:hover:bg-white/5 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 box-border" id="site-account-dashboard-link" href="/account/">
+          <span class="inline-flex min-w-0 items-center gap-[0.65rem]">
+            <i class="fa-solid fa-wrench site-account-link-icon inline-flex w-4 shrink-0 items-center justify-center text-center text-[0.88rem] leading-none text-muted" aria-hidden="true"></i>
             <span>My College Debt</span>
           </span>
         </a>
-        <a class="site-account-link-item" href="https://myaccount.microsoft.com/" target="_blank" rel="noopener noreferrer">
-          <span class="site-account-link-main">
-            <i class="fa-brands fa-microsoft site-account-link-icon" aria-hidden="true"></i>
+        <a class="site-account-link-item flex items-center justify-between gap-[0.65rem] rounded-[6px] border-none bg-transparent px-[0.65rem] py-[0.42rem] text-[0.92rem] font-normal leading-[1.35] text-ink no-underline transition-colors duration-150 hover:bg-black/4 dark:hover:bg-white/5 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 box-border" href="https://myaccount.microsoft.com/" target="_blank" rel="noopener noreferrer">
+          <span class="inline-flex min-w-0 items-center gap-[0.65rem]">
+            <i class="fa-brands fa-microsoft site-account-link-icon inline-flex w-4 shrink-0 items-center justify-center text-center text-[0.88rem] leading-none text-muted" aria-hidden="true"></i>
             <span>Manage Account</span>
           </span>
-          <span class="site-account-link-arrow" aria-hidden="true">&#8599;</span>
+          <span class="shrink-0 text-[0.95rem] leading-none text-muted" aria-hidden="true">&#8599;</span>
         </a>
       </div>
 
-      <div class="site-account-divider"></div>
+      <div class="my-[var(--popover-inset)] h-px bg-border opacity-65"></div>
 
-      <div class="site-account-links">
-        <a class="site-account-link-item site-account-signout-item" id="site-account-signout-link" href="/cdn-cgi/access/logout">
-          <span class="site-account-link-main">
-            <i class="fa-solid fa-right-from-bracket site-account-link-icon" aria-hidden="true"></i>
+      <div class="flex flex-col gap-[0.2rem]">
+        <a class="site-account-link-item flex items-center justify-between gap-[0.65rem] rounded-[6px] border-none bg-transparent px-[0.65rem] py-[0.42rem] text-[0.92rem] font-normal leading-[1.35] text-ink no-underline transition-colors duration-150 hover:bg-black/4 dark:hover:bg-white/5 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 box-border" id="site-account-signout-link" href="/cdn-cgi/access/logout">
+          <span class="inline-flex min-w-0 items-center gap-[0.65rem]">
+            <i class="fa-solid fa-right-from-bracket site-account-link-icon inline-flex w-4 shrink-0 items-center justify-center text-center text-[0.88rem] leading-none text-muted" aria-hidden="true"></i>
             <span>Sign out</span>
           </span>
         </a>

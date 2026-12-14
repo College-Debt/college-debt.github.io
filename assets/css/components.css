@@ -1,0 +1,258 @@
+/* ==========================================================================
+ * College Debt SMP — Reusable Tailwind Component Primitives (@layer components)
+ * Shared button specs, focus discipline, Minecraft font crispness, and prose.
+ * ========================================================================== */
+
+@layer components {
+  /* Sharp non-antialiased Minecraft display font (DESIGN.md §2A) */
+  .font-mc-crisp {
+    font-family: 'Minecraft', monospace;
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: unset;
+    font-smooth: never;
+    text-rendering: geometricPrecision;
+  }
+
+  /* Respect user data-font preset overrides when applied on html */
+  html[data-font="sans"] .font-mc-crisp {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-smooth: auto;
+    text-rendering: optimizeLegibility;
+  }
+  html[data-font="serif"] .font-mc-crisp {
+    font-family: 'Noto Serif', Georgia, 'Times New Roman', serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-smooth: auto;
+    text-rendering: optimizeLegibility;
+  }
+  html[data-font="mojangles"] body,
+  html[data-font="mojangles"] .font-sans,
+  html[data-font="mojangles"] .font-serif {
+    font-family: 'Minecraft', monospace;
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: unset;
+    font-smooth: never;
+    text-rendering: geometricPrecision;
+  }
+
+  /* Standard 40px Standalone Buttons (DESIGN.md §3A) */
+  .cd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    box-sizing: border-box;
+    border-radius: var(--radius-default, 8px);
+    border: 1px solid var(--wp--preset--color--accent);
+    background-color: var(--wp--preset--color--base-2);
+    color: var(--wp--preset--color--contrast);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--card-shadow);
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+  .cd-btn:hover {
+    border-color: var(--brand-accent);
+    color: var(--brand-accent);
+  }
+
+  .cd-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    box-sizing: border-box;
+    border-radius: var(--radius-default, 8px);
+    border: 1px solid var(--brand-accent);
+    background-color: var(--brand-accent);
+    color: var(--brand-accent-contrast);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .cd-btn-primary:hover {
+    background-color: var(--brand-accent-hover);
+    border-color: var(--brand-accent-hover);
+    color: var(--brand-accent-contrast);
+  }
+
+  .cd-btn-sharp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.45rem 1.1rem;
+    box-sizing: border-box;
+    border-radius: 0;
+    border: none;
+    background-color: var(--brand-accent);
+    color: var(--brand-accent-contrast);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--wp--preset--shadow--sharp);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .cd-btn-sharp:hover {
+    background-color: var(--brand-accent-hover);
+    color: var(--brand-accent-contrast);
+  }
+
+  /* Universal Keyboard Focus Discipline (AGENTS.md §6A) */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+  }
+  input[type="text"]:focus-visible,
+  input[type="search"]:focus-visible,
+  input[type="email"]:focus-visible,
+  input[type="url"]:focus-visible,
+  input[type="number"]:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--brand-accent);
+  }
+
+  /* Galleria Markdown Prose Headings & Intro Paragraphs */
+  .galleria-body h2 {
+    font-family: 'Minecraft', monospace;
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: unset;
+    font-smooth: never;
+    text-rendering: geometricPrecision;
+    font-size: 1.6rem;
+    margin: 2.25rem 0 0.75rem;
+    scroll-margin-top: 100px;
+    color: var(--wp--preset--color--contrast);
+  }
+  .galleria-body > h2:first-child {
+    margin-top: 0;
+  }
+  .galleria-body h3 {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 1.75rem 0 0.5rem;
+    scroll-margin-top: 100px;
+    color: var(--wp--preset--color--contrast);
+  }
+  .galleria-body > p {
+    max-width: 68ch;
+    margin: 0.5rem 0 1.25rem;
+    color: var(--wp--preset--color--contrast-2);
+  }
+  html[data-font="sans"] .galleria-body h2 {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 700;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-smooth: auto;
+    text-rendering: optimizeLegibility;
+  }
+  html[data-font="serif"] .galleria-body,
+  html[data-font="serif"] .galleria-body p,
+  html[data-font="serif"] .galleria-body h2,
+  html[data-font="serif"] .galleria-body h3 {
+    font-family: 'Noto Serif', Georgia, 'Times New Roman', serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-smooth: auto;
+    text-rendering: optimizeLegibility;
+  }
+  html[data-font="mojangles"] .galleria-body *:not(code):not(pre):not(i):not([class*="fa-"]) {
+    font-family: 'Minecraft', monospace;
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: unset;
+    font-smooth: never;
+    text-rendering: geometricPrecision;
+  }
+
+  /* Status Page Semantic State Helpers */
+  .status-overall-title {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    font-smooth: auto !important;
+    text-rendering: optimizeLegibility !important;
+  }
+  html[data-font="serif"] .status-overall-title {
+    font-family: 'Noto Serif', Georgia, 'Times New Roman', serif !important;
+  }
+  html[data-font="mojangles"] .status-overall-title,
+  html[data-font="mojangles"] .status-monitor-name {
+    font-family: 'Minecraft', monospace !important;
+    -webkit-font-smoothing: none !important;
+    -moz-osx-font-smoothing: unset !important;
+    font-smooth: never !important;
+    text-rendering: geometricPrecision !important;
+  }
+  .status-dot.is-up,
+  .status-tick.is-up { background: #16a34a; }
+  .status-dot.is-maint,
+  .status-tick.is-maint { background: #d97706; }
+  .status-dot.is-down,
+  .status-tick.is-down { background: #dc2626; }
+  .status-dot.is-pending,
+  .status-tick.is-pending { background: var(--wp--preset--color--contrast-2); }
+  .status-badge.is-up { background: rgba(22, 163, 74, 0.12); border-color: transparent; color: #15803d; }
+  .status-badge.is-maint,
+  .status-tag.is-maint,
+  .status-tag.is-maint .status-tag-value { background: rgba(217, 119, 6, 0.14); border-color: transparent; color: #b45309; font-weight: 600; }
+  .status-badge.is-down { background: rgba(220, 38, 38, 0.12); border-color: transparent; color: #b91c1c; }
+  .status-tag.is-accent,
+  .status-tag.is-accent .status-tag-value { background: var(--brand-accent-muted); border-color: transparent; color: var(--brand-accent); font-weight: 600; }
+  .status-banner.is-warning { border-color: #d97706; background: rgba(217, 119, 6, 0.1); }
+  .status-banner.is-error { border-color: #dc2626; background: rgba(220, 38, 38, 0.1); }
+  .status-banner.is-info { border-color: var(--brand-accent); background: var(--brand-accent-muted); }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .status-badge.is-up { color: #4ade80; }
+    html:not([data-theme="light"]) .status-badge.is-maint,
+    html:not([data-theme="light"]) .status-tag.is-maint,
+    html:not([data-theme="light"]) .status-tag.is-maint .status-tag-value { color: #fbbf24; }
+    html:not([data-theme="light"]) .status-badge.is-down { color: #f87171; }
+    html:not([data-theme="light"]) .status-dot.is-up,
+    html:not([data-theme="light"]) .status-tick.is-up { background: #22c55e; }
+    html:not([data-theme="light"]) .status-dot.is-maint,
+    html:not([data-theme="light"]) .status-tick.is-maint { background: #f59e0b; }
+    html:not([data-theme="light"]) .status-dot.is-down,
+    html:not([data-theme="light"]) .status-tick.is-down { background: #ef4444; }
+  }
+  html[data-theme="dark"] .status-badge.is-up { color: #4ade80; }
+  html[data-theme="dark"] .status-badge.is-maint,
+  html[data-theme="dark"] .status-tag.is-maint,
+  html[data-theme="dark"] .status-tag.is-maint .status-tag-value { color: #fbbf24; }
+  html[data-theme="dark"] .status-badge.is-down { color: #f87171; }
+  html[data-theme="dark"] .status-dot.is-up,
+  html[data-theme="dark"] .status-tick.is-up { background: #22c55e; }
+  html[data-theme="dark"] .status-dot.is-maint,
+  html[data-theme="dark"] .status-tick.is-maint { background: #f59e0b; }
+  html[data-theme="dark"] .status-dot.is-down,
+  html[data-theme="dark"] .status-tick.is-down { background: #ef4444; }
+}
