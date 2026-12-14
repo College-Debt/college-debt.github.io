@@ -15,3 +15,14 @@ title = 'College Debt'
 [markup.goldmark.parser.attribute]
   block = true
   title = true
+
+[build.buildStats]
+  enable = true
+
+[[build.cachebusters]]
+  source = 'assets/notwatching/hugo_stats\.json'
+  target = 'css'
+
+[[build.cachebusters]]
+  source = '(postcss|tailwind)\.config\.js'
+  target = 'css'

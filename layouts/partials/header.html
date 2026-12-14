@@ -12,14 +12,10 @@
 {{- else if eq .Kind "404" -}}
   {{- $pwaPageLabel = "Page Not Found" -}}
 {{- end -}}
-<div class="wp-block-group is-layout-flow wp-block-group-is-layout-flow site-header-wrapper" data-pagefind-ignore>
-  <header class="wp-block-template-part">
-    <div
-      class="wp-block-group alignwide has-background has-global-padding is-layout-constrained site-header-group wp-block-group-is-layout-constrained"
-      style="background-color:#f0efedc9;margin-top:0px;margin-bottom:0px;padding-top:20px;padding-right:var(--wp--preset--spacing--40);padding-bottom:20px;padding-left:var(--wp--preset--spacing--40)">
-      <div
-        class="wp-block-group alignwide is-content-justification-space-between is-layout-flex site-header-row wp-block-group-is-layout-flex"
-        style="padding-right:0;padding-left:0">
+<div class="site-header-wrapper" data-pagefind-ignore>
+  <header>
+    <div class="site-header-group">
+      <div class="site-header-row">
         <div class="site-header-left-group">
           {{ if or (eq .Section "wiki") (eq .Type "wiki") (in .RelPermalink "/wiki/") (eq .Section "account") }}
           <button type="button" class="wiki-mobile-sidebar-toggle" aria-label="{{ if eq .Section "account" }}Toggle My College Debt Navigation{{ else }}Toggle Wiki Navigation{{ end }}" aria-expanded="false">
@@ -40,14 +36,11 @@
           <div class="wp-block-site-logo"><a href="/" class="custom-logo-link" rel="home"><img width="180" height="38"
                 src="/assets/images/collegedebt.svg" class="custom-logo"
                 alt="College Debt SMP" decoding="sync"></a></div>
-          <span class="site-pwa-page-title has-minecraft-font-family">{{ $pwaPageLabel }}</span>
+          <span class="site-pwa-page-title font-mc-crisp">{{ $pwaPageLabel }}</span>
         </div>
 
-        <div
-          class="wp-block-group is-content-justification-left is-layout-flex site-header-nav-wrapper wp-block-group-is-layout-flex">
-          <nav style="font-size: 20px;"
-            class="is-responsive items-justified-right wp-block-navigation has-minecraft-font-family is-horizontal is-content-justification-right is-layout-flex site-header-nav wp-block-navigation-is-layout-flex"
-            aria-label="Header Navigation">
+        <div class="site-header-nav-wrapper">
+          <nav class="site-header-nav font-mc-crisp" aria-label="Header Navigation">
             <button type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-mobile-nav-modal" aria-label="Open menu"
               class="wp-block-navigation__responsive-container-open">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -56,37 +49,14 @@
                 <line x1="3" y1="18" x2="21" y2="18"></line>
               </svg>
             </button>
-            <div
-              class="wp-block-navigation__responsive-container has-text-color has-base-2-color has-background has-contrast-background-color">
-              <div class="wp-block-navigation__responsive-close">
-                <div class="wp-block-navigation__responsive-dialog">
-                  <div class="wp-block-navigation__responsive-container-content">
-                    <ul style="font-size:clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
-                      class="wp-block-navigation__container is-responsive items-justified-right wp-block-navigation has-minecraft-font-family">
-                      <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
-                        class=" wp-block-navigation-item wp-block-navigation-link"><a
-                          class="wp-block-navigation-item__content{{ if $isHome }} is-current{{ end }}"{{ if $isHome }} aria-current="page"{{ end }} href="/"><span
-                            class="wp-block-navigation-item__label">Home</span></a></li>
-                      <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
-                        class=" wp-block-navigation-item is-style-default wp-block-navigation-link"><a
-                          class="wp-block-navigation-item__content{{ if $isWiki }} is-current{{ end }}"{{ if $isWiki }} aria-current="page"{{ end }} href="/wiki/"><span
-                            class="wp-block-navigation-item__label">Wiki</span></a></li>
-                      <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
-                        class=" wp-block-navigation-item is-style-default wp-block-navigation-link"><a
-                          class="wp-block-navigation-item__content{{ if $isGalleria }} is-current{{ end }}"{{ if $isGalleria }} aria-current="page"{{ end }} href="/galleria/"><span
-                            class="wp-block-navigation-item__label">Galleria</span></a></li>
-                      <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
-                        class=" wp-block-navigation-item is-style-default wp-block-navigation-link"><a
-                          class="wp-block-navigation-item__content{{ if $isStatus }} is-current{{ end }}"{{ if $isStatus }} aria-current="page"{{ end }} href="/status/"><span
-                            class="wp-block-navigation-item__label">Status</span></a></li>
-                      <li style="font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.542), 1.2rem);"
-                        class=" wp-block-navigation-item wp-block-navigation-link"><a
-                          class="wp-block-navigation-item__content{{ if $isAbout }} is-current{{ end }}"{{ if $isAbout }} aria-current="page"{{ end }} href="/about/"><span
-                            class="wp-block-navigation-item__label">About</span></a></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
+            <div class="wp-block-navigation__responsive-container">
+              <ul class="wp-block-navigation__container font-mc-crisp">
+                <li><a{{ if $isHome }} class="is-current" aria-current="page"{{ end }} href="/">Home</a></li>
+                <li><a{{ if $isWiki }} class="is-current" aria-current="page"{{ end }} href="/wiki/">Wiki</a></li>
+                <li><a{{ if $isGalleria }} class="is-current" aria-current="page"{{ end }} href="/galleria/">Galleria</a></li>
+                <li><a{{ if $isStatus }} class="is-current" aria-current="page"{{ end }} href="/status/">Status</a></li>
+                <li><a{{ if $isAbout }} class="is-current" aria-current="page"{{ end }} href="/about/">About</a></li>
+              </ul>
             </div>
           </nav>
           <div class="site-header-actions">
@@ -166,7 +136,7 @@
   </div>
   <div class="site-mobile-nav-center">
     <nav aria-label="Mobile Navigation">
-      <ul class="site-mobile-nav-links has-minecraft-font-family">
+      <ul class="site-mobile-nav-links font-mc-crisp">
         <li><a{{ if $isHome }} class="is-current" aria-current="page"{{ end }} href="/">Home</a></li>
         <li><a{{ if $isWiki }} class="is-current" aria-current="page"{{ end }} href="/wiki/">Wiki</a></li>
         <li><a{{ if $isGalleria }} class="is-current" aria-current="page"{{ end }} href="/galleria/">Galleria</a></li>
@@ -244,4 +214,3 @@
     } catch (e) {}
   })();
 </script>
-

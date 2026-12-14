@@ -1,10 +1,10 @@
 {{ define "main" }}
-<main id="main-content" tabindex="-1" class="error-404-main" data-pagefind-ignore>
-  <div class="error-404-container">
-    <h1 class="error-404-title has-minecraft-font-family">You're Offline</h1>
-    <p class="error-404-desc">This page hasn't been cached on your device yet. Reconnect to load new pages, or open a section you visited earlier.</p>
-    <div class="error-404-actions">
-      <button type="button" class="wp-block-button__link home-wiki-button offline-retry-btn" id="cd-offline-retry">Try again</button>
+<main id="main-content" tabindex="-1" class="flex items-center justify-center px-5 py-[clamp(3rem,8vh,5.5rem)] box-border" data-pagefind-ignore>
+  <div class="w-full max-w-[540px] text-center">
+    <h1 class="font-mc-crisp m-0 mb-[0.85rem] text-[length:var(--h1-font-size)] leading-[1.15] tracking-[1px] text-ink">You're Offline</h1>
+    <p class="mx-auto mt-0 mb-8 max-w-[46ch] text-base leading-[1.7] text-muted">This page hasn't been cached on your device yet. Reconnect to load new pages, or open a section you visited earlier.</p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <button type="button" class="cd-btn-sharp text-[1.05rem] focus-visible:outline-offset-[3px]" id="cd-offline-retry">Try again</button>
     </div>
   </div>
 </main>

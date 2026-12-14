@@ -1,38 +1,33 @@
 {{ define "main" }}
 <main id="main-content" tabindex="-1">
-<div class="wp-block-group alignfull has-global-padding is-layout-constrained home-hero-section">
-	<div class="wp-block-group alignwide is-layout-flow">
-		<h1 class="wp-block-heading has-text-align-center has-x-large-font-size home-hero-title">The College Debt SMP</h1>
-		<p class="has-text-align-center" style="margin: 20px 0 0 0;">Now with tort</p>
-	</div>
-	<figure class="wp-block-image alignwide size-full home-hero-image"><img src="/assets/images/tort.jpg" alt="tort" class="wp-image-102"></figure>
-</div>
+  <section class="w-full px-[var(--wp--preset--spacing--40)] py-[60px] box-border">
+    <div class="mx-auto max-w-[1280px]">
+      <h1 class="home-hero-title font-mc-crisp m-0 text-center text-[length:var(--h1-font-size)] font-normal tracking-[2px] text-ink">The College Debt SMP</h1>
+      <p class="mt-5 mb-0 text-center text-ink">Now with tort</p>
+    </div>
+    <figure class="home-hero-image mx-auto mt-[60px] mb-0 max-w-[1280px]">
+      <img src="/assets/images/tort.jpg" alt="tort" class="block h-auto w-full rounded-[var(--radius-default)]">
+    </figure>
+  </section>
 
-<div class="wp-block-group alignwide has-global-padding is-layout-constrained home-callout-wrapper">
-	<div class="wp-block-group alignwide has-background has-global-padding is-layout-constrained home-callout-box">
-		<h2 class="wp-block-heading has-text-align-center is-style-default has-base-2-color has-text-color has-link-color home-callout-heading">Not sure where to go to?</h2>
-		<div class="wp-block-group is-vertical is-content-justification-center is-layout-flex" style="gap: 1.2rem;">
-			<p class="has-text-align-center has-base-2-color has-text-color has-link-color" style="margin:0;">
-				If you're a visitor, head to the About page to learn more about us.</p>
-			<p class="has-text-align-center has-base-2-color has-text-color has-link-color" style="margin:0;">
-				For members, jump to the wiki to get started!</p>
-			<div class="wp-block-buttons is-layout-flex is-content-justification-center" style="margin-top: 0.5rem;">
-				<div class="wp-block-button has-custom-font-size is-style-fill has-medium-font-size"><a
-						class="wp-block-button__link has-contrast-color has-base-2-background-color has-text-color has-background has-link-color home-wiki-button"
-						href="/wiki/">Or click here for the wiki</a></div>
-			</div>
-		</div>
-	</div>
-</div>
+  <section class="w-full px-[var(--wp--preset--spacing--40)] box-border">
+    <div class="home-callout-box mx-auto w-full max-w-[1280px] rounded-[var(--radius-default)] bg-[image:var(--brand-accent-gradient)] px-[var(--wp--preset--spacing--40)] py-[60px] text-center text-white box-border">
+      <h2 class="font-mc-crisp mt-0 mb-5 text-center text-[length:var(--wp--preset--font-size--large)] font-normal leading-none text-white">Not sure where to go to?</h2>
+      <div class="flex flex-col items-center justify-center gap-[1.2rem]">
+        <p class="m-0 text-center text-white">If you're a visitor, head to the About page to learn more about us.</p>
+        <p class="m-0 text-center text-white">For members, jump to the wiki to get started!</p>
+        <div class="mt-2 flex w-full items-center justify-center">
+          <a class="cd-btn-sharp bg-white text-[#111111] hover:bg-white hover:text-accent focus-visible:bg-white focus-visible:text-accent text-[length:var(--wp--preset--font-size--medium)]" href="/wiki/">Or click here for the wiki</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<div class="wp-block-group alignfull has-global-padding is-layout-constrained home-posts-section">
-	<h2 class="wp-block-heading alignwide has-minecraft-font-family has-x-large-font-size home-posts-heading">Posts</h2>
-	<div class="wp-block-group alignwide has-global-padding is-layout-constrained">
-		<div class="wp-block-query alignwide is-layout-flow">
-			{{ partial "post_list.html" (where site.RegularPages "Section" "posts") }}
-		</div>
-	</div>
-</div>
+  <section class="w-full px-[var(--wp--preset--spacing--40)] py-[60px] box-border">
+    <h2 class="font-mc-crisp mx-auto mt-0 mb-[var(--wp--preset--spacing--10)] max-w-[1280px] text-[length:var(--h1-font-size)] font-medium leading-none text-ink">Posts</h2>
+    <div class="mx-auto max-w-[1280px]">
+      {{ partial "post_list.html" (where site.RegularPages "Section" "posts") }}
+    </div>
+  </section>
 </main>
 {{ end }}
-

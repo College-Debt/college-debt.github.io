@@ -99,6 +99,8 @@ college-debt.github.io/
 
 ## 6. Accessibility & Content Authoring Standards
 
+Baseline WCAG 2.2 AA and UI accessibility checks are formalized in the global `web-accessibility` skill (`~/Repos/home/skills/web-accessibility/SKILL.md`). The repo-specific invariants below extend and take precedence over generic examples in that skill:
+
 ### A. Landmarks, Keyboard Focus & Shared Dialog Helper
 - **Single Landmarks**: Every layout wraps primary content in `<main id="main-content" tabindex="-1">`, preceded by `.skip-link` in `baseof.html`, and renders one `<footer>` in `footer.html` on non-sidebar pages (omitted on sidebar layouts `/wiki/` and `/account/`, and on `/offline/` and `/status/`).
 - **Shared Helper (`window.__cdA11y`)**: Defined in [`static/js/nav.js`](file:///Users/cherryquartzio/Repos/college-debt.github.io/static/js/nav.js) and consumed by `search.js`, `personalize.js`, `account.js`, `lightbox.js`, and `wiki.js` for `trapTab()`, `setBackgroundInert()`, and focus restoration on close.

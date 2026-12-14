@@ -93,11 +93,11 @@
 
   function createBanner(kind, title, text) {
     var box = document.createElement('div');
-    box.className = 'status-banner' + (kind ? ' is-' + kind : '');
+    box.className = 'status-banner rounded-[var(--radius-default)] border border-border bg-surface px-4 py-[0.8rem] text-[0.9rem] leading-[1.48] text-ink' + (kind ? ' is-' + kind : '');
     box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
     if (title) {
       var strong = document.createElement('strong');
-      strong.className = 'status-banner-title';
+      strong.className = 'mb-[0.15rem] block font-semibold';
       strong.textContent = title;
       box.appendChild(strong);
     }
@@ -189,7 +189,7 @@
     }
 
     if (overallDotEl) {
-      overallDotEl.className = 'status-dot ' + dotClass;
+      overallDotEl.className = 'status-dot size-3 shrink-0 rounded-full bg-muted ' + dotClass;
     }
     if (overallTitleEl) {
       overallTitleEl.textContent = headline;
@@ -201,17 +201,17 @@
 
   function buildMonitorCard(m) {
     var card = document.createElement('article');
-    card.className = 'status-card status-monitor-card';
+    card.className = 'flex flex-col gap-3 rounded-[var(--radius-default)] border border-border bg-surface px-5 py-[1.1rem] box-border';
 
     var head = document.createElement('div');
-    head.className = 'status-monitor-head';
+    head.className = 'flex flex-wrap items-center justify-between gap-3';
 
     var nameEl = document.createElement('h3');
-    nameEl.className = 'status-monitor-name';
+    nameEl.className = 'status-monitor-name m-0 font-inherit text-[1.05rem] font-bold leading-[1.3] text-ink';
     nameEl.textContent = m.name || 'Service';
 
     var badge = document.createElement('span');
-    badge.className = 'status-badge ' + statusClass(m.status);
+    badge.className = 'status-badge inline-flex items-center rounded-[6px] border border-border bg-canvas px-[0.55rem] py-[0.18rem] text-[0.75rem] font-semibold leading-[1.3] text-muted ' + statusClass(m.status);
     badge.textContent = statusLabel(m.status);
 
     head.appendChild(nameEl);
@@ -220,7 +220,7 @@
 
     if (Array.isArray(m.tags) && m.tags.length > 0) {
       var tagsWrap = document.createElement('div');
-      tagsWrap.className = 'status-tags';
+      tagsWrap.className = 'flex flex-wrap gap-[0.4rem]';
       m.tags.forEach(function (t) {
         if (!t || (!t.name && !t.value)) return;
         var chip = document.createElement('span');
@@ -232,7 +232,7 @@
         } else if (lowerName === 'players') {
           modClass = ' is-accent';
         }
-        chip.className = 'status-tag' + modClass;
+        chip.className = 'status-tag inline-flex items-center gap-[0.3rem] rounded-[6px] border border-border bg-canvas px-[0.52rem] py-[0.18rem] text-[0.76rem] leading-[1.3] text-muted' + modClass;
 
         if (t.name) {
           var keySpan = document.createElement('span');
@@ -241,7 +241,7 @@
         }
         if (t.value) {
           var valSpan = document.createElement('span');
-          valSpan.className = 'status-tag-value';
+          valSpan.className = 'status-tag-value font-medium text-ink tabular-nums';
           valSpan.textContent = t.value;
           chip.appendChild(valSpan);
         }
@@ -251,10 +251,10 @@
     }
 
     var hbWrap = document.createElement('div');
-    hbWrap.className = 'status-hb-wrap';
+    hbWrap.className = 'mt-auto flex flex-col gap-[0.45rem]';
 
     var bar = document.createElement('div');
-    bar.className = 'status-hb-bar';
+    bar.className = 'grid h-6 grid-cols-50 items-stretch gap-[3px] max-[600px]:h-[22px] max-[600px]:gap-[2px]';
     bar.setAttribute('role', 'group');
     bar.setAttribute('aria-label', (m.name || 'Service') + ' recent heartbeat history');
 
@@ -263,7 +263,7 @@
 
     for (var i = 0; i < padCount; i++) {
       var emptyTick = document.createElement('span');
-      emptyTick.className = 'status-tick is-empty';
+      emptyTick.className = 'status-tick m-0 h-full min-w-0 appearance-none rounded-[3px] border-none bg-border p-0 opacity-40';
       emptyTick.setAttribute('aria-hidden', 'true');
       bar.appendChild(emptyTick);
     }
@@ -272,13 +272,13 @@
     var defaultDetail = latestHb ? 'Latest: ' + formatTickDetail(latestHb) : 'No check history yet';
 
     var meta = document.createElement('div');
-    meta.className = 'status-hb-meta';
+    meta.className = 'flex flex-wrap items-baseline justify-between gap-3 text-[0.78rem] text-muted tabular-nums';
     var detailEl = document.createElement('span');
-    detailEl.className = 'status-hb-detail';
+    detailEl.className = 'min-w-0 truncate';
     detailEl.textContent = defaultDetail;
 
     var summaryEl = document.createElement('span');
-    summaryEl.className = 'status-hb-summary';
+    summaryEl.className = 'whitespace-nowrap font-medium text-ink';
     var summaryParts = [formatUptime(m.uptime24h)];
     if (typeof m.pingMs === 'number') {
       summaryParts.push(m.pingMs + ' ms');
@@ -291,7 +291,7 @@
     ticks.forEach(function (hb) {
       var tickBtn = document.createElement('button');
       tickBtn.type = 'button';
-      tickBtn.className = 'status-tick ' + statusClass(hb.status);
+      tickBtn.className = 'status-tick m-0 h-full min-w-0 cursor-pointer appearance-none rounded-[3px] border-none bg-border p-0 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[1px] ' + statusClass(hb.status);
       var label = formatTickDetail(hb);
       tickBtn.setAttribute('aria-label', label);
       tickBtn.setAttribute('title', label);
@@ -324,7 +324,7 @@
 
     if (!data || !Array.isArray(data.groups) || data.groups.length === 0) {
       var emptyCard = document.createElement('div');
-      emptyCard.className = 'status-card status-loading-card';
+      emptyCard.className = 'flex flex-col rounded-[var(--radius-default)] border border-border bg-surface px-5 py-[1.1rem] text-[0.92rem] text-muted box-border';
       emptyCard.textContent = 'No monitor data is currently available.';
       groupsEl.appendChild(emptyCard);
       return;
@@ -333,18 +333,18 @@
     data.groups.forEach(function (group) {
       if (!group) return;
       var section = document.createElement('section');
-      section.className = 'status-group';
+      section.className = 'flex flex-col gap-[0.9rem]';
       var headingId = 'status-group-' + String(group.id || group.name || 'section').replace(/[^a-zA-Z0-9_-]/g, '-');
       section.setAttribute('aria-labelledby', headingId);
 
       var heading = document.createElement('h2');
-      heading.className = 'status-group-title has-minecraft-font-family';
+      heading.className = 'font-mc-crisp m-0 border-b border-border pb-[0.45rem] text-[1.45rem] leading-[1.2] text-ink';
       heading.id = headingId;
       heading.textContent = group.name || 'Services';
       section.appendChild(heading);
 
       var grid = document.createElement('div');
-      grid.className = 'status-grid';
+      grid.className = 'grid grid-cols-2 items-stretch gap-5 max-[860px]:grid-cols-1';
       if (Array.isArray(group.monitors)) {
         group.monitors.forEach(function (m) {
           grid.appendChild(buildMonitorCard(m));

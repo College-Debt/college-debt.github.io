@@ -1,0 +1,309 @@
+/* ==========================================================================
+ * College Debt SMP — Base Document Canvas, Editorial Prose & Shared Pager
+ * Replaces wp-theme.css & custom.css base/prose/pager rules.
+ * ========================================================================== */
+
+@layer base {
+  html,
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--wp--preset--color--base);
+    color: var(--wp--preset--color--contrast);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--brand-accent-muted);
+  }
+
+  .wp-site-blocks {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main,
+  .wp-site-blocks > main {
+    min-height: calc(100vh - 83px);
+    box-sizing: border-box;
+  }
+
+  h1,
+  h2 {
+    font-family: 'Minecraft', monospace;
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: unset;
+    font-smooth: never;
+    text-rendering: geometricPrecision;
+  }
+
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  figure {
+    margin: 1.5em 0;
+  }
+
+  figure img,
+  figure iframe {
+    border-radius: var(--radius-default, 8px);
+    max-width: 100%;
+    height: auto;
+  }
+
+  figure iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+
+  figcaption {
+    font-size: 0.8rem;
+    color: var(--wp--preset--color--contrast-2);
+    margin-top: 0.5em;
+  }
+}
+
+@layer components {
+  .has-minecraft-font-family,
+  .has-minecraft-font-family * {
+    font-family: 'Minecraft', monospace;
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: unset;
+    font-smooth: never;
+    text-rendering: geometricPrecision;
+  }
+
+  .has-heading-font-family,
+  .has-heading-font-family * {
+    font-family: 'Cardo', Georgia, serif;
+  }
+
+  /* Editorial & Post Prose (.entry-content) */
+  .entry-content {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--wp--preset--color--contrast);
+  }
+  .entry-content > :where(:not(.alignleft):not(.alignright):not(.alignwide):not(.alignfull)) {
+    max-width: 800px;
+    margin-inline: auto;
+  }
+  .entry-content > .alignwide {
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+  .entry-content > .alignfull {
+    max-width: none;
+  }
+  .entry-content > *:first-child { margin-top: 0; }
+  .entry-content p { margin-top: 0.75rem; margin-bottom: 1rem; }
+  .entry-content p > img { display: inline-block; }
+  .entry-content ul,
+  .entry-content ol { margin-top: 0.5rem; margin-bottom: 1.25rem; padding-left: 1.5rem; }
+  .entry-content ul { list-style-type: disc; }
+  .entry-content ol { list-style-type: decimal; }
+  .entry-content li { margin-bottom: 0.35rem; }
+  .entry-content a {
+    color: var(--brand-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .entry-content a:hover,
+  .entry-content a:focus-visible {
+    color: var(--brand-accent-hover);
+  }
+  .entry-content blockquote {
+    border-left: 3px solid var(--brand-accent);
+    margin: 1.25rem 0;
+    padding: 0.25rem 0 0.25rem 1rem;
+    color: var(--wp--preset--color--contrast-2);
+  }
+  .entry-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--code-inline-bg);
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  .entry-content pre {
+    background: #22252a;
+    color: #f8f8f2;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 1.25rem 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .entry-content pre {
+      background: var(--code-bg, #16181d);
+      border: 1px solid var(--wp--preset--color--accent);
+    }
+  }
+  html[data-theme="dark"] .entry-content pre {
+    background: var(--code-bg, #16181d);
+    border: 1px solid var(--wp--preset--color--accent);
+  }
+  .entry-content pre code {
+    background: transparent;
+    padding: 0;
+    color: inherit;
+  }
+  .entry-content kbd {
+    display: inline-block;
+    padding: 0.15rem 0.45rem;
+    font-family: inherit;
+    font-size: 0.85em;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--wp--preset--color--contrast);
+    background-color: var(--wp--preset--color--base-2);
+    border: 1px solid var(--wp--preset--color--contrast-3);
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    margin: 0 0.2rem;
+  }
+  .entry-content figcaption {
+    font-size: 0.85rem;
+    color: var(--wp--preset--color--contrast-2);
+    text-align: center;
+    margin-top: 0.45rem;
+  }
+  .entry-content h1 { margin-top: 2.25rem; margin-bottom: 0.8rem; }
+  .entry-content h2 { font-size: 1.6rem; margin-top: 2.25rem; margin-bottom: 0.75rem; color: var(--wp--preset--color--contrast); }
+  .entry-content h3 { font-family: 'Inter', sans-serif; font-size: 1.25rem; font-weight: 700; margin-top: 1.75rem; margin-bottom: 0.5rem; color: var(--wp--preset--color--contrast); }
+  .entry-content h4 { font-size: 1.08rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+  .entry-content h5 { margin-top: 1.25rem; margin-bottom: 0.4rem; }
+  .entry-content h6 { margin-top: 1rem; margin-bottom: 0.4rem; }
+
+  /* Shared Prev / Next Pager (Posts & Wiki) */
+  .post-pager-wrap {
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 1rem;
+  }
+  .wiki-pager-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    width: 100%;
+    margin-top: 3.5rem;
+    margin-bottom: 1rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--wp--preset--color--contrast-3);
+    box-sizing: border-box;
+  }
+  .wiki-pager-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.25rem;
+    background: var(--wp--preset--color--base-2);
+    border: 1px solid var(--wp--preset--color--accent);
+    border-radius: var(--radius-default, 8px);
+    text-decoration: none;
+    transition: border-color 0.15s ease;
+    box-sizing: border-box;
+  }
+  .wiki-pager-card:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .wiki-pager-card:hover { border-color: var(--brand-accent); }
+    .wiki-pager-card:hover .wiki-pager-title { color: var(--brand-accent); }
+  }
+  .wiki-pager-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--wp--preset--color--contrast-2);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .wiki-pager-card.next {
+    text-align: right;
+    margin-left: auto;
+    width: 100%;
+  }
+  .wiki-pager-card.next .wiki-pager-label { justify-content: flex-end; }
+  .wiki-pager-title {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--wp--preset--color--contrast);
+  }
+  @media (max-width: 820px) {
+    .wiki-pager-container {
+      grid-template-columns: 1fr;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+    }
+    .wiki-pager-container > div:empty { display: none; }
+    .wiki-pager-card.next { text-align: left; }
+    .wiki-pager-card.next .wiki-pager-label { justify-content: flex-start; }
+  }
+
+  /* Font Preset Overrides across Editorial Pages */
+  html[data-font="sans"] h1,
+  html[data-font="sans"] h2,
+  html[data-font="sans"] .has-minecraft-font-family,
+  html[data-font="sans"] .has-minecraft-font-family *:not([class*="fa-"]),
+  html[data-font="sans"] .has-heading-font-family,
+  html[data-font="sans"] .has-heading-font-family *:not([class*="fa-"]) {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 700;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-smooth: auto;
+    text-rendering: optimizeLegibility;
+  }
+  html[data-font="sans"] .home-hero-title { letter-spacing: -0.02em; font-weight: 700; }
+
+  html[data-font="serif"] body,
+  html[data-font="serif"] p,
+  html[data-font="serif"] li,
+  html[data-font="serif"] blockquote,
+  html[data-font="serif"] h1,
+  html[data-font="serif"] h2,
+  html[data-font="serif"] h3,
+  html[data-font="serif"] h4,
+  html[data-font="serif"] h5,
+  html[data-font="serif"] h6,
+  html[data-font="serif"] .entry-content,
+  html[data-font="serif"] .entry-content p,
+  html[data-font="serif"] .entry-content li,
+  html[data-font="serif"] .has-minecraft-font-family,
+  html[data-font="serif"] .has-minecraft-font-family *:not([class*="fa-"]),
+  html[data-font="serif"] .has-heading-font-family,
+  html[data-font="serif"] .has-heading-font-family *:not([class*="fa-"]) {
+    font-family: 'Noto Serif', Georgia, 'Times New Roman', serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-smooth: auto;
+    text-rendering: optimizeLegibility;
+  }
+  html[data-font="serif"] .home-hero-title { letter-spacing: 0; font-weight: 700; }
+  html[data-font="serif"] .entry-content { line-height: 1.75; }
+  html[data-font="serif"] code,
+  html[data-font="serif"] pre,
+  html[data-font="serif"] kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html[data-font="mojangles"] .entry-content *:not(code):not(pre):not(i):not([class*="fa-"]) {
+    font-family: 'Minecraft', monospace;
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: unset;
+    font-smooth: never;
+    text-rendering: geometricPrecision;
+  }
+}
