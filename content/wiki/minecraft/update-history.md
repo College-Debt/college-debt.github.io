@@ -2,9 +2,8 @@
 title: "Update history"
 description: "Current version: Java 26.2 & Bedrock 26.0–26.33"
 icon: "clock"
-weight: 80
+weight: 69
 wiki_group: "Minecraft"
-nested: true
 ---
 
 <details>

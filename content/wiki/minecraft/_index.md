@@ -1,5 +1,5 @@
 ---
-title: "College Debt SMP"
+title: "Minecraft"
 weight: 200
 wiki_group: "Minecraft"
 ---
