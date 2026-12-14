@@ -1,10 +1,27 @@
 {{- $currentPage := . -}}
-{{- $groups := slice "About" "College Debt SMP" "Support" "Extra" -}}
+{{- $wikiPages := where .Site.Pages "Section" "wiki" -}}
 
 {{- $allWiki := slice -}}
-{{- range (where .Site.Pages "Section" "wiki") -}}
+{{- range $wikiPages -}}
   {{- if and .Params.icon (ne .Params.icon "") -}}
     {{- $allWiki = $allWiki | append . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $groups := slice -}}
+{{- range (sort (where $wikiPages "Weight" "gt" 0) "Weight" "asc") -}}
+  {{- if and .IsSection (not .Params.icon) .Params.wiki_group (ne .RelPermalink "/wiki/") (not (in $groups .Params.wiki_group)) -}}
+    {{- $groups = $groups | append .Params.wiki_group -}}
+  {{- end -}}
+{{- end -}}
+{{- range (where $wikiPages "Weight" "le" 0) -}}
+  {{- if and .IsSection (not .Params.icon) .Params.wiki_group (ne .RelPermalink "/wiki/") (not (in $groups .Params.wiki_group)) -}}
+    {{- $groups = $groups | append .Params.wiki_group -}}
+  {{- end -}}
+{{- end -}}
+{{- range (sort $allWiki "Weight" "asc") -}}
+  {{- if and .Params.wiki_group (not (in $groups .Params.wiki_group)) -}}
+    {{- $groups = $groups | append .Params.wiki_group -}}
   {{- end -}}
 {{- end -}}
 

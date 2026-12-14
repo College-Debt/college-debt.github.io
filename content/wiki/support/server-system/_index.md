@@ -33,7 +33,7 @@ Because services are containerized, losing a secondary node generally only affec
 * **Container management:** Nodes are managed through **Dockhand** ([container management interface](https://cmi.cherri.qzz.io/)), where members with access can inspect logs or perform a [manual restart](/wiki/college-debt-smp/play/manual-restart/).
 * **Private networking:** Node-to-node traffic runs over our self-hosted [Tailscale](/wiki/support/tailscale/) network (`hs.sheldonbois.dpdns.org`).
 * **Public access & security:** Web interfaces and internal tools are exposed through **Cloudflare Tunnels** and protected by **Cloudflare Zero Trust Access** so our nodes' IP addresses stay private whenever possible, leaving only game ports exposed where needed.
-* **Backups:** Minecraft world backups run on schedule twice daily and are uploaded remotely to SharePoint (see [Server configs](/wiki/college-debt-smp/server-configs/)).
+* **Backups:** Minecraft world backups run on schedule twice daily and are uploaded remotely to SharePoint (see [Server configs](/wiki/minecraft/cdsmp/server-configs/)).
 
 ## Contributing hardware
 

@@ -49,7 +49,7 @@ As an added bonus, it allows you to see further with much less performance impac
 
 ### Bring your own paintings
 
-You can now take any digital images you have and bring it into the server as a Minecraft painting. Read the [custom painting submission process](/wiki/college-debt-smp/features/custom-paintings/), which involves creating a custom painting resource pack with those images before uploading it to the server automatically via an automated system. You can make it high definition like the original image or have it be more pixelated like the one in the game.
+You can now take any digital images you have and bring it into the server as a Minecraft painting. Read the [custom painting submission process](/wiki/minecraft/community-pack/custom-paintings/), which involves creating a custom painting resource pack with those images before uploading it to the server automatically via an automated system. You can make it high definition like the original image or have it be more pixelated like the one in the game.
 
 ## A custom modpack: Together Optimized
 
