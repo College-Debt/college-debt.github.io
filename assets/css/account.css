@@ -278,7 +278,6 @@
   .pt-dropzone:focus-visible,
   .pt-frame-swatch:focus-visible,
   .pt-grid-cell:focus-visible,
-  .pt-range:focus-visible,
   .pt-stage-icon-btn:focus-visible,
   .pt-gallery-thumb-btn:focus-visible,
   .pt-stepper-btn:focus-visible {
@@ -436,8 +435,7 @@
   .pt-crop-row { display: flex; align-items: center; gap: 0.6rem; }
   .pt-crop-axis { font-size: 0.78rem; font-weight: 600; color: var(--wp--preset--color--contrast-2); min-width: 3.9rem; }
   .pt-crop-val { font-size: 0.76rem; font-weight: 400; color: var(--wp--preset--color--contrast); min-width: 2.75rem; text-align: right; font-variant-numeric: tabular-nums; }
-  .pt-range { flex: 1; accent-color: var(--brand-accent); cursor: pointer; }
-  .pt-range:disabled { opacity: 0.4; cursor: not-allowed; }
+  input[type="range"].pt-range { flex: 1; min-width: 0; width: auto; }
   .pt-crop-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
   .pt-crop-tip { font-size: 0.74rem; color: var(--wp--preset--color--contrast-2); }
 
@@ -747,7 +745,7 @@
 
   .au-controls-stack { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--wp--preset--color--accent); }
   .au-label-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-  .au-full-slider { width: 100%; margin: 0.15rem 0 0; accent-color: var(--brand-accent); }
+  .au-full-slider { width: 100%; margin: 0.15rem 0 0; }
   .au-slider-val { font-size: 0.84rem; font-variant-numeric: tabular-nums; color: var(--wp--preset--color--contrast); }
   .au-checks-row { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
   .au-check-label { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--wp--preset--color--contrast); cursor: pointer; }

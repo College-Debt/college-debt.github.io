@@ -3,23 +3,20 @@ title: "Proximity voice chat"
 description: "Immersive voice chat without Discord"
 icon: "microphone-lines"
 cover: "/assets/wiki/d29a64a23694cd2346aabb94bea25245b7198553.png"
-weight: 140
-wiki_group: "College Debt SMP"
+weight: 73
+wiki_group: "Minecraft"
 nested: true
 ---
 
-{{< hint "info" >}}
-Java only
-{{< /hint >}}
+## Introduction
 
 The [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) mod allows players to do voice communication within in-game distances without using an external software such as Discord. This add more immersion to the multiplayer experience, but requires installation from each players who wished to use this feature.
 
-## Installation
+Players can also create dedicated voice channels for when voice proximity is not wanted.
 
-There are many ways and tutorials available to install the mod, but I will provide what I think is the simplest methods for all players.
+## Environment interaction
 
-1. Install the [Modrinth App](https://modrinth.com/app)
-2. Create a new profile. Alternatively, installing an optimization modpack is also recommended
+If the microphone is unmute, any speeches can also trigger Skulk Sensors and alert the Warden.
 
 ## Controls
 

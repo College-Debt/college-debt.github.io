@@ -710,6 +710,7 @@
       limiterNode: null,
       rafId: null,
       dragging: null,
+      pendingSeekFlush: false,
       mediaTitle: '',
       mediaArtist: '',
       mediaAlbum: typeof opts.mediaAlbum === 'string' && opts.mediaAlbum ? opts.mediaAlbum : 'College Debt SMP',
@@ -779,12 +780,78 @@
     }
 
     function syncLiveGain() {
-      if (state.gainNode && state.audioCtx) {
+      if (state.gainNode && state.audioCtx && state.playing && state.dragging !== 'playhead') {
         state.gainNode.gain.setValueAtTime(getPreviewGainLinear(), state.audioCtx.currentTime);
       }
     }
 
+    function muteLiveGain() {
+      if (state.gainNode && state.audioCtx) {
+        var now = state.audioCtx.currentTime;
+        state.gainNode.gain.cancelScheduledValues(now);
+        state.gainNode.gain.setValueAtTime(0, now);
+      }
+    }
+
+    function fadeInLiveGain(afterSeek) {
+      if (!state.gainNode || !state.audioCtx) return;
+      var now = state.audioCtx.currentTime;
+      var target = getPreviewGainLinear();
+      state.gainNode.gain.cancelScheduledValues(now);
+      state.gainNode.gain.setValueAtTime(0, now);
+      if (afterSeek) {
+        // Hold 0 across the first CoreAudio/AVFoundation render quantum after seeked so old-location tail frames never leak on Safari
+        state.gainNode.gain.setValueAtTime(0, now + 0.025);
+        state.gainNode.gain.linearRampToValueAtTime(target, now + 0.037);
+      } else {
+        state.gainNode.gain.linearRampToValueAtTime(target, now + 0.008);
+      }
+    }
+
+    function waitForAudioSeekReady(el, targetSec, gen) {
+      return new Promise(function (resolve) {
+        if (!el) {
+          resolve(false);
+          return;
+        }
+        var diff = Math.abs(Number(el.currentTime) - targetSec);
+        var needSeek = diff > 0.005;
+        if (!needSeek && !el.seeking) {
+          resolve(false);
+          return;
+        }
+        var done = false;
+        var timer = null;
+        function finish() {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          el.removeEventListener('seeked', finish);
+          el.removeEventListener('error', finish);
+          resolve(true);
+        }
+        el.addEventListener('seeked', finish);
+        el.addEventListener('error', finish);
+        if (needSeek) {
+          try {
+            el.currentTime = targetSec;
+          } catch (e) {
+            finish();
+            return;
+          }
+        }
+        if (gen !== state.playGeneration) {
+          finish();
+          return;
+        }
+        timer = setTimeout(finish, el.seeking ? 350 : 40);
+      });
+    }
+
     function getAbsolutePlayheadSec() {
+      if (state.dragging === 'playhead') {
+        return Math.max(state.startSec, Math.min(state.endSec, state.pauseSec));
+      }
       if (state.playing && state.audioEl && Number.isFinite(state.audioEl.currentTime)) {
         return Math.max(state.startSec, Math.min(state.endSec, Number(state.audioEl.currentTime)));
       }
@@ -950,14 +1017,18 @@
     function stepBack() {
       if (!state.audioBuffer) return;
       state.pauseSec = state.startSec;
+      if (state.playing) {
+        seekTo(state.startSec);
+        return;
+      }
+      state.pendingSeekFlush = true;
+      muteLiveGain();
       if (state.audioEl) {
         try {
           state.audioEl.currentTime = state.startSec;
         } catch (e) {}
       }
-      if (!state.playing) {
-        state.paused = false;
-      }
+      state.paused = false;
       syncTransportButtons();
       updateTimeOnly();
       drawWaveform();
@@ -990,10 +1061,14 @@
       state.playing = false;
       state.paused = false;
       state.pauseSec = state.startSec;
+      state.pendingSeekFlush = true;
+      muteLiveGain();
       if (state.audioEl) {
         try {
           state.audioEl.pause();
-          state.audioEl.currentTime = state.startSec;
+          if (Math.abs(Number(state.audioEl.currentTime) - state.startSec) > 0.005) {
+            state.audioEl.currentTime = state.startSec;
+          }
         } catch (e) {}
       }
       syncTransportButtons();
@@ -1009,30 +1084,36 @@
         cancelAnimationFrame(state.rafId);
         state.rafId = null;
       }
-      var cur = state.audioEl ? Number(state.audioEl.currentTime) : state.pauseSec;
       state.playing = false;
       state.paused = true;
-      state.pauseSec = Math.min(state.endSec, Math.max(state.startSec, cur || state.startSec));
+      muteLiveGain();
       if (state.audioEl) {
         try {
           state.audioEl.pause();
         } catch (e) {}
       }
+      var cur = state.audioEl && Number.isFinite(state.audioEl.currentTime) ? Number(state.audioEl.currentTime) : state.pauseSec;
+      state.pauseSec = Math.min(state.endSec, Math.max(state.startSec, cur || state.startSec));
       syncTransportButtons();
       updateTimeOnly();
       drawWaveform();
       syncMediaSession(true);
     }
 
-    function seekTo(targetSec) {
+    function seekTo(targetSec, seekOpts) {
       if (!state.audioBuffer) return;
+      var deferMediaSeek = Boolean(seekOpts && seekOpts.deferMediaSeek);
       var maxPos = Math.max(state.startSec, state.endSec - 0.05);
       var clamped = Math.max(state.startSec, Math.min(maxPos, Number(targetSec) || state.startSec));
       state.pauseSec = clamped;
       if (!state.playing) {
         state.paused = clamped > state.startSec + 0.02;
       }
-      if (state.audioEl) {
+      if (!deferMediaSeek && state.audioEl) {
+        state.pendingSeekFlush = true;
+        if (state.playing) {
+          muteLiveGain();
+        }
         try {
           state.audioEl.currentTime = clamped;
         } catch (e) {}
@@ -1171,8 +1252,10 @@
       if (state.rafId) cancelAnimationFrame(state.rafId);
       function tick() {
         if (!state.playing || gen !== state.playGeneration || !state.audioEl) return;
-        if (state.audioEl.currentTime >= state.endSec - 0.02 || state.audioEl.ended) {
+        if (state.dragging !== 'playhead' && !state.audioEl.seeking && (state.audioEl.currentTime >= state.endSec - 0.02 || state.audioEl.ended)) {
           if (state.repeat) {
+            state.pendingSeekFlush = true;
+            muteLiveGain();
             state.audioEl.currentTime = state.startSec;
             state.pauseSec = state.startSec;
             if (state.audioEl.paused) {
@@ -1208,13 +1291,20 @@
       resetInlineAudioPlayers(document, null);
       bindMediaSessionHandlers();
       syncMediaSessionMetadata();
+      muteLiveGain();
 
       var bufDur = state.audioBuffer.duration;
       var safeStart = Math.max(0, Math.min(bufDur - 0.05, offsetSec));
-      state.audioEl.currentTime = safeStart;
       state.playing = true;
       state.paused = false;
       syncTransportButtons();
+
+      var didSeek = await waitForAudioSeekReady(state.audioEl, safeStart, gen);
+      if (gen !== state.playGeneration) return;
+
+      var flushNeeded = didSeek || state.pendingSeekFlush;
+      state.pendingSeekFlush = false;
+      state.pauseSec = Number.isFinite(state.audioEl.currentTime) ? Number(state.audioEl.currentTime) : safeStart;
       syncMediaSession(true);
 
       try {
@@ -1227,6 +1317,7 @@
       }
       if (gen !== state.playGeneration) return;
 
+      fadeInLiveGain(flushNeeded);
       syncMediaSession(true);
       startTickLoop(gen);
     }
@@ -1248,10 +1339,16 @@
       if (state.paused) {
         if (Math.abs(state.startSec - prevStart) > 0.001 || state.pauseSec < state.startSec || state.pauseSec >= state.endSec) {
           state.pauseSec = state.startSec;
+          state.pendingSeekFlush = true;
+          if (state.audioEl) {
+            try { state.audioEl.currentTime = state.startSec; } catch (e) {}
+          }
         }
       } else if (state.playing && state.audioEl) {
         var cur = Number(state.audioEl.currentTime);
         if (Math.abs(state.startSec - prevStart) > 0.05 || cur < state.startSec) {
+          muteLiveGain();
+          state.pendingSeekFlush = true;
           state.audioEl.currentTime = state.startSec;
         } else if (cur >= state.endSec) {
           stopPlayback();
@@ -1297,9 +1394,12 @@
         resetInlineAudioPlayers(document, null);
         bindMediaSessionHandlers();
         syncMediaSessionMetadata();
+        muteLiveGain();
         var cur = Number(audioEl.currentTime);
-        if (!Number.isFinite(cur) || cur < state.startSec || cur >= state.endSec - 0.05) {
-          audioEl.currentTime = state.startSec;
+        var outOfBounds = !Number.isFinite(cur) || cur < state.startSec || cur >= state.endSec - 0.05;
+        if (outOfBounds) {
+          state.pendingSeekFlush = true;
+          try { audioEl.currentTime = state.startSec; } catch (e) {}
         }
         state.playing = true;
         state.paused = false;
@@ -1307,6 +1407,11 @@
         updateTimeOnly();
         drawWaveform();
         syncMediaSession(true);
+        var flushNeeded = outOfBounds || state.pendingSeekFlush || Boolean(audioEl.seeking);
+        if (!audioEl.seeking) {
+          state.pendingSeekFlush = false;
+          fadeInLiveGain(flushNeeded);
+        }
         startTickLoop(gen);
       });
       audioEl.addEventListener('pause', function () {
@@ -1314,7 +1419,7 @@
         pausePlayback();
       });
       audioEl.addEventListener('seeked', function () {
-        if (!state.audioBuffer) return;
+        if (!state.audioBuffer || state.dragging === 'playhead') return;
         var cur = Number(audioEl.currentTime);
         var maxPos = Math.max(state.startSec, state.endSec - 0.05);
         if (!Number.isFinite(cur) || cur < state.startSec - 0.02 || cur > maxPos + 0.02) {
@@ -1322,7 +1427,12 @@
           audioEl.currentTime = clamped;
           cur = clamped;
         }
-        if (Math.abs(cur - getAbsolutePlayheadSec()) < 0.08 && !state.dragging) return;
+        if (state.playing && !audioEl.paused) {
+          state.pendingSeekFlush = false;
+          state.pauseSec = cur;
+          fadeInLiveGain(true);
+        }
+        if (Math.abs(cur - getAbsolutePlayheadSec()) < 0.08) return;
         state.pauseSec = cur;
         if (!state.playing) {
           state.paused = cur > state.startSec + 0.02;
@@ -1344,7 +1454,10 @@
       state.endSec = Math.round(Math.min(decoded.duration, state.maxSeconds) * 100) / 100;
       state.pauseSec = 0;
       state.gainDb = 0;
-      if (volumeSlider) volumeSlider.value = '0';
+      if (volumeSlider) {
+        volumeSlider.value = '0';
+        if (window.__cdSliderSync) window.__cdSliderSync(volumeSlider);
+      }
       if (startStepper) startStepper.setBounds(0, Math.max(0, state.endSec - 0.01));
       if (endStepper) endStepper.setBounds(0.01, decoded.duration);
       updateReadout();
@@ -1536,6 +1649,16 @@
       endMount.appendChild(endStepper.el);
     }
 
+    function finishPlayheadDrag() {
+      if (state.dragging !== 'playhead') {
+        state.dragging = null;
+        return;
+      }
+      var target = state.pauseSec;
+      state.dragging = null;
+      seekTo(target);
+    }
+
     if (seekRail) {
       function secFromRailPointer(e) {
         var rect = seekRail.getBoundingClientRect();
@@ -1546,22 +1669,18 @@
       seekRail.addEventListener('pointerdown', function (e) {
         if (!state.audioBuffer) return;
         state.dragging = 'playhead';
-        seekTo(secFromRailPointer(e));
+        if (state.playing) muteLiveGain();
+        seekTo(secFromRailPointer(e), { deferMediaSeek: true });
         seekRail.setPointerCapture(e.pointerId);
       });
 
       seekRail.addEventListener('pointermove', function (e) {
         if (!state.audioBuffer || state.dragging !== 'playhead') return;
-        seekTo(secFromRailPointer(e));
+        seekTo(secFromRailPointer(e), { deferMediaSeek: true });
       });
 
-      seekRail.addEventListener('pointerup', function () {
-        if (state.dragging === 'playhead') state.dragging = null;
-      });
-
-      seekRail.addEventListener('pointercancel', function () {
-        if (state.dragging === 'playhead') state.dragging = null;
-      });
+      seekRail.addEventListener('pointerup', finishPlayheadDrag);
+      seekRail.addEventListener('pointercancel', finishPlayheadDrag);
     }
 
     if (seekPin) {
@@ -1603,7 +1722,8 @@
 
         if (Math.abs(px - pinPx) <= 8 && Math.abs(px - startPx) > 10 && Math.abs(px - endPx) > 10) {
           state.dragging = 'playhead';
-          seekTo(secFromPointer(e));
+          if (state.playing) muteLiveGain();
+          seekTo(secFromPointer(e), { deferMediaSeek: true });
         } else if (Math.abs(px - startPx) <= 14) {
           state.dragging = 'start';
         } else if (Math.abs(px - endPx) <= 14) {
@@ -1635,7 +1755,7 @@
         }
         var sec = secFromPointer(e);
         if (state.dragging === 'playhead') {
-          seekTo(sec);
+          seekTo(sec, { deferMediaSeek: true });
         } else if (state.dragging === 'start') {
           setTrimRange(Math.min(sec, state.endSec - 0.05), state.endSec);
         } else {
@@ -1643,12 +1763,8 @@
         }
       });
 
-      canvas.addEventListener('pointerup', function () {
-        state.dragging = null;
-      });
-      canvas.addEventListener('pointercancel', function () {
-        state.dragging = null;
-      });
+      canvas.addEventListener('pointerup', finishPlayheadDrag);
+      canvas.addEventListener('pointercancel', finishPlayheadDrag);
 
       if (typeof ResizeObserver === 'function') {
         var ro = new ResizeObserver(function () {
@@ -1680,6 +1796,7 @@
     }
 
     if (volumeSlider) {
+      if (window.__cdSliderSync) window.__cdSliderSync(volumeSlider);
       volumeSlider.addEventListener('input', function () {
         state.gainDb = parseFloat(volumeSlider.value) || 0;
         syncLiveGain();

@@ -2,8 +2,8 @@
 title: "Custom Paintings"
 description: "Add your own image to the server as paintings!"
 icon: "image-stack"
-weight: 160
-wiki_group: "College Debt SMP"
+weight: 301
+wiki_group: "Minecraft"
 nested: true
 ---
 

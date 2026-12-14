@@ -2,8 +2,8 @@
 title: "Custom Musics & Sounds"
 icon: "compact-disc"
 cover: "/assets/wiki/2024-03-13_19.04.24.png"
-weight: 150
-wiki_group: "College Debt SMP"
+weight: 302
+wiki_group: "Minecraft"
 nested: true
 ---
 

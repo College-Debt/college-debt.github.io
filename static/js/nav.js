@@ -217,3 +217,62 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('scroll', handleHeaderScroll, { passive: true });
     handleHeaderScroll();
 });
+
+// Sync cross-browser theme slider fill progress (--cd-slider-from / --cd-slider-to)
+(function () {
+    var SLIDER_SELECTOR = 'input[type="range"].cd-slider, input[type="range"].pt-range, input[type="range"].au-full-slider';
+
+    function clampPct(n) {
+        return Math.max(0, Math.min(100, n));
+    }
+
+    function syncSlider(el) {
+        if (!el || el.tagName !== 'INPUT' || el.type !== 'range') return;
+        var minRaw = parseFloat(el.min);
+        var maxRaw = parseFloat(el.max);
+        var min = isFinite(minRaw) ? minRaw : 0;
+        var max = isFinite(maxRaw) ? maxRaw : 100;
+        if (max <= min) {
+            el.style.setProperty('--cd-slider-from', '0%');
+            el.style.setProperty('--cd-slider-to', '0%');
+            return;
+        }
+        var valRaw = parseFloat(el.value);
+        var val = isFinite(valRaw) ? valRaw : min;
+        var valPct = clampPct(((val - min) / (max - min)) * 100);
+        var fromPct = 0;
+        var toPct = valPct;
+        if (min < 0 && max > 0) {
+            var zeroPct = clampPct(((0 - min) / (max - min)) * 100);
+            fromPct = Math.min(zeroPct, valPct);
+            toPct = Math.max(zeroPct, valPct);
+        }
+        el.style.setProperty('--cd-slider-from', fromPct.toFixed(2) + '%');
+        el.style.setProperty('--cd-slider-to', toPct.toFixed(2) + '%');
+    }
+
+    function syncAllSliders(root) {
+        var scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+        scope.querySelectorAll(SLIDER_SELECTOR).forEach(syncSlider);
+    }
+
+    window.__cdSliderSync = syncSlider;
+    window.__cdSliderSyncAll = syncAllSliders;
+
+    document.addEventListener('input', function (e) {
+        if (e.target && typeof e.target.matches === 'function' && e.target.matches(SLIDER_SELECTOR)) {
+            syncSlider(e.target);
+        }
+    });
+    document.addEventListener('change', function (e) {
+        if (e.target && typeof e.target.matches === 'function' && e.target.matches(SLIDER_SELECTOR)) {
+            syncSlider(e.target);
+        }
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { syncAllSliders(document); });
+    } else {
+        syncAllSliders(document);
+    }
+})();

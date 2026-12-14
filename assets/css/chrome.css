@@ -892,16 +892,16 @@
   }
   .site-account-avatar.has-avatar,
   .site-account-avatar.has-photo {
-    background: transparent;
-    border-color: transparent;
+    background: transparent !important;
+    border-color: transparent !important;
   }
   .site-account-avatar.has-avatar .site-account-avatar-fallback,
   .site-account-avatar.has-photo .site-account-avatar-fallback {
-    display: none;
+    display: none !important;
   }
   .site-account-avatar.has-avatar .site-account-avatar-photo,
   .site-account-avatar.has-photo .site-account-avatar-photo {
-    display: block;
+    display: block !important;
   }
   .cd-offline-disabled,
   .cd-offline-disabled:hover {

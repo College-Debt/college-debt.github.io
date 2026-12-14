@@ -625,16 +625,21 @@
 
   function syncCropControlsUI(item, canvas, sliderZoom, valZoom, sliderX, valX, sliderY, valY) {
     var win = computeCropWindow(item);
-    if (sliderZoom) sliderZoom.value = String(Math.round(item.zoom * 100));
+    if (sliderZoom) {
+      sliderZoom.value = String(Math.round(item.zoom * 100));
+      if (window.__cdSliderSync) window.__cdSliderSync(sliderZoom);
+    }
     if (valZoom) valZoom.textContent = item.zoom.toFixed(1) + '×';
     if (sliderX) {
       sliderX.disabled = !win.canPanX;
       sliderX.value = String(Math.round(item.panX * 100));
+      if (window.__cdSliderSync) window.__cdSliderSync(sliderX);
     }
     if (valX) valX.textContent = win.canPanX ? Math.round(item.panX * 100) + '%' : '—';
     if (sliderY) {
       sliderY.disabled = !win.canPanY;
       sliderY.value = String(Math.round(item.panY * 100));
+      if (window.__cdSliderSync) window.__cdSliderSync(sliderY);
     }
     if (valY) valY.textContent = win.canPanY ? Math.round(item.panY * 100) + '%' : '—';
     canvas.classList.toggle('is-pannable', win.canPanX || win.canPanY);
@@ -1146,7 +1151,7 @@
       var sliderZoom = document.createElement('input');
       sliderZoom.type = 'range';
       sliderZoom.id = 'pt-zoom-' + item.id;
-      sliderZoom.className = 'pt-range';
+      sliderZoom.className = 'pt-range cd-slider';
       sliderZoom.min = '100';
       sliderZoom.max = String(Math.round(MAX_CROP_ZOOM * 100));
       var valZoom = document.createElement('span');
@@ -1165,7 +1170,7 @@
       var sliderX = document.createElement('input');
       sliderX.type = 'range';
       sliderX.id = 'pt-panx-' + item.id;
-      sliderX.className = 'pt-range';
+      sliderX.className = 'pt-range cd-slider';
       sliderX.min = '0';
       sliderX.max = '100';
       var valX = document.createElement('span');
@@ -1184,7 +1189,7 @@
       var sliderY = document.createElement('input');
       sliderY.type = 'range';
       sliderY.id = 'pt-pany-' + item.id;
-      sliderY.className = 'pt-range';
+      sliderY.className = 'pt-range cd-slider';
       sliderY.min = '0';
       sliderY.max = '100';
       var valY = document.createElement('span');

@@ -1,8 +1,8 @@
 ---
 title: "Performance improvement"
 icon: "bolt"
-weight: 70
-wiki_group: "College Debt SMP"
+weight: 61
+wiki_group: "Minecraft"
 nested: true
 ---
 

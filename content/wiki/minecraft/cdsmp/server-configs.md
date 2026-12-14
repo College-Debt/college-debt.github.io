@@ -2,8 +2,9 @@
 title: "Server configs"
 description: "How the server is configured"
 icon: "sliders-up"
-weight: 110
-wiki_group: "College Debt SMP"
+weight: 79
+wiki_group: "Minecraft"
+nested: true
 ---
 
 ## Base game rules
