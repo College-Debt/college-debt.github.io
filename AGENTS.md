@@ -14,6 +14,8 @@ For visual tokens, typography, breakpoints, and exact UI component specification
   - `gh-pages`: Legacy Jekyll archive — **preserve untouched; do not overwrite or delete**.
 - **Stack**:
   - **Static Generator**: Hugo Extended (`v0.145.0` pinned in CI), Goldmark (`unsafe = true`, block/title attributes enabled in [`hugo.toml`](file:///Users/cherryquartzio/Repos/college-debt.github.io/hugo.toml)).
+  - **Styling**: Tailwind CSS v4 compiled via Hugo Pipes `css.TailwindCSS` from [`assets/css/tailwind.css`](file:///Users/cherryquartzio/Repos/college-debt.github.io/assets/css/tailwind.css) (`@source` scanning `hugo_stats.json`, `layouts/`, `static/js/`, `content/`, and `src/`).
+  - **Interactive Islands**: Vue 3 + TypeScript built with Vite ([`vite.config.ts`](file:///Users/cherryquartzio/Repos/college-debt.github.io/vite.config.ts)) into gitignored ES modules (`static/js/dist/*.js`) for sitewide chrome (`site-chrome.js`: Account popover, Personalize popover, Lightbox), `/status/`, and `/account/*` (`Overview`, `Profile Registration`, `Paintings`, `Music Discs`, `Goat Horns`).
   - **Search**: Static client-side search indexed at build time by `pagefind` (`npx -y pagefind --site public`).
   - **Auth & Dynamic APIs**: Cloudflare Zero Trust Access (`collegedebt.cloudflareaccess.com`) + TypeScript Cloudflare Worker (`cdsmp-paintings-api`) in [`workers/paintings-api/`](file:///Users/cherryquartzio/Repos/college-debt.github.io/workers/paintings-api/).
   - **Hosting**: GitHub Pages (`static/CNAME` -> `collegedebt.app`) proxied behind Cloudflare.
@@ -24,7 +26,8 @@ For visual tokens, typography, breakpoints, and exact UI component specification
 
 ```text
 college-debt.github.io/
-├── .github/workflows/deploy.yml     # Hugo Extended v0.145.0 build + Pagefind + Pages deploy
+├── .github/workflows/deploy.yml     # Vue/Vite typecheck & build + Hugo Extended v0.145.0 + Pagefind + Pages deploy
+├── assets/css/                      # tailwind.css + tokens, prose, components, chrome, wiki, account layers
 ├── content/
 │   ├── about.md                     # /about/
 │   ├── offline.md                   # /offline/ PWA offline fallback
@@ -43,11 +46,12 @@ college-debt.github.io/
 │   ├── shortcodes/                  # hint, tabs, tab, stepper, step, content-ref, embed
 │   ├── wiki/                        # list.html & single.html
 │   ├── index.html & 404.html
+├── src/                             # Vue 3 + TypeScript islands (entries/, pages/, components/, composables/, lib/)
 ├── static/
 │   ├── CNAME                        # collegedebt.app
 │   ├── assets/{fonts,images,wiki}/  # Minecraft, Inter, Cardo, Noto Serif fonts + imagery
-│   ├── css/                         # wp-theme.css, custom.css, wiki.css, galleria.css, paintings.css, audio-studio.css, profile-registration.css, account-dashboard.css, theme-dark.css, theme-personalize.css, all.min.css
-│   ├── js/                          # pwa.js, nav.js, personalize.js, account.js, account-dashboard.js, search.js, lightbox.js, wiki.js, paintings.js, audio-studio.js, music-discs.js, goat-horns.js, profile-registration.js
+│   ├── css/                         # all.min.css (Font Awesome)
+│   ├── js/                          # pwa.js, nav.js, account-drawer.js, search.js, wiki.js, dist/ (gitignored Vite output)
 │   ├── assets/icons/                # Nearest-neighbor crisp Oak Sign PWA PNG/SVG icons
 │   ├── assets/splash/               # iOS/iPadOS PWA apple-touch-startup-image wordmark PNGs (light/dark)
 │   ├── manifest.webmanifest         # PWA Web App Manifest
@@ -55,6 +59,9 @@ college-debt.github.io/
 │   └── webfonts/                    # Bundled Font Awesome 6 Free webfonts
 ├── workers/paintings-api/           # Cloudflare Worker (auth/session/GitHub pack publishing & D1 catalog CRUD)
 ├── hugo.toml
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
 ├── AGENTS.md
 └── DESIGN.md
 ```

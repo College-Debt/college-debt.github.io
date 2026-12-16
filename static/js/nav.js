@@ -119,6 +119,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function openMobileNav(triggerEl) {
+        try {
+            window.dispatchEvent(new CustomEvent('collegedebt:closemodals', { detail: { except: 'mobile-nav' } }));
+        } catch (e) {}
         var personalizeModal = document.getElementById('site-personalize-modal');
         if (personalizeModal && personalizeModal.classList.contains('is-open')) {
             personalizeModal.classList.remove('is-open');
@@ -200,6 +203,12 @@ document.addEventListener('DOMContentLoaded', function () {
             closeMobileNav(true);
         } else if (e.key === 'Tab') {
             window.__cdA11y.trapTab(e, mobileModal);
+        }
+    });
+
+    window.addEventListener('collegedebt:closemodals', function (e) {
+        if (!e || !e.detail || e.detail.except !== 'mobile-nav') {
+            closeMobileNav(false);
         }
     });
 

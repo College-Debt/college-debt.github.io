@@ -1,12 +1,26 @@
 {
   "name": "college-debt-site",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "hugo server -D",
-    "build": "hugo --gc --minify"
+    "dev": "concurrently --kill-others --names \"vite,hugo\" \"npm:dev:vue\" \"npm:dev:hugo\"",
+    "dev:vue": "vite build --watch --mode development",
+    "dev:hugo": "hugo server -D",
+    "build": "npm run build:vue && npm run build:hugo",
+    "build:vue": "vite build",
+    "build:hugo": "hugo --gc --minify",
+    "typecheck": "vue-tsc --noEmit"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
-    "tailwindcss": "^4.3.5"
+    "@vitejs/plugin-vue": "^6.1.1",
+    "concurrently": "^10.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4",
+    "vue-tsc": "^3.4.2"
+  },
+  "dependencies": {
+    "vue": "^3.5.47"
   }
 }

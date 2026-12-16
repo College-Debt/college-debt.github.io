@@ -41,8 +41,13 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Install CSS dependencies
+      - name: Install Node dependencies
         run: npm ci
+
+      - name: Typecheck & build Vue islands
+        run: |
+          npm run typecheck
+          npm run build:vue
 
       - name: Install Hugo CLI
         run: |

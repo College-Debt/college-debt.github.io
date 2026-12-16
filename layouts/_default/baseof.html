@@ -217,30 +217,28 @@
 	{{ partial "lightbox_modal.html" . }}
 	<script src="/js/pwa.js"></script>
 	<script src="/js/nav.js"></script>
-	<script src="/js/personalize.js"></script>
-	<script src="/js/account.js"></script>
+	<script type="module" src="/js/dist/site-chrome.js"></script>
 	<script src="/js/search.js"></script>
-	<script src="/js/lightbox.js"></script>
 	{{ if or (eq .Section "wiki") (eq .Type "wiki") (in .RelPermalink "/wiki/") }}
 	<script src="/js/wiki.js"></script>
 	{{ end }}
 	{{ if eq .Type "status" }}
-	<script src="/js/status.js"></script>
+	<script type="module" src="/js/dist/status.js"></script>
 	{{ end }}
 	{{ if eq .Section "account" }}
-	<script src="/js/account-dashboard.js"></script>
+	<script src="/js/account-drawer.js"></script>
 		{{ if eq .Params.account_view "paintings" }}
-		<script src="/js/paintings.js"></script>
+		<script type="module" src="/js/dist/paintings.js"></script>
 		{{ else if eq .Params.account_view "music-discs" }}
 		<script src="/vendor/wasm-media-encoders/WasmMediaEncoder.min.js"></script>
-		<script src="/js/audio-studio.js"></script>
-		<script src="/js/music-discs.js"></script>
+		<script type="module" src="/js/dist/music-discs.js"></script>
 		{{ else if eq .Params.account_view "goat-horns" }}
 		<script src="/vendor/wasm-media-encoders/WasmMediaEncoder.min.js"></script>
-		<script src="/js/audio-studio.js"></script>
-		<script src="/js/goat-horns.js"></script>
+		<script type="module" src="/js/dist/goat-horns.js"></script>
 		{{ else if eq .Params.account_view "profile-registration" }}
-		<script src="/js/profile-registration.js"></script>
+		<script type="module" src="/js/dist/profile-registration.js"></script>
+		{{ else }}
+		<script type="module" src="/js/dist/account-dashboard.js"></script>
 		{{ end }}
 	{{ end }}
 </body>
