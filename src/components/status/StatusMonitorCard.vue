@@ -117,7 +117,7 @@ function tagModifierClass(tag: StatusTag): string {
         {{ monitor.name || 'Service' }}
       </h3>
       <span
-        class="status-badge inline-flex items-center rounded-[6px] border border-border bg-canvas px-[0.55rem] py-[0.18rem] text-[0.75rem] font-semibold leading-[1.3] text-muted"
+        class="status-badge inline-flex items-center rounded-[6px] border px-[0.55rem] py-[0.18rem] text-[0.75rem] font-semibold leading-[1.3]"
         :class="statusClass(monitor.status)"
       >
         {{ statusLabel(monitor.status) }}
@@ -128,11 +128,11 @@ function tagModifierClass(tag: StatusTag): string {
       <span
         v-for="(tag, idx) in visibleTags"
         :key="`${tag.name ?? ''}-${tag.value ?? ''}-${idx}`"
-        class="status-tag inline-flex items-center gap-[0.3rem] rounded-[6px] border border-border bg-canvas px-[0.52rem] py-[0.18rem] text-[0.76rem] leading-[1.3] text-muted"
+        class="status-tag inline-flex items-center gap-[0.3rem] rounded-[6px] border px-[0.52rem] py-[0.18rem] text-[0.76rem] leading-[1.3]"
         :class="tagModifierClass(tag)"
       >
         <span v-if="tag.name">{{ tag.name }}:</span>
-        <span v-if="tag.value" class="status-tag-value font-medium text-ink tabular-nums">{{ tag.value }}</span>
+        <span v-if="tag.value" class="status-tag-value tabular-nums">{{ tag.value }}</span>
       </span>
     </div>
 
@@ -145,14 +145,14 @@ function tagModifierClass(tag: StatusTag): string {
         <span
           v-for="n in padCount"
           :key="`pad-${n}`"
-          class="status-tick m-0 h-full min-w-0 appearance-none rounded-[3px] border-none bg-border p-0 opacity-40"
+          class="status-tick m-0 h-full min-w-0 appearance-none rounded-[3px] border-none p-0 opacity-40"
           aria-hidden="true"
         />
         <button
           v-for="(hb, idx) in ticks"
           :key="`hb-${idx}-${hb.time ?? idx}`"
           type="button"
-          class="status-tick m-0 h-full min-w-0 cursor-pointer appearance-none rounded-[3px] border-none bg-border p-0 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[1px]"
+          class="status-tick m-0 h-full min-w-0 cursor-pointer appearance-none rounded-[3px] border-none p-0 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[1px]"
           :class="statusClass(hb.status)"
           :aria-label="formatTickDetail(hb)"
           :title="formatTickDetail(hb)"

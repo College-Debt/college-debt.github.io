@@ -337,7 +337,7 @@ onUnmounted(() => {
     >
       <div class="flex min-w-0 items-center gap-[0.85rem]">
         <span
-          class="status-dot size-3 shrink-0 rounded-full bg-muted"
+          class="status-dot size-3 shrink-0 rounded-full"
           :class="overallSummary.dotClass"
           id="status-overall-dot"
           aria-hidden="true"

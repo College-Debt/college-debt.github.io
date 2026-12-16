@@ -392,6 +392,26 @@
     font-smooth: never !important;
     text-rendering: geometricPrecision !important;
   }
+  .status-dot { background: var(--wp--preset--color--contrast-2); }
+  .status-tick { background: var(--wp--preset--color--accent); }
+  .status-badge {
+    background: var(--wp--preset--color--base);
+    border-color: var(--wp--preset--color--accent);
+    color: var(--wp--preset--color--contrast-2);
+  }
+  .status-tag {
+    background: var(--wp--preset--color--base);
+    border-color: var(--wp--preset--color--accent);
+    color: var(--wp--preset--color--contrast-2);
+  }
+  .status-tag-value {
+    color: var(--wp--preset--color--contrast);
+    font-weight: 500;
+  }
+  .status-banner {
+    background: var(--wp--preset--color--base-2);
+    border-color: var(--wp--preset--color--accent);
+  }
   .status-dot.is-up,
   .status-tick.is-up { background: #16a34a; }
   .status-dot.is-maint,
