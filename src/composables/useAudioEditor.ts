@@ -64,6 +64,15 @@ function yieldFrame(): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
 }
 
+function shouldUseAudioBufferPlayback(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isGecko = /Firefox\/|FxiOS\/|Gecko\/\d/i.test(ua);
+  const isChromium = /Chrome\/|Chromium\/|CriOS\/|Edg\/|EdgA\/|EdgiOS\/|OPR\/|Android/i.test(ua);
+  if (isGecko || isChromium) return false;
+  return /AppleWebKit\/|Safari\//i.test(ua);
+}
+
 export interface AudioEditorOptions {
   maxSeconds: number;
   maxBytes: number;
@@ -115,11 +124,15 @@ export function useAudioEditor(options: AudioEditorOptions) {
     return Math.max(0, Math.min(100, (playheadSec.value / totalDuration.value) * 100));
   });
 
-  // Imperative Web Audio / Canvas internals
+  const useBufferPlayback = shouldUseAudioBufferPlayback();
+
+  // Imperative Web Audio / Media / Canvas internals
   let canvasEl: HTMLCanvasElement | null = null;
   let seekRailEl: HTMLElement | null = null;
+  let audioEl: HTMLAudioElement | null = null;
   let sourceNode: AudioBufferSourceNode | null = null;
   let audioBuffer: AudioBuffer | null = null;
+  let objectUrl = '';
   let fullPeak = 1;
   let peaks: Float32Array | null = null;
   let peakCount = 0;
@@ -128,10 +141,12 @@ export function useAudioEditor(options: AudioEditorOptions) {
   let playStartOffset = 0;
   let playGeneration = 0;
   let audioCtx: AudioContext | null = null;
+  let mediaSource: MediaElementAudioSourceNode | null = null;
   let gainNode: GainNode | null = null;
   let limiterNode: DynamicsCompressorNode | null = null;
   let rafId: number | null = null;
   let dragging: 'playhead' | 'start' | 'end' | null = null;
+  let pendingSeekFlush = false;
   let mediaTitle = '';
   let mediaArtist = '';
   let mediaAlbum = options.mediaAlbum || 'College Debt SMP';
@@ -178,6 +193,14 @@ export function useAudioEditor(options: AudioEditorOptions) {
 
   function teardownAudioNodes(): void {
     stopActiveSourceNode();
+    if (mediaSource) {
+      try {
+        mediaSource.disconnect();
+      } catch {
+        // ignore
+      }
+      mediaSource = null;
+    }
     if (gainNode) {
       try {
         gainNode.disconnect();
@@ -201,7 +224,26 @@ export function useAudioEditor(options: AudioEditorOptions) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+    if (audioEl) {
+      try {
+        audioEl.onended = null;
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      } catch {
+        // ignore
+      }
+      audioEl = null;
+    }
     teardownAudioNodes();
+    if (objectUrl) {
+      try {
+        URL.revokeObjectURL(objectUrl);
+      } catch {
+        // ignore
+      }
+      objectUrl = '';
+    }
   }
 
   function getPreviewGainLinear(): number {
@@ -233,22 +275,67 @@ export function useAudioEditor(options: AudioEditorOptions) {
     }
   }
 
-  function fadeInLiveGain(): void {
+  function fadeInLiveGain(afterSeek = false): void {
     if (!gainNode || !audioCtx) return;
     const now = audioCtx.currentTime;
     const target = getPreviewGainLinear();
     gainNode.gain.cancelScheduledValues(now);
     gainNode.gain.setValueAtTime(0, now);
-    gainNode.gain.linearRampToValueAtTime(target, now + 0.008);
+    if (!useBufferPlayback && afterSeek) {
+      gainNode.gain.setValueAtTime(0, now + 0.025);
+      gainNode.gain.linearRampToValueAtTime(target, now + 0.037);
+    } else {
+      gainNode.gain.linearRampToValueAtTime(target, now + 0.008);
+    }
+  }
+
+  function waitForAudioSeekReady(el: HTMLAudioElement, targetSec: number, gen: number): Promise<boolean> {
+    return new Promise((resolve) => {
+      const diff = Math.abs(Number(el.currentTime) - targetSec);
+      const needSeek = diff > 0.005;
+      if (!needSeek && !el.seeking) {
+        resolve(false);
+        return;
+      }
+      let done = false;
+      let timer = 0;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        el.removeEventListener('seeked', finish);
+        el.removeEventListener('error', finish);
+        resolve(true);
+      };
+      el.addEventListener('seeked', finish);
+      el.addEventListener('error', finish);
+      if (needSeek) {
+        try {
+          el.currentTime = targetSec;
+        } catch {
+          finish();
+          return;
+        }
+      }
+      if (gen !== playGeneration) {
+        finish();
+        return;
+      }
+      timer = window.setTimeout(finish, el.seeking ? 350 : 40);
+    });
   }
 
   function getAbsolutePlayheadSec(): number {
     if (dragging === 'playhead') {
       return Math.max(startSec.value, Math.min(endSec.value, pauseSec));
     }
-    if (playing.value && audioCtx) {
-      const elapsed = Math.max(0, audioCtx.currentTime - playStartCtxTime);
-      return Math.max(startSec.value, Math.min(endSec.value, playStartOffset + elapsed));
+    if (useBufferPlayback) {
+      if (playing.value && audioCtx) {
+        const elapsed = Math.max(0, audioCtx.currentTime - playStartCtxTime);
+        return Math.max(startSec.value, Math.min(endSec.value, playStartOffset + elapsed));
+      }
+    } else if (playing.value && audioEl && Number.isFinite(audioEl.currentTime)) {
+      return Math.max(startSec.value, Math.min(endSec.value, Number(audioEl.currentTime)));
     }
     return Math.max(startSec.value, Math.min(endSec.value, pauseSec));
   }
@@ -437,8 +524,10 @@ export function useAudioEditor(options: AudioEditorOptions) {
   }
 
   function ensurePlaybackGraph(): void {
+    if (!useBufferPlayback && !audioEl) return;
     const actx = ensureAudioCtx();
-    if (!gainNode || !limiterNode) {
+    const needNodes = useBufferPlayback ? !gainNode || !limiterNode : !mediaSource;
+    if (needNodes) {
       gainNode = actx.createGain();
       gainNode.gain.value = 0;
       limiterNode = actx.createDynamicsCompressor();
@@ -447,6 +536,10 @@ export function useAudioEditor(options: AudioEditorOptions) {
       limiterNode.attack.value = 0.002;
       limiterNode.release.value = 0.08;
 
+      if (!useBufferPlayback && audioEl) {
+        mediaSource = actx.createMediaElementSource(audioEl);
+        mediaSource.connect(gainNode);
+      }
       gainNode.connect(limiterNode);
       limiterNode.connect(actx.destination);
     }
@@ -463,7 +556,21 @@ export function useAudioEditor(options: AudioEditorOptions) {
     paused.value = false;
     pauseSec = startSec.value;
     muteLiveGain();
-    teardownAudioNodes();
+    if (useBufferPlayback) {
+      teardownAudioNodes();
+    } else {
+      pendingSeekFlush = true;
+      if (audioEl) {
+        try {
+          audioEl.pause();
+          if (Math.abs(Number(audioEl.currentTime) - startSec.value) > 0.005) {
+            audioEl.currentTime = startSec.value;
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }
     syncPlayheadRef();
     drawWaveform();
     syncMediaSession(true);
@@ -479,9 +586,17 @@ export function useAudioEditor(options: AudioEditorOptions) {
     }
     playing.value = false;
     paused.value = true;
-    pauseSec = Math.min(endSec.value, Math.max(startSec.value, cur));
+    pauseSec = Math.min(endSec.value, Math.max(startSec.value, cur || startSec.value));
     muteLiveGain();
-    teardownAudioNodes();
+    if (useBufferPlayback) {
+      teardownAudioNodes();
+    } else if (audioEl) {
+      try {
+        audioEl.pause();
+      } catch {
+        // ignore
+      }
+    }
     syncPlayheadRef();
     drawWaveform();
     syncMediaSession(true);
@@ -490,15 +605,41 @@ export function useAudioEditor(options: AudioEditorOptions) {
   function startTickLoop(gen: number): void {
     if (rafId !== null) cancelAnimationFrame(rafId);
     const tick = () => {
-      if (!playing.value || gen !== playGeneration || !audioCtx) return;
-      const cur = getAbsolutePlayheadSec();
-      if (dragging !== 'playhead' && cur >= endSec.value - 0.01) {
-        if (repeat.value) {
-          void startFromPosition(startSec.value);
+      if (!playing.value || gen !== playGeneration) return;
+      if (useBufferPlayback) {
+        if (!audioCtx) return;
+        const cur = getAbsolutePlayheadSec();
+        if (dragging !== 'playhead' && cur >= endSec.value - 0.01) {
+          if (repeat.value) {
+            void startFromPosition(startSec.value);
+            return;
+          }
+          stopPlayback();
           return;
         }
-        stopPlayback();
-        return;
+      } else {
+        if (!audioEl) return;
+        if (
+          dragging !== 'playhead' &&
+          !audioEl.seeking &&
+          (audioEl.currentTime >= endSec.value - 0.02 || audioEl.ended)
+        ) {
+          if (repeat.value) {
+            pendingSeekFlush = true;
+            muteLiveGain();
+            audioEl.currentTime = startSec.value;
+            pauseSec = startSec.value;
+            if (audioEl.paused) {
+              void audioEl.play().catch(() => {});
+            }
+            syncPlayheadRef();
+            syncMediaSession(true);
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+          stopPlayback();
+          return;
+        }
       }
       // The playhead pin and seek line are DOM overlays; only sync playhead state on
       // animation frames instead of redrawing all waveform canvas bars at 60-120Hz.
@@ -510,7 +651,7 @@ export function useAudioEditor(options: AudioEditorOptions) {
   }
 
   async function startFromPosition(offsetSec: number): Promise<void> {
-    if (!audioBuffer) return;
+    if (!audioBuffer || (!useBufferPlayback && !audioEl)) return;
     const gen = ++playGeneration;
     const actx = ensureAudioCtx();
     if (actx.state === 'suspended') {
@@ -518,7 +659,9 @@ export function useAudioEditor(options: AudioEditorOptions) {
     }
     if (gen !== playGeneration) return;
 
-    teardownAudioNodes();
+    if (useBufferPlayback) {
+      teardownAudioNodes();
+    }
     ensurePlaybackGraph();
     resetInlineAudioPlayers(document, null);
     bindMediaSessionHandlers();
@@ -526,33 +669,63 @@ export function useAudioEditor(options: AudioEditorOptions) {
     muteLiveGain();
 
     const bufDur = audioBuffer.duration;
-    const maxPlayable = Math.max(0, Math.min(bufDur - 0.01, endSec.value - 0.01));
-    const safeStart = Math.max(0, Math.min(maxPlayable, offsetSec));
 
-    const src = actx.createBufferSource();
-    src.buffer = audioBuffer;
-    src.connect(gainNode!);
-    src.onended = () => {
-      if (!playing.value || gen !== playGeneration || src !== sourceNode) return;
-      if (repeat.value) {
-        void startFromPosition(startSec.value);
-      } else {
-        stopPlayback();
-      }
-    };
+    if (useBufferPlayback) {
+      const maxPlayable = Math.max(0, Math.min(bufDur - 0.01, endSec.value - 0.01));
+      const safeStart = Math.max(0, Math.min(maxPlayable, offsetSec));
 
-    const now = actx.currentTime;
-    playStartCtxTime = now;
-    playStartOffset = safeStart;
-    pauseSec = safeStart;
-    sourceNode = src;
+      const src = actx.createBufferSource();
+      src.buffer = audioBuffer;
+      src.connect(gainNode!);
+      src.onended = () => {
+        if (!playing.value || gen !== playGeneration || src !== sourceNode) return;
+        if (repeat.value) {
+          void startFromPosition(startSec.value);
+        } else {
+          stopPlayback();
+        }
+      };
+
+      const now = actx.currentTime;
+      playStartCtxTime = now;
+      playStartOffset = safeStart;
+      pauseSec = safeStart;
+      sourceNode = src;
+      playing.value = true;
+      paused.value = false;
+
+      src.start(0, safeStart);
+      fadeInLiveGain(false);
+
+      syncPlayheadRef();
+      syncMediaSession(true);
+      startTickLoop(gen);
+      return;
+    }
+
+    const el = audioEl!;
+    const safeStart = Math.max(0, Math.min(bufDur - 0.05, offsetSec));
     playing.value = true;
     paused.value = false;
 
-    src.start(0, safeStart);
-    fadeInLiveGain();
+    const didSeek = await waitForAudioSeekReady(el, safeStart, gen);
+    if (gen !== playGeneration) return;
 
+    const flushNeeded = didSeek || pendingSeekFlush;
+    pendingSeekFlush = false;
+    pauseSec = Number.isFinite(el.currentTime) ? Number(el.currentTime) : safeStart;
     syncPlayheadRef();
+    syncMediaSession(true);
+
+    try {
+      await el.play();
+    } catch {
+      if (gen === playGeneration) stopPlayback();
+      return;
+    }
+    if (gen !== playGeneration) return;
+
+    fadeInLiveGain(flushNeeded);
     syncMediaSession(true);
     startTickLoop(gen);
   }
@@ -565,10 +738,20 @@ export function useAudioEditor(options: AudioEditorOptions) {
     pauseSec = clamped;
     if (!playing.value) {
       paused.value = clamped > startSec.value + 0.02;
-    } else if (!deferMediaSeek) {
+    } else if (useBufferPlayback && !deferMediaSeek) {
       void startFromPosition(clamped);
       return;
     }
+    if (!useBufferPlayback && !deferMediaSeek && audioEl) {
+      pendingSeekFlush = true;
+      if (playing.value) muteLiveGain();
+      try {
+        audioEl.currentTime = clamped;
+      } catch {
+        // ignore
+      }
+    }
+    syncPlayheadRef();
     drawWaveform();
     syncMediaSession(true);
   }
@@ -582,10 +765,22 @@ export function useAudioEditor(options: AudioEditorOptions) {
     if (!audioBuffer) return;
     pauseSec = startSec.value;
     if (playing.value) {
-      void startFromPosition(startSec.value);
+      seekTo(startSec.value);
       return;
     }
+    if (!useBufferPlayback) {
+      pendingSeekFlush = true;
+      muteLiveGain();
+      if (audioEl) {
+        try {
+          audioEl.currentTime = startSec.value;
+        } catch {
+          // ignore
+        }
+      }
+    }
     paused.value = false;
+    syncPlayheadRef();
     drawWaveform();
     syncMediaSession(true);
   }
@@ -625,25 +820,54 @@ export function useAudioEditor(options: AudioEditorOptions) {
         pauseSec >= endSec.value
       ) {
         pauseSec = startSec.value;
+        if (!useBufferPlayback) {
+          pendingSeekFlush = true;
+          if (audioEl) {
+            try {
+              audioEl.currentTime = startSec.value;
+            } catch {
+              // ignore
+            }
+          }
+        }
       }
     } else if (playing.value) {
       const cur = getAbsolutePlayheadSec();
-      if (Math.abs(startSec.value - prevStart) > 0.05 || cur < startSec.value) {
-        void startFromPosition(startSec.value);
-        return;
-      }
-      if (cur >= endSec.value) {
-        if (repeat.value) {
+      if (useBufferPlayback) {
+        if (Math.abs(startSec.value - prevStart) > 0.05 || cur < startSec.value) {
           void startFromPosition(startSec.value);
-        } else {
-          stopPlayback();
+          return;
         }
-        return;
+        if (cur >= endSec.value) {
+          if (repeat.value) {
+            void startFromPosition(startSec.value);
+          } else {
+            stopPlayback();
+          }
+          return;
+        }
+      } else if (audioEl) {
+        if (Math.abs(startSec.value - prevStart) > 0.05 || cur < startSec.value) {
+          muteLiveGain();
+          pendingSeekFlush = true;
+          audioEl.currentTime = startSec.value;
+        } else if (cur >= endSec.value) {
+          if (repeat.value) {
+            muteLiveGain();
+            pendingSeekFlush = true;
+            audioEl.currentTime = startSec.value;
+            pauseSec = startSec.value;
+          } else {
+            stopPlayback();
+          }
+          return;
+        }
       }
     } else {
       pauseSec = startSec.value;
     }
 
+    syncPlayheadRef();
     drawWaveform();
     syncMediaSession(true);
   }
@@ -692,6 +916,86 @@ export function useAudioEditor(options: AudioEditorOptions) {
     const actx = ensureAudioCtx();
     const buf = await file.arrayBuffer();
     const decoded = await actx.decodeAudioData(buf);
+
+    if (!useBufferPlayback) {
+      const url = URL.createObjectURL(file);
+      const el = new Audio();
+      el.preload = 'auto';
+      el.src = url;
+      el.onended = () => {
+        if (playing.value) {
+          if (repeat.value) {
+            void startFromPosition(startSec.value);
+          } else {
+            stopPlayback();
+          }
+        }
+      };
+      el.addEventListener('play', () => {
+        if (!audioBuffer || playing.value) return;
+        const gen = ++playGeneration;
+        if (audioCtx && audioCtx.state === 'suspended') {
+          void audioCtx.resume().catch(() => {});
+        }
+        ensurePlaybackGraph();
+        resetInlineAudioPlayers(document, null);
+        bindMediaSessionHandlers();
+        syncMediaSessionMetadata();
+        muteLiveGain();
+        const cur = Number(el.currentTime);
+        const outOfBounds =
+          !Number.isFinite(cur) || cur < startSec.value || cur >= endSec.value - 0.05;
+        if (outOfBounds) {
+          pendingSeekFlush = true;
+          try {
+            el.currentTime = startSec.value;
+          } catch {
+            // ignore
+          }
+        }
+        playing.value = true;
+        paused.value = false;
+        syncPlayheadRef();
+        drawWaveform();
+        syncMediaSession(true);
+        const flushNeeded = outOfBounds || pendingSeekFlush || Boolean(el.seeking);
+        if (!el.seeking) {
+          pendingSeekFlush = false;
+          fadeInLiveGain(flushNeeded);
+        }
+        startTickLoop(gen);
+      });
+      el.addEventListener('pause', () => {
+        if (!playing.value || el.ended) return;
+        pausePlayback();
+      });
+      el.addEventListener('seeked', () => {
+        if (!audioBuffer || dragging === 'playhead') return;
+        let cur = Number(el.currentTime);
+        const maxPos = Math.max(startSec.value, endSec.value - 0.05);
+        if (!Number.isFinite(cur) || cur < startSec.value - 0.02 || cur > maxPos + 0.02) {
+          const clamped = Math.max(startSec.value, Math.min(maxPos, cur || startSec.value));
+          el.currentTime = clamped;
+          cur = clamped;
+        }
+        if (playing.value && !el.paused) {
+          pendingSeekFlush = false;
+          pauseSec = cur;
+          fadeInLiveGain(true);
+        }
+        if (Math.abs(cur - getAbsolutePlayheadSec()) < 0.08) return;
+        pauseSec = cur;
+        if (!playing.value) {
+          paused.value = cur > startSec.value + 0.02;
+          syncPlayheadRef();
+          drawWaveform();
+        }
+        syncMediaSession(true);
+      });
+
+      objectUrl = url;
+      audioEl = el;
+    }
 
     audioBuffer = decoded;
     hasAudio.value = true;
@@ -824,7 +1128,9 @@ export function useAudioEditor(options: AudioEditorOptions) {
     dragging = 'playhead';
     if (playing.value) {
       muteLiveGain();
-      stopActiveSourceNode();
+      if (useBufferPlayback) {
+        stopActiveSourceNode();
+      }
     }
     seekTo(targetSec, { deferMediaSeek: true });
   }
