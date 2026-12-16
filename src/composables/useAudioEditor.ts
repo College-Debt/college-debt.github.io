@@ -136,6 +136,7 @@ export function useAudioEditor(options: AudioEditorOptions) {
   let mediaArtist = '';
   let mediaAlbum = options.mediaAlbum || 'College Debt SMP';
   let lastMediaPosSyncMs = 0;
+  let lastMediaPlaybackState: MediaSessionPlaybackState | null = null;
 
   let resizeObserver: ResizeObserver | null = null;
   let themeObserver: MutationObserver | null = null;
@@ -147,7 +148,13 @@ export function useAudioEditor(options: AudioEditorOptions) {
       throw new Error('Your browser does not support Web Audio.');
     }
     if (!audioCtx || audioCtx.state === 'closed') {
-      audioCtx = new AudioCtx();
+      // Request playback-sized audio buffering so desktop browsers (notably Firefox/CoreAudio)
+      // do not underrun or crackle on sustained Web Audio playback.
+      try {
+        audioCtx = new AudioCtx({ latencyHint: 'playback' });
+      } catch {
+        audioCtx = new AudioCtx();
+      }
     }
     return audioCtx;
   }
@@ -266,10 +273,13 @@ export function useAudioEditor(options: AudioEditorOptions) {
     if (typeof navigator === 'undefined' || !navigator.mediaSession) return;
     const ms = navigator.mediaSession;
     if (!audioBuffer) {
-      try {
-        ms.playbackState = 'none';
-      } catch {
-        // ignore
+      if (lastMediaPlaybackState !== 'none') {
+        lastMediaPlaybackState = 'none';
+        try {
+          ms.playbackState = 'none';
+        } catch {
+          // ignore
+        }
       }
       if (typeof ms.setPositionState === 'function') {
         try {
@@ -280,10 +290,14 @@ export function useAudioEditor(options: AudioEditorOptions) {
       }
       return;
     }
-    try {
-      ms.playbackState = playing.value ? 'playing' : 'paused';
-    } catch {
-      // ignore
+    const nextPlaybackState: MediaSessionPlaybackState = playing.value ? 'playing' : 'paused';
+    if (forcePosition || lastMediaPlaybackState !== nextPlaybackState) {
+      lastMediaPlaybackState = nextPlaybackState;
+      try {
+        ms.playbackState = nextPlaybackState;
+      } catch {
+        // ignore
+      }
     }
 
     if (typeof ms.setPositionState !== 'function') return;
@@ -426,6 +440,7 @@ export function useAudioEditor(options: AudioEditorOptions) {
     const actx = ensureAudioCtx();
     if (!gainNode || !limiterNode) {
       gainNode = actx.createGain();
+      gainNode.gain.value = 0;
       limiterNode = actx.createDynamicsCompressor();
       limiterNode.threshold.value = -1.5;
       limiterNode.ratio.value = 12;
@@ -485,7 +500,9 @@ export function useAudioEditor(options: AudioEditorOptions) {
         stopPlayback();
         return;
       }
-      drawWaveform();
+      // The playhead pin and seek line are DOM overlays; only sync playhead state on
+      // animation frames instead of redrawing all waveform canvas bars at 60-120Hz.
+      syncPlayheadRef();
       syncMediaSession(false);
       rafId = requestAnimationFrame(tick);
     };
