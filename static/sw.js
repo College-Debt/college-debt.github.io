@@ -26,7 +26,6 @@ var PRECACHE_URLS = [
   '/js/nav.js',
   '/js/search.js',
   '/js/wiki.js',
-  '/js/dist/status.js',
   '/webfonts/fa-solid-900.woff2',
   '/webfonts/fa-brands-400.woff2'
 ];
@@ -35,7 +34,7 @@ self.addEventListener('install', function (event) {
   event.waitUntil(
     Promise.all([
       caches.open(SHELL_CACHE),
-      fetch('/js/dist/precache-shell.json')
+      fetch('/js/dist/precache-shell.json?v=' + encodeURIComponent(CACHE_VERSION))
         .then(function (res) {
           return res.ok ? res.json() : [];
         })
@@ -226,7 +225,10 @@ function handleStaleWhileRevalidate(request, cacheName, maxEntries) {
         return cached;
       }
       return fetchPromise.then(function (netRes) {
-        return netRes || new Response('', { status: 504 });
+        if (netRes) return netRes;
+        return cache.match(request, { ignoreSearch: true }).then(function (fallback) {
+          return fallback || new Response('', { status: 504 });
+        });
       });
     });
   });

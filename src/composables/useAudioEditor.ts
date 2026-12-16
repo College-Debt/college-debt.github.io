@@ -145,6 +145,8 @@ export function useAudioEditor(options: AudioEditorOptions) {
   let gainNode: GainNode | null = null;
   let limiterNode: DynamicsCompressorNode | null = null;
   let rafId: number | null = null;
+  let accentRafId: number | null = null;
+  let lastRenderedAccent = '';
   let dragging: 'playhead' | 'start' | 'end' | null = null;
   let pendingSeekFlush = false;
   let mediaTitle = '';
@@ -156,6 +158,7 @@ export function useAudioEditor(options: AudioEditorOptions) {
   let resizeObserver: ResizeObserver | null = null;
   let themeObserver: MutationObserver | null = null;
   let darkMq: MediaQueryList | null = null;
+  let reducedMotionMq: MediaQueryList | null = null;
 
   function ensureAudioCtx(): AudioContext {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -498,6 +501,7 @@ export function useAudioEditor(options: AudioEditorOptions) {
 
     const accent =
       getComputedStyle(document.documentElement).getPropertyValue('--brand-accent').trim() || '#0a4651';
+    lastRenderedAccent = accent;
     const barCount = peaks.length;
     const slotW = cssW / barCount;
     const barW = Math.max(1, Math.floor(slotW - 1));
@@ -1006,6 +1010,7 @@ export function useAudioEditor(options: AudioEditorOptions) {
     gainDb.value = 0;
 
     drawWaveform();
+    syncAccentLoop();
     bindMediaSessionHandlers();
     syncMediaSessionMetadata();
     syncMediaSession(true);
@@ -1220,6 +1225,41 @@ export function useAudioEditor(options: AudioEditorOptions) {
     }
   }
 
+  function stopAccentLoop(): void {
+    if (accentRafId !== null) {
+      cancelAnimationFrame(accentRafId);
+      accentRafId = null;
+    }
+  }
+
+  function shouldAnimateAccent(): boolean {
+    if (typeof document === 'undefined' || document.hidden) return false;
+    if (!audioBuffer || !hasAudio.value || !canvasEl) return false;
+    if (canvasEl.getClientRects().length === 0) return false;
+    if (document.documentElement.getAttribute('data-accent') !== 'jeb') return false;
+    if (reducedMotionMq?.matches) return false;
+    return true;
+  }
+
+  function syncAccentLoop(): void {
+    if (!shouldAnimateAccent()) {
+      stopAccentLoop();
+      return;
+    }
+    if (accentRafId !== null) return;
+    const tickAccent = () => {
+      accentRafId = null;
+      if (!shouldAnimateAccent()) return;
+      const curAccent =
+        getComputedStyle(document.documentElement).getPropertyValue('--brand-accent').trim() || '#0a4651';
+      if (curAccent !== lastRenderedAccent) {
+        drawWaveform();
+      }
+      accentRafId = requestAnimationFrame(tickAccent);
+    };
+    accentRafId = requestAnimationFrame(tickAccent);
+  }
+
   function bindElements(canvas: HTMLCanvasElement | null, rail: HTMLElement | null): void {
     canvasEl = canvas;
     seekRailEl = rail;
@@ -1227,10 +1267,14 @@ export function useAudioEditor(options: AudioEditorOptions) {
     resizeObserver?.disconnect();
     resizeObserver = null;
     if (canvasEl && typeof ResizeObserver === 'function') {
-      resizeObserver = new ResizeObserver(() => drawWaveform());
+      resizeObserver = new ResizeObserver(() => {
+        drawWaveform();
+        syncAccentLoop();
+      });
       resizeObserver.observe(canvasEl);
     }
     drawWaveform();
+    syncAccentLoop();
   }
 
   function onKeydown(e: KeyboardEvent): void {
@@ -1272,12 +1316,24 @@ export function useAudioEditor(options: AudioEditorOptions) {
     }
   }
 
-  const onPrefersColorChange = () => window.requestAnimationFrame(drawWaveform);
+  const refreshThemeWaveform = () =>
+    window.requestAnimationFrame(() => {
+      drawWaveform();
+      syncAccentLoop();
+    });
+
+  const onVisibilityChange = () => {
+    if (!document.hidden && shouldAnimateAccent()) {
+      drawWaveform();
+    }
+    syncAccentLoop();
+  };
 
   onMounted(() => {
     document.addEventListener('keydown', onKeydown);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     if (typeof MutationObserver === 'function') {
-      themeObserver = new MutationObserver(() => window.requestAnimationFrame(drawWaveform));
+      themeObserver = new MutationObserver(refreshThemeWaveform);
       themeObserver.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-accent', 'data-theme'],
@@ -1285,15 +1341,21 @@ export function useAudioEditor(options: AudioEditorOptions) {
     }
     if (window.matchMedia) {
       darkMq = window.matchMedia('(prefers-color-scheme: dark)');
-      darkMq.addEventListener?.('change', onPrefersColorChange);
+      darkMq.addEventListener?.('change', refreshThemeWaveform);
+      reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      reducedMotionMq.addEventListener?.('change', refreshThemeWaveform);
     }
+    syncAccentLoop();
   });
 
   onUnmounted(() => {
     document.removeEventListener('keydown', onKeydown);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     resizeObserver?.disconnect();
     themeObserver?.disconnect();
-    darkMq?.removeEventListener?.('change', onPrefersColorChange);
+    darkMq?.removeEventListener?.('change', refreshThemeWaveform);
+    reducedMotionMq?.removeEventListener?.('change', refreshThemeWaveform);
+    stopAccentLoop();
     stopPlayback();
     teardownMediaElement();
     if (audioCtx && audioCtx.state !== 'closed') {

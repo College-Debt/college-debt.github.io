@@ -1,0 +1,7 @@
+{{- $path := . -}}
+{{- $diskPath := printf "static/%s" (strings.TrimPrefix "/" $path) -}}
+{{- if os.FileExists $diskPath -}}
+  {{- printf "%s?v=%s" $path (substr (sha256 (os.ReadFile $diskPath)) 0 12) -}}
+{{- else -}}
+  {{- $path -}}
+{{- end -}}

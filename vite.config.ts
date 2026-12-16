@@ -1,4 +1,5 @@
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
@@ -39,7 +40,12 @@ function shellPrecacheManifestPlugin(outDir: string): Plugin {
           if (!files.has(imp)) queue.push(imp);
         }
       }
-      const urls = [...files].map((f) => `/js/dist/${f}`);
+      const urls = [...files].map((f) => {
+        const baseUrl = `/js/dist/${f}`;
+        if (f.startsWith('chunks/')) return baseUrl;
+        const hash = createHash('sha256').update(readFileSync(resolve(outDir, f))).digest('hex').slice(0, 12);
+        return `${baseUrl}?v=${hash}`;
+      });
       writeFileSync(resolve(outDir, 'precache-shell.json'), JSON.stringify(urls, null, 2) + '\n');
     },
   };

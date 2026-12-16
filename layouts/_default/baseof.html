@@ -183,10 +183,10 @@
 	{{ partial "meta_tags.html" . }}
 	<link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
-	<link rel="stylesheet" href="/css/all.min.css">
+	<link rel="stylesheet" href="{{ partial "versioned_static.html" "/css/all.min.css" }}">
 	{{- with resources.Get "css/tailwind.css" -}}
 		{{- $tw := . | css.TailwindCSS (dict "minify" hugo.IsProduction) -}}
-	<link rel="stylesheet" href="{{ $tw.RelPermalink }}">
+	<link rel="stylesheet" href="{{ $tw.RelPermalink }}?v={{ substr (sha256 $tw.Content) 0 12 }}">
 	{{- end }}
 	{{- $hasSidebar := or (eq .Section "wiki") (eq .Type "wiki") (in .RelPermalink "/wiki/") (eq .Section "account") -}}
 	<link rel="manifest" href="/manifest.webmanifest">
@@ -215,30 +215,30 @@
 	{{ partial "personalize_modal.html" . }}
 	{{ partial "account_modal.html" . }}
 	{{ partial "lightbox_modal.html" . }}
-	<script src="/js/pwa.js"></script>
-	<script src="/js/nav.js"></script>
-	<script type="module" src="/js/dist/site-chrome.js"></script>
-	<script src="/js/search.js"></script>
+	<script src="{{ partial "versioned_static.html" "/js/pwa.js" }}"></script>
+	<script src="{{ partial "versioned_static.html" "/js/nav.js" }}"></script>
+	<script type="module" src="{{ partial "versioned_static.html" "/js/dist/site-chrome.js" }}"></script>
+	<script src="{{ partial "versioned_static.html" "/js/search.js" }}"></script>
 	{{ if or (eq .Section "wiki") (eq .Type "wiki") (in .RelPermalink "/wiki/") }}
-	<script src="/js/wiki.js"></script>
+	<script src="{{ partial "versioned_static.html" "/js/wiki.js" }}"></script>
 	{{ end }}
 	{{ if eq .Type "status" }}
-	<script type="module" src="/js/dist/status.js"></script>
+	<script type="module" src="{{ partial "versioned_static.html" "/js/dist/status.js" }}"></script>
 	{{ end }}
 	{{ if eq .Section "account" }}
-	<script src="/js/account-drawer.js"></script>
+	<script src="{{ partial "versioned_static.html" "/js/account-drawer.js" }}"></script>
 		{{ if eq .Params.account_view "paintings" }}
-		<script type="module" src="/js/dist/paintings.js"></script>
+		<script type="module" src="{{ partial "versioned_static.html" "/js/dist/paintings.js" }}"></script>
 		{{ else if eq .Params.account_view "music-discs" }}
-		<script src="/vendor/wasm-media-encoders/WasmMediaEncoder.min.js"></script>
-		<script type="module" src="/js/dist/music-discs.js"></script>
+		<script src="{{ partial "versioned_static.html" "/vendor/wasm-media-encoders/WasmMediaEncoder.min.js" }}"></script>
+		<script type="module" src="{{ partial "versioned_static.html" "/js/dist/music-discs.js" }}"></script>
 		{{ else if eq .Params.account_view "goat-horns" }}
-		<script src="/vendor/wasm-media-encoders/WasmMediaEncoder.min.js"></script>
-		<script type="module" src="/js/dist/goat-horns.js"></script>
+		<script src="{{ partial "versioned_static.html" "/vendor/wasm-media-encoders/WasmMediaEncoder.min.js" }}"></script>
+		<script type="module" src="{{ partial "versioned_static.html" "/js/dist/goat-horns.js" }}"></script>
 		{{ else if eq .Params.account_view "profile-registration" }}
-		<script type="module" src="/js/dist/profile-registration.js"></script>
+		<script type="module" src="{{ partial "versioned_static.html" "/js/dist/profile-registration.js" }}"></script>
 		{{ else }}
-		<script type="module" src="/js/dist/account-dashboard.js"></script>
+		<script type="module" src="{{ partial "versioned_static.html" "/js/dist/account-dashboard.js" }}"></script>
 		{{ end }}
 	{{ end }}
 </body>
