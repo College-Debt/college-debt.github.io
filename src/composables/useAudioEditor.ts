@@ -64,33 +64,6 @@ function yieldFrame(): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
 }
 
-function createSilentWavBlobUrl(): string {
-  const sampleRate = 8000;
-  const numSamples = sampleRate; // 1 second of digital silence
-  const dataBytes = numSamples * 2;
-  const buffer = new ArrayBuffer(44 + dataBytes);
-  const view = new DataView(buffer);
-  const writeAscii = (offset: number, str: string) => {
-    for (let i = 0; i < str.length; i++) {
-      view.setUint8(offset + i, str.charCodeAt(i));
-    }
-  };
-  writeAscii(0, 'RIFF');
-  view.setUint32(4, 36 + dataBytes, true);
-  writeAscii(8, 'WAVE');
-  writeAscii(12, 'fmt ');
-  view.setUint32(16, 16, true); // PCM chunk size
-  view.setUint16(20, 1, true); // PCM format
-  view.setUint16(22, 1, true); // Mono
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true); // Byte rate
-  view.setUint16(32, 2, true); // Block align
-  view.setUint16(34, 16, true); // Bits per sample
-  writeAscii(36, 'data');
-  view.setUint32(40, dataBytes, true);
-  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
-}
-
 export interface AudioEditorOptions {
   maxSeconds: number;
   maxBytes: number;
@@ -142,11 +115,9 @@ export function useAudioEditor(options: AudioEditorOptions) {
     return Math.max(0, Math.min(100, (playheadSec.value / totalDuration.value) * 100));
   });
 
-  // Imperative Web Audio / Media / Canvas internals
+  // Imperative Web Audio / Canvas internals
   let canvasEl: HTMLCanvasElement | null = null;
   let seekRailEl: HTMLElement | null = null;
-  let keepaliveEl: HTMLAudioElement | null = null;
-  let keepaliveUrl = '';
   let sourceNode: AudioBufferSourceNode | null = null;
   let audioBuffer: AudioBuffer | null = null;
   let fullPeak = 1;
@@ -198,22 +169,8 @@ export function useAudioEditor(options: AudioEditorOptions) {
     }
   }
 
-  function teardownMediaElement(): void {
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
+  function teardownAudioNodes(): void {
     stopActiveSourceNode();
-    if (keepaliveEl) {
-      try {
-        keepaliveEl.pause();
-        keepaliveEl.removeAttribute('src');
-        keepaliveEl.load();
-      } catch {
-        // ignore
-      }
-      keepaliveEl = null;
-    }
     if (gainNode) {
       try {
         gainNode.disconnect();
@@ -230,14 +187,14 @@ export function useAudioEditor(options: AudioEditorOptions) {
       }
       limiterNode = null;
     }
-    if (keepaliveUrl) {
-      try {
-        URL.revokeObjectURL(keepaliveUrl);
-      } catch {
-        // ignore
-      }
-      keepaliveUrl = '';
+  }
+
+  function teardownMediaElement(): void {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
     }
+    teardownAudioNodes();
   }
 
   function getPreviewGainLinear(): number {
@@ -491,14 +448,7 @@ export function useAudioEditor(options: AudioEditorOptions) {
     paused.value = false;
     pauseSec = startSec.value;
     muteLiveGain();
-    stopActiveSourceNode();
-    if (keepaliveEl && !keepaliveEl.paused) {
-      try {
-        keepaliveEl.pause();
-      } catch {
-        // ignore
-      }
-    }
+    teardownAudioNodes();
     syncPlayheadRef();
     drawWaveform();
     syncMediaSession(true);
@@ -516,14 +466,7 @@ export function useAudioEditor(options: AudioEditorOptions) {
     paused.value = true;
     pauseSec = Math.min(endSec.value, Math.max(startSec.value, cur));
     muteLiveGain();
-    stopActiveSourceNode();
-    if (keepaliveEl && !keepaliveEl.paused) {
-      try {
-        keepaliveEl.pause();
-      } catch {
-        // ignore
-      }
-    }
+    teardownAudioNodes();
     syncPlayheadRef();
     drawWaveform();
     syncMediaSession(true);
@@ -558,12 +501,12 @@ export function useAudioEditor(options: AudioEditorOptions) {
     }
     if (gen !== playGeneration) return;
 
+    teardownAudioNodes();
     ensurePlaybackGraph();
-    resetInlineAudioPlayers(document, keepaliveEl);
+    resetInlineAudioPlayers(document, null);
     bindMediaSessionHandlers();
     syncMediaSessionMetadata();
     muteLiveGain();
-    stopActiveSourceNode();
 
     const bufDur = audioBuffer.duration;
     const maxPlayable = Math.max(0, Math.min(bufDur - 0.01, endSec.value - 0.01));
@@ -591,15 +534,6 @@ export function useAudioEditor(options: AudioEditorOptions) {
 
     src.start(0, safeStart);
     fadeInLiveGain();
-
-    if (keepaliveEl && keepaliveEl.paused) {
-      try {
-        await keepaliveEl.play();
-      } catch {
-        // Ignore if autoplay gate blocks keepalive; Web Audio continues cleanly
-      }
-    }
-    if (gen !== playGeneration) return;
 
     syncPlayheadRef();
     syncMediaSession(true);
@@ -742,22 +676,6 @@ export function useAudioEditor(options: AudioEditorOptions) {
     const buf = await file.arrayBuffer();
     const decoded = await actx.decodeAudioData(buf);
 
-    const silentUrl = createSilentWavBlobUrl();
-    const el = new Audio();
-    el.preload = 'auto';
-    el.loop = true;
-    el.src = silentUrl;
-    el.addEventListener('play', () => {
-      if (!audioBuffer || playing.value) return;
-      void togglePlayPause();
-    });
-    el.addEventListener('pause', () => {
-      if (!playing.value) return;
-      pausePlayback();
-    });
-
-    keepaliveUrl = silentUrl;
-    keepaliveEl = el;
     audioBuffer = decoded;
     hasAudio.value = true;
     fileName.value = file.name || 'audio';
