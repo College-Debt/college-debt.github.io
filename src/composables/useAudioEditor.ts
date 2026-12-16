@@ -163,13 +163,7 @@ export function useAudioEditor(options: AudioEditorOptions) {
       throw new Error('Your browser does not support Web Audio.');
     }
     if (!audioCtx || audioCtx.state === 'closed') {
-      // Request playback-sized audio buffering so desktop browsers (notably Firefox/CoreAudio)
-      // do not underrun or crackle on sustained Web Audio playback.
-      try {
-        audioCtx = new AudioCtx({ latencyHint: 'playback' });
-      } catch {
-        audioCtx = new AudioCtx();
-      }
+      audioCtx = new AudioCtx();
     }
     return audioCtx;
   }
@@ -529,7 +523,6 @@ export function useAudioEditor(options: AudioEditorOptions) {
     const needNodes = useBufferPlayback ? !gainNode || !limiterNode : !mediaSource;
     if (needNodes) {
       gainNode = actx.createGain();
-      gainNode.gain.value = 0;
       limiterNode = actx.createDynamicsCompressor();
       limiterNode.threshold.value = -1.5;
       limiterNode.ratio.value = 12;
