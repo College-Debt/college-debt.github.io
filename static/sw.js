@@ -24,21 +24,35 @@ var PRECACHE_URLS = [
   '/css/all.min.css',
   '/js/pwa.js',
   '/js/nav.js',
-  '/js/personalize.js',
-  '/js/account.js',
   '/js/search.js',
-  '/js/lightbox.js',
   '/js/wiki.js',
-  '/js/status.js',
+  '/js/dist/status.js',
   '/webfonts/fa-solid-900.woff2',
   '/webfonts/fa-brands-400.woff2'
 ];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then(function (cache) {
+    Promise.all([
+      caches.open(SHELL_CACHE),
+      fetch('/js/dist/precache-shell.json')
+        .then(function (res) {
+          return res.ok ? res.json() : [];
+        })
+        .catch(function () {
+          return [];
+        })
+    ]).then(function (results) {
+      var cache = results[0];
+      var extraUrls = Array.isArray(results[1]) ? results[1] : [];
+      var urls = PRECACHE_URLS.slice();
+      extraUrls.forEach(function (u) {
+        if (typeof u === 'string' && urls.indexOf(u) === -1) {
+          urls.push(u);
+        }
+      });
       return Promise.all(
-        PRECACHE_URLS.map(function (url) {
+        urls.map(function (url) {
           return cache.add(url).catch(function () {});
         })
       );

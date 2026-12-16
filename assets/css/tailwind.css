@@ -8,6 +8,7 @@
 @source "./layouts";
 @source "./static/js";
 @source "./content";
+@source "./src";
 
 @import "./tokens.css";
 @import "./prose.css";

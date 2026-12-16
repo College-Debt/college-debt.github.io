@@ -275,6 +275,12 @@
       }
     });
 
+    window.addEventListener('collegedebt:closemodals', function (e) {
+      if (modal && modal.classList.contains('is-open') && (!e || !e.detail || e.detail.except !== 'search')) {
+        closeSearch(false);
+      }
+    });
+
     // Proactively preload search index in background on idle so search opens instantly
     if ('requestIdleCallback' in window) {
       requestIdleCallback(function () {
@@ -380,6 +386,10 @@
     if (!modal) return;
 
     lastFocusedTrigger = triggerEl || document.activeElement;
+
+    try {
+      window.dispatchEvent(new CustomEvent('collegedebt:closemodals', { detail: { except: 'search' } }));
+    } catch (e) {}
 
     // Close any open mobile navigation, personalize popover, or wiki drawers
     var mobileNav = document.getElementById('site-mobile-nav-modal');

@@ -2,6 +2,7 @@
 /resources/
 /node_modules/
 /hugo_stats.json
+/static/js/dist/
 .hugo_build.lock
 .DS_Store
 workers/*/node_modules/

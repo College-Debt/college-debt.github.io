@@ -860,7 +860,7 @@
   .account-content-pane {
     min-width: 0;
     min-height: 0;
-    padding: 0;
+    padding: 0 0 1rem;
   }
   .account-content-pane > .pt-container {
     max-width: none;
@@ -905,6 +905,6 @@
   @media (max-width: 820px) {
     .account-grid { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
     .pt-main.account-content-pane,
-    .account-content-pane { padding: 0; }
+    .account-content-pane { padding: 0 0 1rem; }
   }
 }
