@@ -2,7 +2,7 @@
 title: "Accessibility"
 description: "A11y compliancy."
 icon: "universal-access"
-weight: 30
+weight: 220
 wiki_group: "Support"
 ---
 

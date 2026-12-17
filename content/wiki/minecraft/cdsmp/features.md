@@ -2,7 +2,7 @@
 title: "Additional features"
 description: "Vanilla+ features"
 icon: "palette"
-weight: 71
+weight: 110
 wiki_group: "Minecraft"
 nested: true
 ---

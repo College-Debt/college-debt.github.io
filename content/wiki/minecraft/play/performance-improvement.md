@@ -2,7 +2,7 @@
 title: "Performance improvement"
 description: "Squeeze more performance out of Minecraft Java."
 icon: "bolt"
-weight: 61
+weight: 70
 wiki_group: "Minecraft"
 nested: true
 ---

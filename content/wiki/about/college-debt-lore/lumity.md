@@ -2,7 +2,7 @@
 title: "Lumity"
 description: "Zeroaf's cat"
 icon: "cat"
-weight: 50
+weight: 40
 wiki_group: "About"
 nested: true
 ---

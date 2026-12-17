@@ -3,7 +3,7 @@ title: "Microsoft Office built-in"
 description: "Note: We''re not sponsored by Microslop"
 icon: "microsoft"
 cover: "https://res.cdn.office.net/officehub/images/content/images/unauth-refresh/m365-copilot-rocksteady-commercial-value-b752680ae6.png"
-weight: 220
+weight: 250
 wiki_group: "Support"
 nested: true
 ---

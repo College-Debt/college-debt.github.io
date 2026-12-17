@@ -2,7 +2,7 @@
 title: "Add your machine"
 description: "Power in number"
 icon: "square-dashed-circle-plus"
-weight: 240
+weight: 270
 wiki_group: "Support"
 nested: true
 ---

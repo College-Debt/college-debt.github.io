@@ -2,7 +2,7 @@
 title: "Custom Paintings"
 description: "Add your own image to the server as paintings!"
 icon: "image-stack"
-weight: 301
+weight: 180
 wiki_group: "Minecraft"
 nested: true
 ---

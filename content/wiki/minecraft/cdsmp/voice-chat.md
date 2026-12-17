@@ -3,7 +3,7 @@ title: "Proximity voice chat"
 description: "Immersive voice chat without Discord"
 icon: "microphone-lines"
 cover: "/assets/wiki/d29a64a23694cd2346aabb94bea25245b7198553.png"
-weight: 73
+weight: 130
 wiki_group: "Minecraft"
 nested: true
 ---

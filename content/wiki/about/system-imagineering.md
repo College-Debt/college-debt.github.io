@@ -2,7 +2,7 @@
 title: "College Debt SI"
 description: "The internal technology R&D team."
 icon: "lightbulb"
-weight: 40
+weight: 50
 wiki_group: "About"
 ---
 

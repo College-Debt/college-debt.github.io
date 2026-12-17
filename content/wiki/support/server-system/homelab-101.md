@@ -2,7 +2,7 @@
 title: "Homelab 101"
 description: "A brief introduction to a homelab"
 icon: "nas"
-weight: 250
+weight: 280
 wiki_group: "Support"
 nested: true
 ---

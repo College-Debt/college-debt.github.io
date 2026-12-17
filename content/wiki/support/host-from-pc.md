@@ -2,7 +2,7 @@
 title: "Host from PC"
 description: "Run a multiplayer session from your PC."
 icon: "computer"
-weight: 40
+weight: 230
 wiki_group: "Support"
 ---
 

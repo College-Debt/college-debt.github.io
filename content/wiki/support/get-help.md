@@ -2,7 +2,7 @@
 title: "Get help"
 description: "When it's better together"
 icon: "circle-question"
-weight: 20
+weight: 210
 wiki_group: "Support"
 ---
 

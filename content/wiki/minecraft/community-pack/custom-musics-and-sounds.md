@@ -3,7 +3,7 @@ title: "Custom Musics & Sounds"
 icon: "compact-disc"
 description: "Add your own musics and sound effect to the server!"
 cover: "/assets/wiki/2024-03-13_19.04.24.png"
-weight: 302
+weight: 190
 wiki_group: "Minecraft"
 nested: true
 ---

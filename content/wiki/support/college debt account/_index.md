@@ -2,7 +2,7 @@
 title: "Microsoft account"
 description: "College Debt provided Microsoft account for members."
 icon: "circle-user"
-weight: 210
+weight: 240
 wiki_group: "Support"
 ---
 

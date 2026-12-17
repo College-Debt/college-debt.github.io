@@ -3,7 +3,7 @@ title: "Community Pack"
 description: "Adding your content to the server!"
 icon: "square-plus"
 cover: "https://collegedebt.app/assets/images/lumity-painting.png"
-weight: 300
+weight: 170
 wiki_group: "Minecraft"
 ---
 

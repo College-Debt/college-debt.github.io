@@ -2,7 +2,7 @@
 title: "Update history"
 description: "Changelog timeline."
 icon: "clock"
-weight: 69
+weight: 80
 wiki_group: "Minecraft"
 ---
 

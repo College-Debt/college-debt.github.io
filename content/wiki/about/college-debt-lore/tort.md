@@ -2,7 +2,7 @@
 title: "Tort"
 description: "CherryQuartzio's turtle"
 icon: "turtle"
-weight: 40
+weight: 30
 wiki_group: "About"
 nested: true
 ---

@@ -2,7 +2,7 @@
 title: "Server system"
 description: "The meat behind College Debt"
 icon: "server"
-weight: 230
+weight: 260
 wiki_group: "Support"
 ---
 

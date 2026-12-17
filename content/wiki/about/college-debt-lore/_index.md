@@ -2,7 +2,7 @@
 title: "Lore"
 description: "The story behind this entire odeal from Quang's POV"
 icon: "book"
-weight: 30
+weight: 20
 wiki_group: "About"
 ---
 

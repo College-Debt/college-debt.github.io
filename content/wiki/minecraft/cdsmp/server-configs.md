@@ -2,7 +2,7 @@
 title: "Server configs"
 description: "How the server is configured"
 icon: "sliders-up"
-weight: 79
+weight: 150
 wiki_group: "Minecraft"
 nested: true
 ---
