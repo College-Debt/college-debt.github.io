@@ -7,7 +7,7 @@ weight: 80
 wiki_group: "Minecraft"
 ---
 
-Cobble Debt is a modded spin-off of the College Debt SMP focusing on Pokémon gameplay from the [Cobbleverse](https://modrinth.com/modpack/cobbleverse) modpack. For more information about the gameplay and feature of the modpack, refer to the [Cobbleverse Wiki](https://www.cobbleverse.wiki/download).
+Cobble Debt is a modded spin-off of the College Debt SMP focusing on Pokémon from the [Cobbleverse](https://modrinth.com/modpack/cobbleverse) modpack. Several aspect of survival Minecraft is disabled intentionally for the vibes. Players are not necessarily required to have prior exposure to the Pokémon franchise to enjoy playing, as the server also serves as a good starting point.
 
 ## Cobbleverse Wiki
 
