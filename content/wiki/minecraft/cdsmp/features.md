@@ -43,3 +43,4 @@ One other thing you can use this book for is to customize item frames. You can t
 
 The server supports adding more features of your choosing to the server such as paintings, music discs, and goat horns.
 
+{{< content-ref url="community-pack.md" >}}community-pack.md{{< /content-ref >}}

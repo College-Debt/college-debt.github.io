@@ -8,9 +8,11 @@ wiki_group: "About"
 
 Welcome to College Debt, a Minecraft and friend get-together project created by CherryQuartzio & Zeroaf. We're doing this all for the vibes along with opportunities to experiment with things. This wiki is intended for server members to use as the official College Debt manual.
 
-## Minecraft
+## Account
 
 Our Minecraft servers featured an easy to use player content management system called My College Debt where players can manage their whitelist and add custom content to the server's data pack. If you have not already, reach out to an admin to claim your College Debt Account for access.
+
+{{< content-ref url="college-debt-account.md" >}}college-debt-account.md{{< /content-ref >}}
 
 ## Communication
 

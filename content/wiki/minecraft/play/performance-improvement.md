@@ -1,5 +1,6 @@
 ---
 title: "Performance improvement"
+description: "Squeeze more performance out of Minecraft Java."
 icon: "bolt"
 weight: 61
 wiki_group: "Minecraft"
