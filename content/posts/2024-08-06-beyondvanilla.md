@@ -6,6 +6,7 @@ category: Updates
 slug: beyondvanilla
 url: /updates/beyondvanilla/
 featured_image: /assets/images/beyond-vanilla.png
+featured_image_alt: "Minecraft hall with a pixel title that reads College Debt SMP Beyond Vanilla"
 ---
 
 Presenting the most unusual addition to the server up to date.

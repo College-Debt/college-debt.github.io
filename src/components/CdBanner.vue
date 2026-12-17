@@ -29,7 +29,6 @@ const kindClass = computed(() => (props.kind ? `is-${props.kind}` : ''));
   <div
     :class="[baseClass, kindClass]"
     :role="role"
-    aria-live="polite"
   >
     <strong v-if="title" class="mb-[0.15rem] block font-semibold">{{ title }}</strong>
     <slot>{{ message }}</slot>

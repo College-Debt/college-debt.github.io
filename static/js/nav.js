@@ -6,7 +6,9 @@ window.__cdA11y = window.__cdA11y || (function () {
         return Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (el) {
             if (el.closest('[aria-hidden="true"]')) return false;
             var style = window.getComputedStyle(el);
-            return style.display !== 'none' && style.visibility !== 'hidden';
+            if (style.display === 'none' || style.visibility === 'hidden' || Number.parseFloat(style.opacity) === 0) return false;
+            var rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
         });
     }
 

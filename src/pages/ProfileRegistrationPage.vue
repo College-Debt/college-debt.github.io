@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import CdBanner from '@/components/CdBanner.vue';
 import AdminAccountsTable, {
   type AdminWhitelistAccount,
@@ -54,6 +54,10 @@ const srAnnouncement = ref('');
 
 const javaInputRef = ref<HTMLInputElement | null>(null);
 const bedrockInputRef = ref<HTMLInputElement | null>(null);
+const javaFieldError = ref('');
+const bedrockFieldError = ref('');
+const confirmJavaRemove = ref(false);
+const confirmBedrockRemove = ref(false);
 const javaUsernameInput = ref('');
 const bedrockGamertagInput = ref('');
 
@@ -208,42 +212,82 @@ async function saveFields(payload: Record<string, string | null>, successMsg: st
 function submitJava(): void {
   const val = javaUsernameInput.value.trim();
   if (!val) {
-    setMainBanner({
-      kind: 'error',
-      message: 'Enter a Minecraft Java username or use Remove to clear it.',
-    });
+    javaFieldError.value = 'Enter a Minecraft Java username or use Remove to clear it.';
+    mainBanner.value = null;
     javaInputRef.value?.focus();
     return;
   }
+  javaFieldError.value = '';
   void saveFields(
     { javaUsername: val },
     'Minecraft Java username saved. The server whitelist syncs within ~60 seconds.',
   );
 }
 
+function askClearJava(): void {
+  if (isProfileLocked.value) return;
+  confirmJavaRemove.value = true;
+  confirmBedrockRemove.value = false;
+  void nextTick(() => {
+    document.getElementById('pr-java-confirm')?.focus();
+  });
+}
+
+function cancelClearJava(): void {
+  confirmJavaRemove.value = false;
+  void nextTick(() => {
+    document.getElementById('pr-java-clear')?.focus();
+  });
+}
+
 function clearJava(): void {
+  confirmJavaRemove.value = false;
   void saveFields({ javaUsername: null }, 'Minecraft Java username removed from your profile.');
 }
 
 function submitBedrock(): void {
   const val = bedrockGamertagInput.value.trim();
   if (!val) {
-    setMainBanner({
-      kind: 'error',
-      message: 'Enter an Xbox Gamertag or use Remove to clear it.',
-    });
+    bedrockFieldError.value = 'Enter an Xbox Gamertag or use Remove to clear it.';
+    mainBanner.value = null;
     bedrockInputRef.value?.focus();
     return;
   }
+  bedrockFieldError.value = '';
   void saveFields(
     { bedrockGamertag: val },
     'Xbox Gamertag saved. Floodgate whitelist entry will sync automatically.',
   );
 }
 
+function askClearBedrock(): void {
+  if (isProfileLocked.value) return;
+  confirmBedrockRemove.value = true;
+  confirmJavaRemove.value = false;
+  void nextTick(() => {
+    document.getElementById('pr-bedrock-confirm')?.focus();
+  });
+}
+
+function cancelClearBedrock(): void {
+  confirmBedrockRemove.value = false;
+  void nextTick(() => {
+    document.getElementById('pr-bedrock-clear')?.focus();
+  });
+}
+
 function clearBedrock(): void {
+  confirmBedrockRemove.value = false;
   void saveFields({ bedrockGamertag: null }, 'Xbox Gamertag removed from your profile.');
 }
+
+watch(javaUsernameInput, () => {
+  javaFieldError.value = '';
+});
+
+watch(bedrockGamertagInput, () => {
+  bedrockFieldError.value = '';
+});
 
 function reloadAll(): void {
   void Promise.all([loadProfile(), loadAdminData()]);
@@ -322,8 +366,11 @@ onMounted(() => {
               placeholder="e.g. Technoblade"
               :disabled="isProfileLocked"
               :aria-disabled="isOffline ? 'true' : undefined"
+              :aria-invalid="javaFieldError ? 'true' : undefined"
+              :aria-describedby="javaFieldError ? 'pr-java-error' : undefined"
               :title="offlineProfileTitle()"
             >
+            <p v-if="javaFieldError" id="pr-java-error" class="pr-field-error">{{ javaFieldError }}</p>
           </div>
 
           <dl v-if="hasJava" class="pr-meta-dl" id="pr-java-meta">
@@ -350,7 +397,7 @@ onMounted(() => {
               Save Java Username
             </button>
             <button
-              v-if="hasJava"
+              v-if="hasJava && !confirmJavaRemove"
               type="button"
               class="pt-btn pt-btn-danger-outline"
               :class="{ 'cd-offline-disabled': isOffline }"
@@ -358,10 +405,27 @@ onMounted(() => {
               :disabled="isProfileLocked"
               :aria-disabled="isOffline ? 'true' : undefined"
               :title="offlineProfileTitle()"
-              @click="clearJava"
+              @click="askClearJava"
             >
               Remove
             </button>
+          </div>
+          <div v-if="hasJava && confirmJavaRemove" class="pt-inline-confirm">
+            <p>Remove your Java username from the whitelist?</p>
+            <div class="pt-inline-btn-row">
+              <button
+                type="button"
+                id="pr-java-confirm"
+                class="pt-btn pt-btn-danger pt-btn-xs"
+                :disabled="isProfileLocked"
+                @click="clearJava"
+              >
+                Confirm
+              </button>
+              <button type="button" class="pt-btn pt-btn-xs" @click="cancelClearJava">
+                Cancel
+              </button>
+            </div>
           </div>
         </form>
       </section>
@@ -397,8 +461,11 @@ onMounted(() => {
               placeholder="e.g. stampylongnose"
               :disabled="isProfileLocked"
               :aria-disabled="isOffline ? 'true' : undefined"
+              :aria-invalid="bedrockFieldError ? 'true' : undefined"
+              :aria-describedby="bedrockFieldError ? 'pr-bedrock-error' : undefined"
               :title="offlineProfileTitle()"
             >
+            <p v-if="bedrockFieldError" id="pr-bedrock-error" class="pr-field-error">{{ bedrockFieldError }}</p>
           </div>
 
           <dl v-if="hasBedrock" class="pr-meta-dl" id="pr-bedrock-meta">
@@ -429,7 +496,7 @@ onMounted(() => {
               Save Xbox Gamertag
             </button>
             <button
-              v-if="hasBedrock"
+              v-if="hasBedrock && !confirmBedrockRemove"
               type="button"
               class="pt-btn pt-btn-danger-outline"
               :class="{ 'cd-offline-disabled': isOffline }"
@@ -437,10 +504,27 @@ onMounted(() => {
               :disabled="isProfileLocked"
               :aria-disabled="isOffline ? 'true' : undefined"
               :title="offlineProfileTitle()"
-              @click="clearBedrock"
+              @click="askClearBedrock"
             >
               Remove
             </button>
+          </div>
+          <div v-if="hasBedrock && confirmBedrockRemove" class="pt-inline-confirm">
+            <p>Remove your Xbox Gamertag from the whitelist?</p>
+            <div class="pt-inline-btn-row">
+              <button
+                type="button"
+                id="pr-bedrock-confirm"
+                class="pt-btn pt-btn-danger pt-btn-xs"
+                :disabled="isProfileLocked"
+                @click="clearBedrock"
+              >
+                Confirm
+              </button>
+              <button type="button" class="pt-btn pt-btn-xs" @click="cancelClearBedrock">
+                Cancel
+              </button>
+            </div>
           </div>
         </form>
       </section>

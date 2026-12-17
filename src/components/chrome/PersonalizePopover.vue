@@ -199,7 +199,7 @@ onUnmounted(() => {
             title="System sync"
             @click="selectTheme('auto')"
           >
-            <span class="site-theme-circle inline-flex size-[34px] items-center justify-center rounded-full border-none bg-transparent transition-all duration-100" aria-hidden="true">
+            <span class="site-theme-circle inline-flex size-[34px] items-center justify-center rounded-full border-none bg-transparent transition-shadow duration-100" aria-hidden="true">
               <svg width="34" height="34" viewBox="0 0 34 34" class="block size-[34px] rounded-full" aria-hidden="true">
                 <defs>
                   <clipPath id="site-theme-auto-clip">
@@ -225,7 +225,7 @@ onUnmounted(() => {
             title="Light theme"
             @click="selectTheme('light')"
           >
-            <span class="site-theme-circle inline-flex size-[34px] items-center justify-center rounded-full border border-[#cfcabe] bg-[#f8f7f5] transition-all duration-100" aria-hidden="true" />
+            <span class="site-theme-circle inline-flex size-[34px] items-center justify-center rounded-full border border-[#cfcabe] bg-[#f8f7f5] transition-shadow duration-100" aria-hidden="true" />
             <span class="site-theme-option-text font-inherit text-[0.76rem] font-medium leading-[1.2]">Light</span>
           </button>
 
@@ -238,7 +238,7 @@ onUnmounted(() => {
             title="Dark theme"
             @click="selectTheme('dark')"
           >
-            <span class="site-theme-circle inline-flex size-[34px] items-center justify-center rounded-full border border-[#374151] bg-[#1c1e22] transition-all duration-100" aria-hidden="true" />
+            <span class="site-theme-circle inline-flex size-[34px] items-center justify-center rounded-full border border-[#374151] bg-[#1c1e22] transition-shadow duration-100" aria-hidden="true" />
             <span class="site-theme-option-text font-inherit text-[0.76rem] font-medium leading-[1.2]">Dark</span>
           </button>
         </div>

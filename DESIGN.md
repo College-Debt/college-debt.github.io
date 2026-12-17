@@ -16,7 +16,8 @@ Defined in [`static/css/wp-theme.css`](file:///Users/cherryquartzio/Repos/colleg
 | `--wp--preset--color--contrast` | `#111111` | `#f0f1f3` | Primary copy & headings |
 | `--wp--preset--color--contrast-2` | `#636363` | `#9ca3af` | Secondary copy, field labels, dates, author metadata |
 | `--wp--preset--color--contrast-3` | `#a4a4a4` | `#374151` | Rules (`<hr>`), pager separators |
-| `--wp--preset--color--accent` | `#cfcabe` | `#2a2e35` | Card borders, dividers, control outlines |
+| `--wp--preset--color--accent` | `#cfcabe` | `#2a2e35` | Card borders and dividers |
+| `--control-border` | `#7a756e` | `#767e8c` | Text field, select, and dropdown borders (3:1 against the field fill and the card) |
 | `--wp--preset--color--accent-2` | `#c2a990` | `#d4bba2` | Warm parchment accent |
 | `--header-bg` | `#f0efedc9` | `rgba(19, 20, 22, 0.85)` | Translucent sticky header background |
 | `--backdrop-scrim` | `rgba(240, 239, 237, 0.75)` | `rgba(10, 11, 13, 0.75)` | Frosted modal & lightbox backdrop |
@@ -26,15 +27,15 @@ Declared in [`static/css/theme-personalize.css`](file:///Users/cherryquartzio/Re
 
 | Attribute | Light Solid | Light Hover | Light Muted | Dark Solid | Dark Hover | Dark Muted | Dark Contrast Text |
 |---|---|---|---|---|---|---|---|
-| `cyan` (default) | `#0e7490` | `#0891b2` | `rgba(14, 116, 144, 0.12)` | `#22d3ee` | `#67e8f9` | `rgba(34, 211, 238, 0.16)` | `#111111` |
-| `red` | `#b02e26` | `#c83830` | `rgba(176, 46, 38, 0.12)` | `#e0554c` | `#f87171` | `rgba(224, 85, 76, 0.18)` | `#ffffff` |
-| `orange` | `#c95a00` | `#e06800` | `rgba(201, 90, 0, 0.12)` | `#f9801d` | `#fb923c` | `rgba(249, 128, 29, 0.18)` | `#111111` |
-| `yellow` | `#9a6e00` | `#b88400` | `rgba(234, 179, 8, 0.18)` | `#facc15` | `#fde047` | `rgba(250, 204, 21, 0.18)` | `#111111` |
-| `lime` | `#5e8a00` | `#6f9f00` | `rgba(94, 138, 0, 0.12)` | `#80c71f` | `#a3e635` | `rgba(128, 199, 31, 0.18)` | `#111111` |
-| `green` | `#3c6114` | `#4d7a1a` | `rgba(60, 97, 20, 0.12)` | `#5e7c16` | `#84cc16` | `rgba(94, 124, 22, 0.18)` | `#ffffff` |
-| `light-blue` | `#0284c7` | `#0369a1` | `rgba(2, 132, 199, 0.13)` | `#38bdf8` | `#7dd3fc` | `rgba(56, 189, 248, 0.18)` | `#111111` |
-| `blue` | `#2b3fa3` | `#374fc7` | `rgba(43, 63, 163, 0.12)` | `#5865f2` | `#818cf8` | `rgba(88, 101, 242, 0.18)` | `#ffffff` |
-| `purple` | `#742da3` | `#8a38c2` | `rgba(116, 45, 163, 0.12)` | `#a855f7` | `#c084fc` | `rgba(168, 85, 247, 0.18)` | `#ffffff` |
+| `cyan` (default) | `#0e7490` | `#007fa0` | `rgba(14, 116, 144, 0.12)` | `#22d3ee` | `#67e8f9` | `rgba(34, 211, 238, 0.16)` | `#111111` |
+| `red` | `#b02e26` | `#c83830` | `rgba(176, 46, 38, 0.12)` | `#c93f39` | `#ca474b` | `rgba(201, 63, 57, 0.18)` | `#ffffff` |
+| `orange` | `#bd4f00` | `#c65000` | `rgba(189, 79, 0, 0.12)` | `#f9801d` | `#fb923c` | `rgba(249, 128, 29, 0.18)` | `#111111` |
+| `yellow` | `#956900` | `#9e6b00` | `rgba(234, 179, 8, 0.18)` | `#facc15` | `#fde047` | `rgba(250, 204, 21, 0.18)` | `#111111` |
+| `lime` | `#517c00` | `#548100` | `rgba(81, 124, 0, 0.12)` | `#80c71f` | `#a3e635` | `rgba(128, 199, 31, 0.18)` | `#111111` |
+| `green` | `#3c6114` | `#4d7a1a` | `rgba(60, 97, 20, 0.12)` | `#5e7c16` | `#418400` | `rgba(94, 124, 22, 0.18)` | `#ffffff` |
+| `light-blue` | `#007abd` | `#0369a1` | `rgba(0, 122, 189, 0.13)` | `#38bdf8` | `#7dd3fc` | `rgba(56, 189, 248, 0.18)` | `#111111` |
+| `blue` | `#2b3fa3` | `#374fc7` | `rgba(43, 63, 163, 0.12)` | `#5460ed` | `#636ad3` | `rgba(84, 96, 237, 0.18)` | `#ffffff` |
+| `purple` | `#742da3` | `#8a38c2` | `rgba(116, 45, 163, 0.12)` | `#9843e5` | `#9458cc` | `rgba(152, 67, 229, 0.18)` | `#ffffff` |
 | `pink` | `#b8326a` | `#cf3e7c` | `rgba(184, 50, 106, 0.12)` | `#f472b6` | `#f9a8d4` | `rgba(244, 114, 182, 0.18)` | `#111111` |
 | `gray` | `#4b5563` | `#374151` | `rgba(75, 85, 99, 0.13)` | `#9ca3af` | `#d1d5db` | `rgba(156, 163, 175, 0.18)` | `#111111` |
 | `jeb` | `oklch(0.52 0.18 H)` | `oklch(0.44 0.18 H+45deg)` | `oklch(0.55 0.16 H / 0.14)` | `oklch(0.76 0.16 H)` | `oklch(0.84 0.14 H+45deg)` | `oklch(0.76 0.16 H / 0.18)` | `#ffffff` / `#111111` |
@@ -105,9 +106,9 @@ All individual labeled buttons share a **`40px`** standard height so controls al
 - **Multi-line navigation & post cards (`.wiki-pager-card`, `.wiki-content-ref-link`, `.post-entry-card`)**: `.wiki-pager-card` and `.wiki-content-ref-link` use `base-2` surface, `8px` radius, `1rem 1.25rem` padding with auto height; `.post-entry-card` uses a clear (`transparent`) background, `1px solid var(--wp--preset--color--contrast-3)` outline, `8px` radius, normal-weight title with a full-card stretched post link (`z-index: 1`), and individually clickable author/category links (`z-index: 2`). Both Wiki (`wiki/single.html`, `list.html`) and Posts (`posts/single.html` via `.post-pager-wrap`) enforce identical pager spacing (`3.5rem` desktop / `2.5rem` mobile `<= 820px` top margin above divider, and `2rem` total bottom clearance before `<footer>`).
 
 ### B. Inputs, Selects & Steppers
-- **Universal Focus Rule** ([`static/css/custom.css`](file:///Users/cherryquartzio/Repos/college-debt.github.io/static/css/custom.css)): Text `<input>` and `<textarea>` controls remove outer focus outlines (`outline: none !important`) and highlight solely via `border-color: var(--brand-accent) !important`. Non-focus clicks keep outlines suppressed (`:focus:not(:focus-visible)`).
+- **Universal Focus Rule** ([`assets/css/components.css`](file:///Users/cherryquartzio/Repos/college-debt.github.io/assets/css/components.css)): Links, buttons, summaries, and `[tabindex]` controls use a two-tone `:focus-visible` ring (`box-shadow: 0 0 0 2px var(--wp--preset--color--base)` inside `outline: 2px solid var(--wp--preset--color--contrast)` at `outline-offset: 2px`). Text `<input>` and `<textarea>` controls remove outer focus outlines (`outline: none !important`) and highlight solely via `border-color: var(--brand-accent) !important`. Non-focus clicks keep outlines suppressed (`:focus:not(:focus-visible)`).
 - **Studio Form Fields & Custom Dropdowns (`.pt-input`, `.pt-dropdown`)**:
-  - Height: `38px`, `8px` radius (`--radius-default`), `background: var(--wp--preset--color--base)`, `1px solid var(--wp--preset--color--accent)`, `0.9rem` font size.
+  - Height: `38px`, `8px` radius (`--radius-default`), `background: var(--wp--preset--color--base)`, `1px solid var(--control-border)`, `0.9rem` font size.
   - `.pt-input`: `padding: 0.45rem 0.75rem`. Compact inline variant (`.pt-input-compact`): `34px` height, `0.84rem`.
   - `.pt-dropdown`: Site-themed ARIA `listbox` replacement (zero browser-native `<select>` popups) rendered for Detail Scale, Canvas Scaling, Audible Range, and Gallery Filters. Trigger button aligns label left (`0.75rem`) and `16×16` chevron SVG right (`rotate(-180deg)` counterclockwise when `.is-open`); border highlights to `--brand-accent` whenever `.is-open` (plus keyboard `:focus-visible`) and clears cleanly upon closing. Floating `.pt-dropdown-menu` uses `base-2` surface, `12px` popover radius, `6px` padding, `4px` option gap, and `8px` option tiles; selected entries (`.is-selected`) keep `--brand-accent-muted` fill, `--brand-accent` text (`font-weight: 500`), and checkmark `.pt-dropdown-option-check`, while hovering or arrow-navigating non-selected entries uses neutral sidebar-matched gray (`rgba(0, 0, 0, 0.05)` light / `rgba(255, 255, 255, 0.06)` dark).
 - **Increment Steppers (`.pt-stepper`)**:
@@ -167,5 +168,5 @@ All individual labeled buttons share a **`40px`** standard height so controls al
 
 ### D. Native Status Page (`/status/`, [`static/css/status.css`](file:///Users/cherryquartzio/Repos/college-debt.github.io/static/css/status.css)) & `status.collegedebt.app`
 - **Layout & Cards**: Centered `1120px` container (`.status-container`), `<h1>` and group `<h2>` headings in `'Minecraft', monospace`, `40px` neutral Refresh `.status-btn`, summary `.status-overall-card` with status dot (`is-up`/`is-maint`/`is-down`/`is-pending`), and 2-column `.status-grid` monitor cards (`1-col` at `<= 860px`) built from `.status-card` (`base-2` surface, `1px solid accent`, `8px` radius, zero hover shadows).
-- **Tags & Heartbeat Bar**: Kuma `tags` (`Players`, `Version`, `Modpack`, `Host`, `Platform`) render as semantic `.status-tag` chips (`--brand-accent-muted` for active `Players`, amber for `Maintenance`, neutral `base` otherwise), paired with a `50`-slot `.status-hb-bar` of focusable `24px`-tall `3px`-rounded ticks (`status-tick`) and live inline check readout (`.status-hb-meta`).
+- **Tags & Heartbeat Bar**: Kuma `tags` (`Players`, `Version`, `Modpack`, `Host`, `Platform`) render as semantic `.status-tag` chips (`--brand-accent-muted` for active `Players`, amber for `Maintenance`, neutral `base` otherwise), paired with one `24px`-tall `.status-hb-bar` slider (`role="slider"`) of `50` `3px`-rounded ticks. Arrow keys and pointer clicks select a sample, the inline readout (`.status-hb-meta`) states that sample, and non-up ticks add a stripe or dash pattern beside their color.
 - **Classic Kuma Parity (`status.collegedebt.app`)**: Custom CSS injected into Uptime Kuma loads `Minecraft` and `Inter` from `https://collegedebt.app/assets/fonts/`, applies the same light/Onyx dark surfaces (`#f0efed`/`#131416`), flush description margins, and instant (no-transition) group collapse toggles.

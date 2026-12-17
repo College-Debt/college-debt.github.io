@@ -4,7 +4,7 @@
     <div class="mx-auto w-full max-w-[800px]">
       {{ with .Params.featured_image }}
       <figure class="wp-block-post-featured-image mt-0 mb-[var(--wp--preset--spacing--40)]">
-        <img width="2122" height="960" src="{{ . }}" class="block h-auto w-full max-w-full rounded-[var(--radius-default)] object-cover" alt="{{ $.Title }}" decoding="async" fetchpriority="high">
+        <img width="2122" height="960" src="{{ . }}" class="block h-auto w-full max-w-full rounded-[var(--radius-default)] object-cover" alt="{{ with $.Params.featured_image_alt }}{{ . }}{{ else }}{{ $.Title }}{{ end }}" decoding="async" fetchpriority="high">
       </figure>
       {{ end }}
 

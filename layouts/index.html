@@ -6,7 +6,7 @@
       <p class="mt-5 mb-0 text-center text-ink">Now with tort</p>
     </div>
     <figure class="home-hero-image mx-auto mt-[60px] mb-0 max-w-[1280px]">
-      <img src="/assets/images/tort.jpg" alt="tort" class="block h-auto w-full rounded-[var(--radius-default)]">
+      <img src="/assets/images/tort.jpg" width="4080" height="3072" alt="Tort, a teal and yellow plush turtle with a row of pastel shell beads along its back, lying on a white fluffy blanket" class="block h-auto w-full rounded-[var(--radius-default)]">
     </figure>
   </section>
 
@@ -17,7 +17,7 @@
         <p class="m-0 text-center text-white">If you're a visitor, head to the About page to learn more about us.</p>
         <p class="m-0 text-center text-white">For members, jump to the wiki to get started!</p>
         <div class="mt-2 flex w-full items-center justify-center">
-          <a class="cd-btn-sharp bg-white text-[#111111] hover:bg-white hover:text-accent focus-visible:bg-white focus-visible:text-accent text-[length:var(--wp--preset--font-size--medium)]" href="/wiki/">Or click here for the wiki</a>
+          <a class="cd-btn-sharp bg-white text-[#111111] hover:bg-white hover:text-accent focus-visible:bg-white focus-visible:text-accent text-[length:var(--wp--preset--font-size--medium)]" href="/wiki/">Open the wiki</a>
         </div>
       </div>
     </div>
@@ -26,7 +26,7 @@
   <section class="w-full px-[var(--wp--preset--spacing--40)] py-[60px] box-border">
     <h2 class="font-mc-crisp mx-auto mt-0 mb-[var(--wp--preset--spacing--10)] max-w-[1280px] text-[length:var(--h1-font-size)] font-medium leading-none text-ink">Posts</h2>
     <div class="mx-auto max-w-[1280px]">
-      {{ partial "post_list.html" (where site.RegularPages "Section" "posts") }}
+      {{ partial "post_list.html" (dict "posts" (where site.RegularPages "Section" "posts") "heading" "h3") }}
     </div>
   </section>
 </main>

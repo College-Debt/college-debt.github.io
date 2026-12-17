@@ -658,7 +658,7 @@
     .wiki-article-body details > summary:hover { background-color: rgba(128, 128, 128, 0.04); }
     .wiki-article-body details > summary:hover .wiki-expandable-chevron { color: var(--brand-accent); }
   }
-  .wiki-article-body details > summary:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: -2px; }
+  .wiki-article-body details > summary:focus-visible { outline: 2px solid var(--wp--preset--color--contrast); outline-offset: 2px; box-shadow: 0 0 0 2px var(--wp--preset--color--base); }
   .wiki-article-body details > .wiki-expandable-content { padding: 0.25rem 1.15rem 1.15rem 2.15rem; box-sizing: border-box; }
   .wiki-article-body details > :not(summary):not(.wiki-expandable-content) { margin-left: 2.15rem; margin-right: 1.15rem; }
   .wiki-article-body details > :not(summary):not(.wiki-expandable-content):last-child { margin-bottom: 1.15rem; }

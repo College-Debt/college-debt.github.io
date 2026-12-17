@@ -212,8 +212,9 @@
     box-sizing: border-box;
   }
   .wiki-pager-card:focus-visible {
-    outline: 2px solid var(--brand-accent);
+    outline: 2px solid var(--wp--preset--color--contrast);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--wp--preset--color--base);
   }
   @media (hover: hover) {
     .wiki-pager-card:hover { border-color: var(--brand-accent); }

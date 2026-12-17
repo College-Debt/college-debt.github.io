@@ -126,8 +126,12 @@
   summary:focus-visible,
   [tabindex]:focus-visible,
   select:focus-visible {
-    outline: 2px solid var(--brand-accent);
+    outline: 2px solid var(--wp--preset--color--contrast);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--wp--preset--color--base);
+  }
+  .cd-btn-sharp:focus-visible {
+    box-shadow: 0 0 0 2px var(--wp--preset--color--base), var(--wp--preset--shadow--sharp);
   }
   input[type="text"]:focus-visible,
   input[type="search"]:focus-visible,
@@ -172,8 +176,9 @@
   input[type="range"].cd-slider:focus-visible,
   input[type="range"].pt-range:focus-visible,
   input[type="range"].au-full-slider:focus-visible {
-    outline: 2px solid var(--brand-accent);
+    outline: 2px solid var(--wp--preset--color--contrast);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--wp--preset--color--base);
   }
 
   input[type="range"].cd-slider::-webkit-slider-runnable-track,
@@ -413,20 +418,32 @@
     border-color: var(--wp--preset--color--accent);
   }
   .status-dot.is-up,
-  .status-tick.is-up { background: #16a34a; }
+  .status-tick.is-up { background-color: #16a34a; }
   .status-dot.is-maint,
-  .status-tick.is-maint { background: #d97706; }
+  .status-tick.is-maint { background-color: #d97706; }
   .status-dot.is-down,
-  .status-tick.is-down { background: #dc2626; }
+  .status-tick.is-down { background-color: #dc2626; }
   .status-dot.is-pending,
-  .status-tick.is-pending { background: var(--wp--preset--color--contrast-2); }
-  .status-badge.is-up { background: rgba(22, 163, 74, 0.12); border-color: transparent; color: #15803d; }
+  .status-tick.is-pending { background-color: var(--wp--preset--color--contrast-2); }
+  .status-tick.is-maint {
+    background-image: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0, 0, 0, 0.42) 3px 5px);
+  }
+  .status-tick.is-down {
+    background-image: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.92) 0 2px, transparent 2px 6px);
+  }
+  .status-tick.is-pending {
+    background-image: repeating-linear-gradient(90deg, transparent 0 2px, rgba(0, 0, 0, 0.45) 2px 3px);
+  }
+  .status-tick.is-current {
+    box-shadow: inset 0 0 0 2px var(--wp--preset--color--contrast);
+  }
+  .status-badge.is-up { background: rgba(22, 163, 74, 0.12); border-color: transparent; color: #147a3a; }
   .status-badge.is-maint,
-  .status-tag.is-maint,
-  .status-tag.is-maint .status-tag-value { background: rgba(217, 119, 6, 0.14); border-color: transparent; color: #b45309; font-weight: 600; }
+  .status-tag.is-maint { background: rgba(217, 119, 6, 0.14); border-color: transparent; color: #a84c08; font-weight: 600; }
   .status-badge.is-down { background: rgba(220, 38, 38, 0.12); border-color: transparent; color: #b91c1c; }
-  .status-tag.is-accent,
-  .status-tag.is-accent .status-tag-value { background: var(--brand-accent-muted); border-color: transparent; color: var(--brand-accent); font-weight: 600; }
+  .status-tag.is-accent { background: var(--brand-accent-muted); border-color: transparent; color: var(--brand-accent); font-weight: 600; }
+  .status-tag.is-maint .status-tag-value,
+  .status-tag.is-accent .status-tag-value { color: inherit; font-weight: 600; }
   .status-banner.is-warning { border-color: #d97706; background: rgba(217, 119, 6, 0.1); }
   .status-banner.is-error { border-color: #dc2626; background: rgba(220, 38, 38, 0.1); }
   .status-banner.is-info { border-color: var(--brand-accent); background: var(--brand-accent-muted); }
@@ -434,25 +451,23 @@
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]) .status-badge.is-up { color: #4ade80; }
     html:not([data-theme="light"]) .status-badge.is-maint,
-    html:not([data-theme="light"]) .status-tag.is-maint,
-    html:not([data-theme="light"]) .status-tag.is-maint .status-tag-value { color: #fbbf24; }
+    html:not([data-theme="light"]) .status-tag.is-maint { color: #fbbf24; }
     html:not([data-theme="light"]) .status-badge.is-down { color: #f87171; }
     html:not([data-theme="light"]) .status-dot.is-up,
-    html:not([data-theme="light"]) .status-tick.is-up { background: #22c55e; }
+    html:not([data-theme="light"]) .status-tick.is-up { background-color: #22c55e; }
     html:not([data-theme="light"]) .status-dot.is-maint,
-    html:not([data-theme="light"]) .status-tick.is-maint { background: #f59e0b; }
+    html:not([data-theme="light"]) .status-tick.is-maint { background-color: #f59e0b; }
     html:not([data-theme="light"]) .status-dot.is-down,
-    html:not([data-theme="light"]) .status-tick.is-down { background: #ef4444; }
+    html:not([data-theme="light"]) .status-tick.is-down { background-color: #ef4444; }
   }
   html[data-theme="dark"] .status-badge.is-up { color: #4ade80; }
   html[data-theme="dark"] .status-badge.is-maint,
-  html[data-theme="dark"] .status-tag.is-maint,
-  html[data-theme="dark"] .status-tag.is-maint .status-tag-value { color: #fbbf24; }
+  html[data-theme="dark"] .status-tag.is-maint { color: #fbbf24; }
   html[data-theme="dark"] .status-badge.is-down { color: #f87171; }
   html[data-theme="dark"] .status-dot.is-up,
-  html[data-theme="dark"] .status-tick.is-up { background: #22c55e; }
+  html[data-theme="dark"] .status-tick.is-up { background-color: #22c55e; }
   html[data-theme="dark"] .status-dot.is-maint,
-  html[data-theme="dark"] .status-tick.is-maint { background: #f59e0b; }
+  html[data-theme="dark"] .status-tick.is-maint { background-color: #f59e0b; }
   html[data-theme="dark"] .status-dot.is-down,
-  html[data-theme="dark"] .status-tick.is-down { background: #ef4444; }
+  html[data-theme="dark"] .status-tick.is-down { background-color: #ef4444; }
 }

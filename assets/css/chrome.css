@@ -301,8 +301,9 @@
   .site-account-btn:focus-visible,
   .site-account-btn-mobile-nav:focus-visible,
   .site-mobile-nav-close:focus-visible {
-    outline: 2px solid var(--brand-accent);
-    outline-offset: 3px;
+    outline: 2px solid var(--wp--preset--color--contrast);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--wp--preset--color--base);
     border-radius: 4px;
     color: var(--brand-accent);
   }
@@ -716,9 +717,9 @@
     transform: scale(1);
   }
   .site-accent-swatch[data-accent-value="red"]        { background-color: #b02e26; }
-  .site-accent-swatch[data-accent-value="orange"]     { background-color: #c95a00; }
+  .site-accent-swatch[data-accent-value="orange"]     { background-color: #bd4f00; }
   .site-accent-swatch[data-accent-value="yellow"]     { background-color: #eab308; color: #111111; }
-  .site-accent-swatch[data-accent-value="lime"]       { background-color: #5e8a00; }
+  .site-accent-swatch[data-accent-value="lime"]       { background-color: #517c00; }
   .site-accent-swatch[data-accent-value="green"]      { background-color: #3c6114; }
   .site-accent-swatch[data-accent-value="cyan"]       { background-color: #06b6d4; }
   .site-accent-swatch[data-accent-value="light-blue"] { background-color: #0ea5e9; }
@@ -735,7 +736,7 @@
     position: absolute;
     inset: 1px;
     border-radius: 50%;
-    background: conic-gradient(from 0deg, #e0554c, #f9801d, #facc15, #80c71f, #22d3ee, #5865f2, #a855f7, #f472b6, #e0554c);
+    background: conic-gradient(from 0deg, #c93f39, #f9801d, #facc15, #80c71f, #22d3ee, #5460ed, #9843e5, #f472b6, #c93f39);
     pointer-events: none;
   }
   .site-accent-jeb-ring {
@@ -752,12 +753,12 @@
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
   }
   .site-accent-swatch[data-accent-value="red"][aria-checked="true"]        { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #b02e26; }
-  .site-accent-swatch[data-accent-value="orange"][aria-checked="true"]     { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #c95a00; }
+  .site-accent-swatch[data-accent-value="orange"][aria-checked="true"]     { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #bd4f00; }
   .site-accent-swatch[data-accent-value="yellow"][aria-checked="true"]     { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #ca8a04; }
-  .site-accent-swatch[data-accent-value="lime"][aria-checked="true"]       { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #5e8a00; }
+  .site-accent-swatch[data-accent-value="lime"][aria-checked="true"]       { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #517c00; }
   .site-accent-swatch[data-accent-value="green"][aria-checked="true"]      { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #3c6114; }
   .site-accent-swatch[data-accent-value="cyan"][aria-checked="true"]       { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #0e7490; }
-  .site-accent-swatch[data-accent-value="light-blue"][aria-checked="true"] { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #0284c7; }
+  .site-accent-swatch[data-accent-value="light-blue"][aria-checked="true"] { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #007abd; }
   .site-accent-swatch[data-accent-value="blue"][aria-checked="true"]       { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #2b3fa3; }
   .site-accent-swatch[data-accent-value="purple"][aria-checked="true"]     { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #742da3; }
   .site-accent-swatch[data-accent-value="pink"][aria-checked="true"]       { box-shadow: 0 0 0 2px var(--wp--preset--color--base-2), 0 0 0 4px #b8326a; }
@@ -766,51 +767,51 @@
 
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]) .site-accent-swatch { border-color: rgba(255, 255, 255, 0.16); }
-    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="red"]        { background-color: #e0554c; }
+    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="red"]        { background-color: #c93f39; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="orange"]     { background-color: #f9801d; color: #111111; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="yellow"]     { background-color: #facc15; color: #111111; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="lime"]       { background-color: #80c71f; color: #111111; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="green"]      { background-color: #5e7c16; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="cyan"]       { background-color: #22d3ee; color: #111111; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="light-blue"] { background-color: #38bdf8; color: #111111; }
-    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="blue"]       { background-color: #5865f2; }
-    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="purple"]     { background-color: #a855f7; }
+    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="blue"]       { background-color: #5460ed; }
+    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="purple"]     { background-color: #9843e5; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="pink"]       { background-color: #f472b6; color: #111111; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="gray"]       { background-color: #9ca3af; color: #111111; }
-    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="red"][aria-checked="true"]        { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #e0554c; }
+    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="red"][aria-checked="true"]        { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #c93f39; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="orange"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #f9801d; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="yellow"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #facc15; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="lime"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #80c71f; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="green"][aria-checked="true"]      { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #5e7c16; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="cyan"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #22d3ee; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="light-blue"][aria-checked="true"] { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #38bdf8; }
-    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="blue"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #5865f2; }
-    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="purple"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #a855f7; }
+    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="blue"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #5460ed; }
+    html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="purple"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #9843e5; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="pink"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #f472b6; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="gray"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #9ca3af; }
     html:not([data-theme="light"]) .site-accent-swatch[data-accent-value="jeb"][aria-checked="true"]        { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px var(--brand-accent); }
   }
   html[data-theme="dark"] .site-accent-swatch { border-color: rgba(255, 255, 255, 0.16); }
-  html[data-theme="dark"] .site-accent-swatch[data-accent-value="red"]        { background-color: #e0554c; }
+  html[data-theme="dark"] .site-accent-swatch[data-accent-value="red"]        { background-color: #c93f39; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="orange"]     { background-color: #f9801d; color: #111111; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="yellow"]     { background-color: #facc15; color: #111111; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="lime"]       { background-color: #80c71f; color: #111111; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="green"]      { background-color: #5e7c16; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="cyan"]       { background-color: #22d3ee; color: #111111; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="light-blue"] { background-color: #38bdf8; color: #111111; }
-  html[data-theme="dark"] .site-accent-swatch[data-accent-value="blue"]       { background-color: #5865f2; }
-  html[data-theme="dark"] .site-accent-swatch[data-accent-value="purple"]     { background-color: #a855f7; }
+  html[data-theme="dark"] .site-accent-swatch[data-accent-value="blue"]       { background-color: #5460ed; }
+  html[data-theme="dark"] .site-accent-swatch[data-accent-value="purple"]     { background-color: #9843e5; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="pink"]       { background-color: #f472b6; color: #111111; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="gray"]       { background-color: #9ca3af; color: #111111; }
-  html[data-theme="dark"] .site-accent-swatch[data-accent-value="red"][aria-checked="true"]        { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #e0554c; }
+  html[data-theme="dark"] .site-accent-swatch[data-accent-value="red"][aria-checked="true"]        { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #c93f39; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="orange"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #f9801d; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="yellow"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #facc15; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="lime"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #80c71f; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="green"][aria-checked="true"]      { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #5e7c16; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="cyan"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #22d3ee; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="light-blue"][aria-checked="true"] { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #38bdf8; }
-  html[data-theme="dark"] .site-accent-swatch[data-accent-value="blue"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #5865f2; }
-  html[data-theme="dark"] .site-accent-swatch[data-accent-value="purple"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #a855f7; }
+  html[data-theme="dark"] .site-accent-swatch[data-accent-value="blue"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #5460ed; }
+  html[data-theme="dark"] .site-accent-swatch[data-accent-value="purple"][aria-checked="true"]     { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #9843e5; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="pink"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #f472b6; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="gray"][aria-checked="true"]       { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px #9ca3af; }
   html[data-theme="dark"] .site-accent-swatch[data-accent-value="jeb"][aria-checked="true"]        { box-shadow: 0 0 0 2px #1c1e22, 0 0 0 4px var(--brand-accent); }

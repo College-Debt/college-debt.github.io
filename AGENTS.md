@@ -115,7 +115,7 @@ Baseline WCAG 2.2 AA and UI accessibility checks are formalized in the global `w
   - `#site-mobile-nav-modal`, `#site-search-modal`, `#site-personalize-modal`, `#site-account-modal`, and `#site-lightbox` all declare `role="dialog"` and `aria-modal="true"`.
   - `#site-search-live-status`, `#site-lightbox-status`, `#wiki-route-announcer`, `#status-live-announcer`, `#pt-sr-status`, and `#pt-session-callout` announce async results, image changes, and state updates with `aria-live="polite"`.
 - **Drawer Inertness**: Off-screen wiki drawers (`.wiki-sidebar-card <= 820px`, `.wiki-toc-rail <= 1100px`) toggle `inert`, `aria-hidden="true"`, and delayed `visibility: hidden`.
-- **Focus Discipline**: Non-keyboard focus rings stay hidden via `:focus:not(:focus-visible)`; interactive controls reveal `2px solid var(--brand-accent)` `:focus-visible` outlines, while text inputs highlight solely on border color.
+- **Focus Discipline**: Non-keyboard focus rings stay hidden via `:focus:not(:focus-visible)`; links, buttons, and other interactive controls reveal a two-tone `:focus-visible` ring (a `2px` base-colored inner stroke plus a `2px` contrast-colored outer stroke), while text inputs highlight solely on border color.
 - **Shortcodes & Semantic Helpers**: Active sidebar links and current breadcrumbs expose `aria-current="page"`; `hint.html` includes `<span class="sr-only">` severity labels; `wiki.js` upgrades `.wiki-tabs` to full WAI-ARIA `tablist`/`tab`/`tabpanel` keyboard navigation.
 
 ### B. Markdown Authoring Rules (`content/`)

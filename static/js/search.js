@@ -118,6 +118,7 @@
         handleTyping();
         var hasQuery = e.target.value.trim().length > 0;
         modal.classList.toggle('has-search-query', hasQuery);
+        syncPagefindClearTab();
         if (!hasQuery) {
           clearKeyboardSelection();
         }
@@ -139,6 +140,7 @@
       if (pfClear) {
         modal.classList.remove('has-search-query');
         clearKeyboardSelection();
+        pfClear.setAttribute('tabindex', '-1');
         return;
       }
       var item = e.target.closest('.pagefind-ui__result-parent, .pagefind-ui__result-nested');
@@ -471,7 +473,7 @@
     if (activeInput) {
       activeInput.blur();
     }
-    if (restoreFocus && lastFocusedTrigger && lastFocusedTrigger.offsetParent !== null) {
+    if (restoreFocus && lastFocusedTrigger && lastFocusedTrigger.isConnected) {
       lastFocusedTrigger.focus();
     }
     lastFocusedTrigger = null;
@@ -556,6 +558,7 @@
           } else {
             clearKeyboardSelection();
           }
+          syncPagefindClearTab();
           var msgEl = searchContainer.querySelector('.pagefind-ui__message');
           if (msgEl && msgEl.textContent) {
             announceStatus(msgEl.textContent.trim());
@@ -577,6 +580,7 @@
         pagefindInstance.triggerSearch(pendingQuery);
       }
 
+      syncPagefindClearTab();
       focusInput();
     } catch (err) {
       console.error('PagefindUI initialization failed:', err);
@@ -593,6 +597,17 @@
     if (selectTimer2) { clearTimeout(selectTimer2); selectTimer2 = null; }
     if (selectTimer3) { clearTimeout(selectTimer3); selectTimer3 = null; }
     if (selectRaf) { cancelAnimationFrame(selectRaf); selectRaf = null; }
+  }
+
+  function syncPagefindClearTab() {
+    if (!modal) return;
+    var input = modal.querySelector('.pagefind-ui__search-input');
+    var hasQuery = !!(input && input.value.trim().length > 0);
+    var clears = modal.querySelectorAll('.pagefind-ui__search-clear');
+    for (var i = 0; i < clears.length; i++) {
+      if (hasQuery) clears[i].removeAttribute('tabindex');
+      else clears[i].setAttribute('tabindex', '-1');
+    }
   }
 
   function getActiveSearchInput() {
