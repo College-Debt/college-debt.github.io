@@ -117,6 +117,7 @@
     text-underline-offset: 3px;
   }
   .entry-content a:hover,
+  .entry-content a:active,
   .entry-content a:focus-visible {
     color: var(--brand-accent-hover);
   }
@@ -220,6 +221,8 @@
     .wiki-pager-card:hover { border-color: var(--brand-accent); }
     .wiki-pager-card:hover .wiki-pager-title { color: var(--brand-accent); }
   }
+  .wiki-pager-card:active { border-color: var(--brand-accent); }
+  .wiki-pager-card:active .wiki-pager-title { color: var(--brand-accent); }
   .wiki-pager-label {
     font-size: 0.75rem;
     text-transform: uppercase;

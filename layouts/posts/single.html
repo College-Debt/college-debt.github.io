@@ -15,9 +15,9 @@
           <time>{{ .Date.Format "Jan 2, 2006" }}</time>
           <span aria-hidden="true">&#8211;</span>
           <span>by</span>
-          <a href="/author/{{ default "cherryquartzio" .Params.author | urlize }}/" target="_self" class="text-ink no-underline hover:text-accent hover:underline hover:underline-offset-[3px] focus-visible:text-accent">{{ default "CherryQuartzio" .Params.author }}</a>
+          <a href="/author/{{ default "cherryquartzio" .Params.author | urlize }}/" target="_self" class="text-ink no-underline hover:text-accent active:text-accent hover:underline active:underline hover:underline-offset-[3px] active:underline-offset-[3px] focus-visible:text-accent">{{ default "CherryQuartzio" .Params.author }}</a>
           {{ with .Params.category }}
-          <span>in <a href="/category/{{ . | urlize }}/" rel="tag" class="text-ink no-underline hover:text-accent hover:underline hover:underline-offset-[3px] focus-visible:text-accent">{{ . }}</a></span>
+          <span>in <a href="/category/{{ . | urlize }}/" rel="tag" class="text-ink no-underline hover:text-accent active:text-accent hover:underline active:underline hover:underline-offset-[3px] active:underline-offset-[3px] focus-visible:text-accent">{{ . }}</a></span>
           {{ end }}
         </div>
       </div>

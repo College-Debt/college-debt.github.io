@@ -12,8 +12,8 @@ In some instances, you may want to host a multiplayer game server right from you
 
 If you're starting from scratch, then these are some of the one we recommended. Note that the list is not exhaustive.
 
-| Software | Game compatibility | Account requirement | Price | Installation |
-| --- | --- | --- | --- |
+| Software | Game compatibility | Account requirement | Price | Who need to install |
+| --- | --- | --- | --- | --- |
 | [e4mc](https://modrinth.com/mod/e4mc) | Minecraft Java 1.17+ | No | Free | Host only |
 | [playit.gg](https://playit.gg/) | [Some on free tier or all on paid plan](https://playit.gg/#supported-games) | Yes | Free or $5/mo | Host only |
-| [Tailcat](https://tailscale.com/tailcat) | Any | Free | All players |
+| [Tailcat](https://tailscale.com/tailcat) | Any | Free | All player |

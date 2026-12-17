@@ -281,6 +281,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // Enable CSS :active states on iOS Safari finger taps without triggering sticky :hover
+    document.addEventListener('touchstart', function () {}, { passive: true });
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () { syncAllSliders(document); });
     } else {

@@ -32,6 +32,9 @@
       color: var(--wp--preset--color--contrast-2);
     }
   }
+  .wiki-mobile-sidebar-toggle:not([aria-expanded="true"]):active {
+    color: var(--wp--preset--color--contrast-2);
+  }
   .wiki-mobile-sidebar-toggle svg { display: block; }
   .wiki-mobile-sidebar-toggle .wiki-hamburger-icon,
   .wiki-mobile-sidebar-toggle .wiki-close-icon {
@@ -190,6 +193,12 @@
     .wiki-nav-subitems .wiki-nav-item.is-active:hover { background-color: var(--brand-accent-muted); }
     .wiki-nav-item.is-active:hover { color: var(--brand-accent); }
   }
+  .wiki-nav-row:active,
+  .wiki-nav-item:active { background-color: rgba(0, 0, 0, 0.04); }
+  .wiki-nav-row .wiki-nav-item:active { background-color: transparent; }
+  .wiki-nav-row.is-active:active,
+  .wiki-nav-subitems .wiki-nav-item.is-active:active { background-color: var(--brand-accent-muted); }
+  .wiki-nav-item.is-active:active { color: var(--brand-accent); }
   @media (prefers-color-scheme: dark) {
     @media (hover: hover) {
       html:not([data-theme="light"]) .wiki-nav-row:hover,
@@ -202,6 +211,15 @@
       html:not([data-theme="light"]) .wiki-nav-subitems .wiki-nav-item.is-active:hover { background-color: var(--brand-accent-muted); }
       html:not([data-theme="light"]) .wiki-nav-item.is-active:hover { color: var(--brand-accent); }
     }
+    html:not([data-theme="light"]) .wiki-nav-row:active,
+    html:not([data-theme="light"]) .wiki-nav-item:active {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+    html:not([data-theme="light"]) .wiki-nav-row .wiki-nav-item:active { background-color: transparent; }
+    html:not([data-theme="light"]) .wiki-nav-row.is-active:active,
+    html:not([data-theme="light"]) .wiki-nav-subitems .wiki-nav-item.is-active:active { background-color: var(--brand-accent-muted); }
+    html:not([data-theme="light"]) .wiki-nav-item.is-active:active { color: var(--brand-accent); }
   }
   @media (hover: hover) {
     html[data-theme="dark"] .wiki-nav-row:hover,
@@ -214,6 +232,15 @@
     html[data-theme="dark"] .wiki-nav-subitems .wiki-nav-item.is-active:hover { background-color: var(--brand-accent-muted); }
     html[data-theme="dark"] .wiki-nav-item.is-active:hover { color: var(--brand-accent); }
   }
+  html[data-theme="dark"] .wiki-nav-row:active,
+  html[data-theme="dark"] .wiki-nav-item:active {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+  }
+  html[data-theme="dark"] .wiki-nav-row .wiki-nav-item:active { background-color: transparent; }
+  html[data-theme="dark"] .wiki-nav-row.is-active:active,
+  html[data-theme="dark"] .wiki-nav-subitems .wiki-nav-item.is-active:active { background-color: var(--brand-accent-muted); }
+  html[data-theme="dark"] .wiki-nav-item.is-active:active { color: var(--brand-accent); }
 
   .wiki-nav-item .wiki-item-icon {
     width: 16px;
@@ -257,14 +284,17 @@
   @media (hover: hover) {
     .wiki-nav-toggle:hover { color: var(--wp--preset--color--contrast); background-color: rgba(0, 0, 0, 0.06); }
   }
+  .wiki-nav-toggle:active { color: var(--wp--preset--color--contrast); background-color: rgba(0, 0, 0, 0.06); }
   @media (prefers-color-scheme: dark) {
     @media (hover: hover) {
       html:not([data-theme="light"]) .wiki-nav-toggle:hover { background-color: rgba(255, 255, 255, 0.08); }
     }
+    html:not([data-theme="light"]) .wiki-nav-toggle:active { background-color: rgba(255, 255, 255, 0.08); }
   }
   @media (hover: hover) {
     html[data-theme="dark"] .wiki-nav-toggle:hover { background-color: rgba(255, 255, 255, 0.08); }
   }
+  html[data-theme="dark"] .wiki-nav-toggle:active { background-color: rgba(255, 255, 255, 0.08); }
   .wiki-nav-toggle .wiki-nav-chevron {
     display: inline-flex;
     align-items: center;
@@ -321,6 +351,7 @@
   @media (hover: hover) {
     .wiki-breadcrumbs a:hover { color: var(--brand-accent); }
   }
+  .wiki-breadcrumbs a:active { color: var(--brand-accent); }
   .wiki-breadcrumbs-sep { color: var(--wp--preset--color--contrast-3); font-size: 0.75rem; }
 
   .wiki-mobile-toc-toggle {
@@ -346,6 +377,10 @@
       color: var(--brand-accent);
       border-color: var(--brand-accent);
     }
+  }
+  .wiki-mobile-toc-toggle:active {
+    color: var(--brand-accent);
+    border-color: var(--brand-accent);
   }
   body.has-wiki-toc-open .wiki-mobile-toc-toggle {
     color: var(--brand-accent);
@@ -450,6 +485,7 @@
   @media (hover: hover) {
     .wiki-article-body a:hover { color: var(--brand-accent-hover); }
   }
+  .wiki-article-body a:active { color: var(--brand-accent-hover); }
   .wiki-article-body code:not(pre code) {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     background: var(--code-inline-bg);
@@ -590,6 +626,10 @@
       background-color: rgba(128, 128, 128, 0.08);
     }
   }
+  #TableOfContents a:active {
+    color: var(--wp--preset--color--contrast);
+    background-color: rgba(128, 128, 128, 0.08);
+  }
   #TableOfContents a.is-active {
     color: var(--brand-accent);
     font-weight: 600;
@@ -658,6 +698,8 @@
     .wiki-article-body details > summary:hover { background-color: rgba(128, 128, 128, 0.04); }
     .wiki-article-body details > summary:hover .wiki-expandable-chevron { color: var(--brand-accent); }
   }
+  .wiki-article-body details > summary:active { background-color: rgba(128, 128, 128, 0.04); }
+  .wiki-article-body details > summary:active .wiki-expandable-chevron { color: var(--brand-accent); }
   .wiki-article-body details > summary:focus-visible { outline: 2px solid var(--wp--preset--color--contrast); outline-offset: 2px; box-shadow: 0 0 0 2px var(--wp--preset--color--base); }
   .wiki-article-body details > .wiki-expandable-content { padding: 0.25rem 1.15rem 1.15rem 2.15rem; box-sizing: border-box; }
   .wiki-article-body details > :not(summary):not(.wiki-expandable-content) { margin-left: 2.15rem; margin-right: 1.15rem; }
@@ -782,6 +824,7 @@
   @media (hover: hover) {
     .wiki-tab-btn:hover { color: var(--wp--preset--color--contrast); }
   }
+  .wiki-tab-btn:active { color: var(--wp--preset--color--contrast); }
   .wiki-tab-btn.is-active {
     color: var(--brand-accent);
     border-bottom-color: var(--brand-accent);
@@ -808,7 +851,9 @@
   }
   .wiki-content-ref-link *,
   .wiki-content-ref-link:hover,
-  .wiki-content-ref-link:hover * {
+  .wiki-content-ref-link:hover *,
+  .wiki-content-ref-link:active,
+  .wiki-content-ref-link:active * {
     text-decoration: none;
   }
   @media (hover: hover) {
@@ -818,6 +863,11 @@
     .wiki-content-ref-link:hover .wiki-content-ref-icon { color: var(--brand-accent); }
     .wiki-content-ref-link:hover .wiki-content-ref-arrow { color: var(--brand-accent); transform: translateX(3px); }
   }
+  .wiki-article-body a.wiki-content-ref-link:active,
+  .entry-content a.wiki-content-ref-link:active,
+  .wiki-content-ref-link:active { border-color: var(--brand-accent); color: var(--wp--preset--color--contrast); }
+  .wiki-content-ref-link:active .wiki-content-ref-icon { color: var(--brand-accent); }
+  .wiki-content-ref-link:active .wiki-content-ref-arrow { color: var(--brand-accent); transform: translateX(3px); }
   .wiki-content-ref-icon {
     font-size: 1.25rem;
     color: var(--wp--preset--color--contrast-2);
@@ -859,6 +909,7 @@
   @media (hover: hover) {
     .wiki-embed-card:hover { border-color: var(--brand-accent); background: var(--brand-accent-muted); }
   }
+  .wiki-embed-card:active { border-color: var(--brand-accent); background: var(--brand-accent-muted); }
 
   /* GitBook Inline Icon Compatibility */
   .wiki-article-body i.fa-docker,
@@ -970,6 +1021,7 @@
     @media (hover: hover) {
       .wiki-toc-close:hover { color: var(--wp--preset--color--contrast); background-color: rgba(128, 128, 128, 0.1); }
     }
+    .wiki-toc-close:active { color: var(--wp--preset--color--contrast); background-color: rgba(128, 128, 128, 0.1); }
   }
 
   @media (max-width: 820px) {

@@ -143,7 +143,7 @@ onMounted(() => {
         <div class="flex flex-col gap-[0.2rem]">
           <a
             ref="dashboardLinkRef"
-            class="site-account-link-item flex items-center justify-between gap-[0.65rem] rounded-[6px] border-none bg-transparent px-[0.65rem] py-[0.42rem] text-[0.92rem] font-normal leading-[1.35] text-ink no-underline transition-colors duration-150 hover:bg-black/4 dark:hover:bg-white/5 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 box-border"
+            class="site-account-link-item flex items-center justify-between gap-[0.65rem] rounded-[6px] border-none bg-transparent px-[0.65rem] py-[0.42rem] text-[0.92rem] font-normal leading-[1.35] text-ink no-underline transition-colors duration-150 hover:bg-black/4 active:bg-black/4 dark:hover:bg-white/5 dark:active:bg-white/5 dark:hover:text-white dark:active:text-white focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 box-border"
             :class="{ 'cd-offline-disabled': isOffline }"
             id="site-account-dashboard-link"
             href="/account/"
@@ -159,7 +159,7 @@ onMounted(() => {
           </a>
 
           <a
-            class="site-account-link-item flex items-center justify-between gap-[0.65rem] rounded-[6px] border-none bg-transparent px-[0.65rem] py-[0.42rem] text-[0.92rem] font-normal leading-[1.35] text-ink no-underline transition-colors duration-150 hover:bg-black/4 dark:hover:bg-white/5 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 box-border"
+            class="site-account-link-item flex items-center justify-between gap-[0.65rem] rounded-[6px] border-none bg-transparent px-[0.65rem] py-[0.42rem] text-[0.92rem] font-normal leading-[1.35] text-ink no-underline transition-colors duration-150 hover:bg-black/4 active:bg-black/4 dark:hover:bg-white/5 dark:active:bg-white/5 dark:hover:text-white dark:active:text-white focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 box-border"
             href="https://myaccount.microsoft.com/"
             target="_blank"
             rel="noopener noreferrer"
@@ -176,7 +176,7 @@ onMounted(() => {
 
         <div class="flex flex-col gap-[0.2rem]">
           <a
-            class="site-account-link-item flex items-center justify-between gap-[0.65rem] rounded-[6px] border-none bg-transparent px-[0.65rem] py-[0.42rem] text-[0.92rem] font-normal leading-[1.35] text-ink no-underline transition-colors duration-150 hover:bg-black/4 dark:hover:bg-white/5 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 box-border"
+            class="site-account-link-item flex items-center justify-between gap-[0.65rem] rounded-[6px] border-none bg-transparent px-[0.65rem] py-[0.42rem] text-[0.92rem] font-normal leading-[1.35] text-ink no-underline transition-colors duration-150 hover:bg-black/4 active:bg-black/4 dark:hover:bg-white/5 dark:active:bg-white/5 dark:hover:text-white dark:active:text-white focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 box-border"
             id="site-account-signout-link"
             :href="ACCOUNT_LOGOUT_URL"
             @click="signOutCleanup"

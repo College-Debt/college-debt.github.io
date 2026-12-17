@@ -329,7 +329,7 @@ onUnmounted(() => {
     <button
       ref="closeBtnRef"
       type="button"
-      class="fixed top-4 right-5 z-[3] inline-flex size-10 cursor-pointer items-center justify-center border-none bg-transparent p-0 text-ink hover:text-accent focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+      class="fixed top-4 right-5 z-[3] inline-flex size-10 cursor-pointer items-center justify-center border-none bg-transparent p-0 text-ink hover:text-accent active:text-accent focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
       id="site-lightbox-close"
       aria-label="Close image preview"
       @click="closeLightbox()"
@@ -391,7 +391,7 @@ onUnmounted(() => {
         <div class="inline-flex items-center gap-[0.15rem]">
           <button
             type="button"
-            class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+            class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent active:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
             id="site-lightbox-prev"
             aria-label="Previous image"
             :disabled="items.length <= 1"
@@ -403,7 +403,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+            class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent active:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
             id="site-lightbox-next"
             aria-label="Next image"
             :disabled="items.length <= 1"
@@ -420,7 +420,7 @@ onUnmounted(() => {
         <div class="inline-flex items-center gap-[0.15rem]">
           <button
             type="button"
-            class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+            class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent active:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
             id="site-lightbox-zoom-out"
             aria-label="Zoom out"
             @click="zoomOut"
@@ -431,7 +431,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="inline-flex h-8 min-w-[3.1rem] cursor-pointer items-center justify-center border-none bg-transparent px-1 py-0 font-inherit text-[0.84rem] font-medium text-ink tabular-nums hover:text-accent focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+            class="inline-flex h-8 min-w-[3.1rem] cursor-pointer items-center justify-center border-none bg-transparent px-1 py-0 font-inherit text-[0.84rem] font-medium text-ink tabular-nums hover:text-accent active:text-accent focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
             id="site-lightbox-zoom-reset"
             aria-label="Reset zoom"
             @click="resetZoom"
@@ -440,7 +440,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+            class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent active:text-accent disabled:cursor-default disabled:opacity-30 focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
             id="site-lightbox-zoom-in"
             aria-label="Zoom in"
             @click="zoomIn"
@@ -467,7 +467,7 @@ onUnmounted(() => {
           <button
             ref="infoBtnRef"
             type="button"
-            class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent aria-expanded:text-accent focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+            class="inline-flex size-8 cursor-pointer items-center justify-center border-none bg-transparent p-0 font-inherit text-ink hover:text-accent active:text-accent aria-expanded:text-accent focus-visible:rounded-[var(--radius-default)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
             id="site-lightbox-info"
             aria-label="Image description"
             :aria-expanded="infoOpen ? 'true' : 'false'"

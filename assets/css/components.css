@@ -60,7 +60,8 @@
     box-shadow: var(--card-shadow);
     transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
   }
-  .cd-btn:hover {
+  .cd-btn:hover,
+  .cd-btn:active {
     border-color: var(--brand-accent);
     color: var(--brand-accent);
   }
@@ -85,7 +86,8 @@
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
-  .cd-btn-primary:hover {
+  .cd-btn-primary:hover,
+  .cd-btn-primary:active {
     background-color: var(--brand-accent-hover);
     border-color: var(--brand-accent-hover);
     color: var(--brand-accent-contrast);
@@ -112,7 +114,8 @@
     box-shadow: var(--wp--preset--shadow--sharp);
     transition: background-color 0.15s ease, color 0.15s ease;
   }
-  .cd-btn-sharp:hover {
+  .cd-btn-sharp:hover,
+  .cd-btn-sharp:active {
     background-color: var(--brand-accent-hover);
     color: var(--brand-accent-contrast);
   }
