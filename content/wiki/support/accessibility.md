@@ -1,6 +1,6 @@
 ---
 title: "Accessibility"
-description: "How this site is meant to be used"
+description: "A11y compliancy."
 icon: "universal-access"
 weight: 30
 wiki_group: "Support"

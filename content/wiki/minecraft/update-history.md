@@ -1,6 +1,6 @@
 ---
 title: "Update history"
-description: "Current version: Java 26.2 & Bedrock 26.0–26.33"
+description: "Changelog timeline."
 icon: "clock"
 weight: 69
 wiki_group: "Minecraft"
@@ -8,9 +8,29 @@ wiki_group: "Minecraft"
 
 <details>
 
-<summary>Quality of life update – 7/31/2026</summary>
+<summary>Cobble Debt launch – 12/16/2026</summary>
 
-[Full post](https://collegedebt.app/updates/updates-qol/)
+## Introducing Cobble Debt
+
+After some initial interest within the group, we're starting Cobble Debt as a spin-off of the main server running the Cobbleverse modpack. It's purely a Pokemon in Minecraft experience with less emphasis on survival. If you've seen mods like Pixelmon before, it's very similar.
+
+To join, download the [Cobbleverse](https://modrinth.com/modpack/cobbleverse) modpack and then join with `cobble.collegedebt.app`.
+
+We do encourage as many people as possible to give it a try even if you've never played Pokemon before, as it's a lot more interesting with more people getting involved.
+
+</details>
+
+<details>
+
+<summary>26.3 – 10/9/2026</summary>
+
+Bumped the College Debt SMP to 26.3 along with a Together Optimized modpack release on that version.
+
+</details>
+
+<details>
+
+<summary>Quality of life update – 7/31/2026</summary>
 
 ## Maintenance
 
