@@ -113,7 +113,9 @@
         items.forEach(function (item) {
           activeGrid.appendChild(buildCard(item));
         });
-        root.removeChild(el);
+        // Standalone images are not wrapped in a paragraph. buildCard moves that
+        // element into the card, so only drop wrappers that are still direct children.
+        if (el.parentNode === root) root.removeChild(el);
       } else {
         activeGrid = null;
       }
