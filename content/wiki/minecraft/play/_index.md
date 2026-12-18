@@ -2,7 +2,6 @@
 title: "Play"
 description: "Welcome to the College Debt SMP Minecraft Server Collection"
 icon: "rocket-launch"
-cover: "/assets/wiki/Banner.png"
 weight: 60
 wiki_group: "Minecraft"
 ---

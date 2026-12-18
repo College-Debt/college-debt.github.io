@@ -4,6 +4,7 @@ description: "Vanilla+ features"
 icon: "palette"
 weight: 110
 wiki_group: "Minecraft"
+cover: "https://cdn.modrinth.com/data/hl5OLM95/images/5cbbe481978c2e51f7a972619ed1fe455c33aede.png"
 nested: true
 ---
 

@@ -2,7 +2,7 @@
 title: "College Debt SMP"
 description: "The vanilla Minecraft server, but spruced up."
 icon: "cube"
-cover: "https://cdn.modrinth.com/data/hl5OLM95/images/5cbbe481978c2e51f7a972619ed1fe455c33aede.png"
+cover: "/assets/wiki/Banner.png"
 weight: 90
 wiki_group: "Minecraft"
 ---
